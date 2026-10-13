@@ -335,7 +335,7 @@
   .rsvp-dlg .h2 { text-align: center; font-size: clamp(2.3rem, 1.6rem + 3vw, 3.6rem); }
   .steps {
     display: flex; align-items: center; justify-content: center; gap: 14px;
-    margin: 14px auto clamp(20px, 3vw, 28px); padding: 0; list-style: none; color: var(--muted);
+    margin: 0 auto clamp(20px, 3vw, 28px); padding: 0; list-style: none; color: var(--muted);
   }
   .steps li { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; }
   @media (max-width: 480px) { .steps { gap: 10px; letter-spacing: .12em; } .steps__line { width: 28px !important; } }
@@ -384,6 +384,7 @@
   @media (prefers-reduced-motion: reduce) { .done.is-entering { animation: none; } }
   .done__title { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1; margin: 0; }
   .done__title:focus { outline: none; }
+  .done__sub { margin: 10px 0 0; font-family: var(--serif); font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); line-height: 1.3; color: var(--ink); }
   .done__facts { margin: 14px 0 26px; color: var(--muted); font-size: var(--small); letter-spacing: .08em; }
   .done__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   .done__alt { margin: 16px 0 0; font-size: var(--small); color: var(--muted); }
@@ -463,7 +464,7 @@
      G. CLOSING + FOOTER
      ======================================================================== */
   .closing { text-align: center; padding: var(--section) 0 8px; }
-  .closing__rule { border: 0; border-top: 1px solid var(--line); margin: 0 0 var(--section); }
+  .closing__rule { border: 0; border-top: 1px solid var(--line); margin: 0 0 28px; }
   .closing__meta { margin-bottom: 4px !important; }
   .closing__title { font-family: var(--serif); font-weight: 300; color: var(--red); font-size: clamp(2.6rem, 1.6rem + 4vw, 4.75rem); line-height: 1; margin: 0; }
   .closing__meta { margin: 16px 0 26px; font-size: var(--small); letter-spacing: .14em; color: var(--muted); }
@@ -680,10 +681,9 @@
 <!-- =====================================================================
      G. CLOSING
      ===================================================================== -->
-<section class="closing when-upcoming" aria-labelledby="closing-heading">
+<section class="closing when-upcoming" aria-label="Padre65 × Kiez">
   <div class="wrap">
     <hr class="closing__rule" />
-    <h2 class="closing__title" id="closing-heading" data-reveal>See you on the 17th.</h2>
     <p class="closing__meta">Padre65 × Kiez · 17 October · From 21:00</p>
   </div>
 </section>
@@ -716,7 +716,7 @@
 <dialog class="rsvp-dlg" id="rsvp" aria-labelledby="rsvp-heading">
   <div class="rsvp-dlg__inner">
     <button class="rsvp-dlg__close" type="button" id="js-rsvp-close">Close</button>
-    <h2 class="h2" id="rsvp-heading">See you there?</h2>
+    <h2 class="visually-hidden" id="rsvp-heading"><span class="t-rsvp">RSVP</span><span class="t-wl">Sign up to the waitlist</span></h2>
     <ol class="steps label" aria-label="Progress">
       <li id="js-step-1" aria-current="step"><span class="steps__n">01</span><span class="steps__t">Your details</span></li>
       <li class="steps__line" aria-hidden="true"></li>
@@ -762,6 +762,7 @@
 
     <div class="done" id="js-done" hidden>
       <h3 class="done__title" id="js-done-title" tabindex="-1"><span class="t-rsvp">You’re in.</span><span class="t-wl">You’re on the waitlist.</span></h3>
+      <p class="done__sub t-wl">We’ll reach out if we can host you</p>
       <p class="done__facts">Saturday 17 October 2026 · From 21:00 · Kiez, 108 Golborne Road, London W10 5PS</p>
       <div class="done__actions">
         <button class="btn" type="button" id="js-cal">Add to calendar</button>
