@@ -38,10 +38,19 @@ export function isKiezSheetConfigured(): boolean {
 }
 
 const KIEZ_TAB = process.env.GOOGLE_KIEZ_TAB ?? "Kiez RSVPs";
+const KIEZ_IG_TAB = process.env.GOOGLE_KIEZ_IG_TAB ?? "Instagram";
 const KIEZ_PHOTO_TAB = process.env.GOOGLE_KIEZ_PHOTO_TAB ?? "Kiez photo drop";
 
-function tabFor(kind: "rsvp" | "photo", test: boolean): string {
-  const base = kind === "rsvp" ? KIEZ_TAB : KIEZ_PHOTO_TAB;
+/**
+ * Which list a signup belongs to. "rsvp" is the page at the site root;
+ * "instagram" is the waitlist version of the same page at /kiez, shared with
+ * the wider Instagram audience. Same row shape, separate tabs, so the two
+ * are counted and contacted separately.
+ */
+export type KiezList = "rsvp" | "instagram";
+
+function tabFor(kind: "rsvp" | "photo", test: boolean, list: KiezList = "rsvp"): string {
+  const base = kind === "photo" ? KIEZ_PHOTO_TAB : list === "instagram" ? KIEZ_IG_TAB : KIEZ_TAB;
   return test ? `${base} (test)` : base;
 }
 
@@ -86,6 +95,7 @@ export type NewKiezRsvp = {
   /** Names only, already validated; at most MAX_PLUS_ONES. */
   plusOnes: string[];
   test: boolean;
+  list: KiezList;
 };
 
 export type KiezExisting = {
@@ -113,9 +123,9 @@ function rowFromRange(range: string | undefined): number | null {
  * list. It is what makes a retry that lands on a different server instance
  * safe, which an in-memory cache alone cannot promise.
  */
-export async function readKiezExisting(test: boolean): Promise<KiezExisting[]> {
+export async function readKiezExisting(test: boolean, list: KiezList = "rsvp"): Promise<KiezExisting[]> {
   const id = kiezSheetId();
-  const tab = tabFor("rsvp", test);
+  const tab = tabFor("rsvp", test, list);
   const response = await sheetsFetch(
     `/values/${encodeURIComponent(tab)}!A2:${LAST_COLUMN}?majorDimension=ROWS`,
     undefined,
@@ -135,7 +145,7 @@ export async function readKiezExisting(test: boolean): Promise<KiezExisting[]> {
 
 export async function appendKiezRsvp(entry: NewKiezRsvp): Promise<{ rowNumber: number | null }> {
   const id = kiezSheetId();
-  const tab = tabFor("rsvp", entry.test);
+  const tab = tabFor("rsvp", entry.test, entry.list);
   await ensureTab(tab, KIEZ_HEADER_ROW, id);
 
   const row = [
@@ -178,9 +188,14 @@ function plusOneCells(names: string[]): string[] {
  * coming back to add a friend, or a retry of the same submission. Their
  * latest list replaces the earlier one.
  */
-export async function updateKiezPlusOnes(rowNumber: number, plusOnes: string[], test: boolean): Promise<void> {
+export async function updateKiezPlusOnes(
+  rowNumber: number,
+  plusOnes: string[],
+  test: boolean,
+  list: KiezList = "rsvp",
+): Promise<void> {
   const id = kiezSheetId();
-  const tab = tabFor("rsvp", test);
+  const tab = tabFor("rsvp", test, list);
   await ensureTab(tab, KIEZ_HEADER_ROW, id);
   const response = await sheetsFetch(
     `/values/${encodeURIComponent(tab)}!${PLUS_ONES_FIRST}${rowNumber}:${LAST_COLUMN}${rowNumber}?valueInputOption=RAW`,
@@ -191,9 +206,13 @@ export async function updateKiezPlusOnes(rowNumber: number, plusOnes: string[], 
 }
 
 /** Same honesty as markPopupCalendarAdded: the button was pressed, no more. */
-export async function markKiezCalendarAdded(rowNumber: number, test: boolean): Promise<void> {
+export async function markKiezCalendarAdded(
+  rowNumber: number,
+  test: boolean,
+  list: KiezList = "rsvp",
+): Promise<void> {
   const id = kiezSheetId();
-  const tab = tabFor("rsvp", test);
+  const tab = tabFor("rsvp", test, list);
   const response = await sheetsFetch(
     `/values/${encodeURIComponent(tab)}` +
       `!${CALENDAR_COLUMN}${rowNumber}:${CALENDAR_COLUMN}${rowNumber}` +
@@ -253,11 +272,11 @@ export type KiezRow = {
   plusOnes: string[];
 };
 
-/** Every real RSVP for the night, newest first. Never reads the test tab. */
-export async function readKiezRsvps(): Promise<KiezRow[]> {
+/** Every real signup on one list, newest first. Never reads a test tab. */
+export async function readKiezRsvps(list: KiezList = "rsvp"): Promise<KiezRow[]> {
   const id = kiezSheetId();
   const response = await sheetsFetch(
-    `/values/${encodeURIComponent(KIEZ_TAB)}!A2:${LAST_COLUMN}?majorDimension=ROWS`,
+    `/values/${encodeURIComponent(tabFor("rsvp", false, list))}!A2:${LAST_COLUMN}?majorDimension=ROWS`,
     undefined,
     id,
   );

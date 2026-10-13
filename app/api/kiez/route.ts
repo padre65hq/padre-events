@@ -8,6 +8,7 @@ import {
   readKiezExisting,
   updateKiezPlusOnes,
   type KiezExisting,
+  type KiezList,
 } from "@/lib/kiez-sheets";
 import {
   cleanCampaign,
@@ -116,19 +117,21 @@ export async function POST(request: Request) {
   }
 
   const test = payload.test === true;
+  // The /kiez waitlist page sends list: "instagram"; anything else is an RSVP.
+  const list: KiezList = payload.list === "instagram" ? "instagram" : "rsvp";
   const requestId = cleanRequestId(payload.requestId);
-  const contactKey = `${test ? "t" : "l"}:${email.toLowerCase() || phone.replace(/\D/g, "").slice(-9)}`;
-  const keys = [contactKey, requestId ? `r:${requestId}` : ""].filter(Boolean);
+  const contactKey = `${list}:${test ? "t" : "l"}:${email.toLowerCase() || phone.replace(/\D/g, "").slice(-9)}`;
+  const keys = [contactKey, requestId ? `r:${list}:${requestId}` : ""].filter(Boolean);
 
   const joined = keys.map((k) => inflight.get(k)).find(Boolean);
 
   const work =
     joined ??
     (async (): Promise<Result> => {
-      const existing = await readKiezExisting(test);
+      const existing = await readKiezExisting(test, list);
       const match = matchExisting(existing, requestId, email, phone);
       if (match) {
-        await updateKiezPlusOnes(match.rowNumber, plusOnes, test);
+        await updateKiezPlusOnes(match.rowNumber, plusOnes, test, list);
         return { rowNumber: match.rowNumber };
       }
 
@@ -142,6 +145,7 @@ export async function POST(request: Request) {
         requestId,
         plusOnes,
         test,
+        list,
       });
     })();
 
@@ -158,8 +162,9 @@ export async function POST(request: Request) {
     return problem(500, "We could not save that. Please try again.");
   }
 
-  const token =
-    result.rowNumber === null ? null : issueRowToken(result.rowNumber, test ? "kiez-test" : "kiez");
+  const scope =
+    list === "instagram" ? (test ? "kiez-ig-test" : "kiez-ig") : test ? "kiez-test" : "kiez";
+  const token = result.rowNumber === null ? null : issueRowToken(result.rowNumber, scope);
 
   return NextResponse.json({ ok: true, token }, { status: 200, headers: jsonHeaders });
 }

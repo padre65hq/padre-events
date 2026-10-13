@@ -17,7 +17,8 @@ const privateHeaders = {
   "Vercel-CDN-Cache-Control": "no-store",
 } as const;
 
-export async function GET() {
+export async function GET(request: Request) {
+  const list = new URL(request.url).searchParams.get("list") === "instagram" ? "instagram" : "rsvp";
   if (!isAdminConfigured()) {
     return NextResponse.json(
       { ok: false, message: "Administrator access is not configured." },
@@ -38,7 +39,7 @@ export async function GET() {
   }
 
   try {
-    const [rows, photoDrop] = await Promise.all([readKiezRsvps(), countKiezPhotoDrop()]);
+    const [rows, photoDrop] = await Promise.all([readKiezRsvps(list), countKiezPhotoDrop()]);
     const totals = {
       rsvps: rows.length,
       plusOnes: rows.reduce((n, r) => n + r.plusOnes.length, 0),

@@ -40,6 +40,12 @@ const EVENTS = [
     meta: "Saturday 17 October 2026 · From 21:00 · 108 Golborne Road, London W10 5PS",
   },
   {
+    key: "kiez-ig",
+    label: "Kiez waitlist",
+    title: "Padre65 × Kiez — Instagram waitlist",
+    meta: "Signups from events.padre65.com/kiez · the Instagram tab of the Kiez sheet",
+  },
+  {
     key: "popup",
     label: "Popup shop",
     title: "Padre65 — Popup Shop",
@@ -83,7 +89,10 @@ export default async function AdminPage({
   // Kiez is the live event, so it is what you land on.
   const requested = (await searchParams).event;
   const active: EventKey =
-    requested === "houseparty" ? "houseparty" : requested === "popup" ? "popup" : "kiez";
+    requested === "houseparty" ? "houseparty"
+    : requested === "popup" ? "popup"
+    : requested === "kiez-ig" ? "kiez-ig"
+    : "kiez";
   const current = EVENTS.find((e) => e.key === active)!;
 
   return (
@@ -119,7 +128,7 @@ export default async function AdminPage({
 
         {/* Data is fetched client-side from an authenticated endpoint so that
             no name is ever present in this page's initial HTML. */}
-        {active === "kiez" ? <KiezDashboard /> : active === "popup" ? <PopupDashboard /> : <Dashboard />}
+        {active === "kiez" ? <KiezDashboard /> : active === "kiez-ig" ? <KiezDashboard key="kiez-ig" list="instagram" /> : active === "popup" ? <PopupDashboard /> : <Dashboard />}
       </main>
     </div>
   );

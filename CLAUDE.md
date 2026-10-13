@@ -36,6 +36,13 @@ rows are there), tabs "Kiez RSVPs" and "Kiez photo drop", each row stamped
 for any test against production. Duplicates (same request ID, same email in
 any case, same mobile by its last nine digits) return the existing row.
 
+**/kiez is the Instagram waitlist version of the same file.** A script in
+the head sets `data-list="instagram"` when the path is `/kiez`: the buttons
+and confirmation swap to waitlist wording (`.t-rsvp` / `.t-wl` spans), the
+share link becomes /kiez, and signups post `list: "instagram"`, which writes
+to the sheet's **"Instagram"** tab (and "Instagram (test)"). Admin shows it
+as "Kiez waitlist". One file, so design changes reach both versions.
+
 Vercel does not release sensitive env values to `vercel env pull`, so local
 runs cannot reach the real sheet. Point `GOOGLE_SHEETS_API_URL` and
 `GOOGLE_TOKEN_URL` at a local stub instead, and delete that `.env.local`

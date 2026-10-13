@@ -64,6 +64,10 @@
 <link rel="preload" as="image" href="/kiez/images/hero-crowd-m.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />
 <link rel="preload" as="image" imagesrcset="/kiez/images/hero-crowd-1400.webp 1400w, /kiez/images/hero-crowd-2000.webp 2000w" imagesizes="100vw" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />
 
+<!-- One page, two versions. At /kiez it is the Instagram waitlist: the
+     wording swaps and signups go to the sheet's "Instagram" tab. Set here,
+     before anything renders, so the RSVP wording never flashes. -->
+<script>if (location.pathname.replace(/\/+$/, "") === "/kiez") document.documentElement.dataset.list = "instagram";</script>
 <style>
   /* The fonts are the pop-up page's own files, shared on this origin rather
      than duplicated. */
@@ -536,6 +540,12 @@
 
   /* After the night: the page keeps its layout and loses the asks. */
   [data-phase="past"] .when-upcoming { display: none !important; }
+
+  /* RSVP wording at the root; waitlist wording at /kiez. */
+  :root:not([data-list="instagram"]) .t-wl { display: none; }
+  [data-list="instagram"] .t-rsvp { display: none; }
+  /* "Sign up to the waitlist" is three times the length of "RSVP". */
+  [data-list="instagram"] .rsvp-btn { letter-spacing: .16em; padding-left: .16em; }
   [data-phase="upcoming"] .when-past { display: none !important; }
 </style>
 </head>
@@ -574,7 +584,7 @@
         <li class="hero__rule" aria-hidden="true"></li>
         <li>108 GOLBORNE RD, W10</li>
       </ul>
-      <button class="rsvp-btn when-upcoming" type="button" id="js-hero-rsvp" data-rsvp-open aria-haspopup="dialog">RSVP</button>
+      <button class="rsvp-btn when-upcoming" type="button" id="js-hero-rsvp" data-rsvp-open aria-haspopup="dialog"><span class="t-rsvp">RSVP</span><span class="t-wl">Sign up to the waitlist</span></button>
       <!-- On phones this sits exactly behind the fixed RSVP button, so it is
            hidden on landing and slides out from under it as the page scrolls. -->
       <p class="hero__motto" id="js-hero-motto">A reflection of how we choose to live</p>
@@ -617,7 +627,7 @@
 
 <!-- Phones: the RSVP button, fixed to the bottom of the screen. -->
 <div class="m-rsvp when-upcoming">
-  <button class="rsvp-btn" type="button" data-rsvp-open aria-haspopup="dialog">RSVP</button>
+  <button class="rsvp-btn" type="button" data-rsvp-open aria-haspopup="dialog"><span class="t-rsvp">RSVP</span><span class="t-wl">Sign up to the waitlist</span></button>
 </div>
 
 <!-- =====================================================================
@@ -685,7 +695,7 @@
      this spot, under the closing line, when the page reaches it. Sticky
      positioning against .page, which spans the whole page, does both. -->
 <div class="dock when-upcoming" id="js-dock">
-  <button class="rsvp-btn" type="button" data-rsvp-open aria-haspopup="dialog">RSVP</button>
+  <button class="rsvp-btn" type="button" data-rsvp-open aria-haspopup="dialog"><span class="t-rsvp">RSVP</span><span class="t-wl">Sign up to the waitlist</span></button>
 </div>
 </div>
 
@@ -712,7 +722,7 @@
       <li class="steps__line" aria-hidden="true"></li>
       <li id="js-step-2"><span class="steps__n">02</span><span class="steps__t">Plus ones</span></li>
       <li class="steps__line" aria-hidden="true"></li>
-      <li id="js-step-3"><span class="steps__n">03</span><span class="steps__t">You’re in</span></li>
+      <li id="js-step-3"><span class="steps__n">03</span><span class="steps__t"><span class="t-rsvp">You’re in</span><span class="t-wl">On the waitlist</span></span></li>
     </ol>
 
     <form class="form" id="js-form" novalidate>
@@ -751,7 +761,7 @@
     </form>
 
     <div class="done" id="js-done" hidden>
-      <h3 class="done__title" id="js-done-title" tabindex="-1">You’re in.</h3>
+      <h3 class="done__title" id="js-done-title" tabindex="-1"><span class="t-rsvp">You’re in.</span><span class="t-wl">You’re on the waitlist.</span></h3>
       <p class="done__facts">Saturday 17 October 2026 · From 21:00 · Kiez, 108 Golborne Road, London W10 5PS</p>
       <div class="done__actions">
         <button class="btn" type="button" id="js-cal">Add to calendar</button>
@@ -891,6 +901,11 @@ function uuid() {
 
 /** True when this visit should write to the test tabs: ?test=kiez. */
 const TEST = new URLSearchParams(location.search).get("test") === "kiez";
+
+/** The /kiez waitlist version (see the script in the head). */
+const WAITLIST = document.documentElement.dataset.list === "instagram";
+if (WAITLIST) CONFIG.event.url = "https://events.padre65.com/kiez";
+const SUBMIT_LABEL = WAITLIST ? "Sign up to the waitlist" : "RSVP";
 
 function isPreview() {
   if (CONFIG.rsvp.mode === "preview") return true;
@@ -1268,7 +1283,7 @@ const RSVP = (function () {
     stageDetails.hidden = which !== "details";
     stageGuests.hidden = which !== "guests";
     backWrap.hidden = which !== "guests";
-    submit.textContent = which === "details" ? "Next" : "RSVP";
+    submit.textContent = which === "details" ? "Next" : SUBMIT_LABEL;
     formError.hidden = true;
     setStep(which === "details" ? 1 : 2);
     setTimeout(() => (which === "details" ? name : guestInputs()[0]).focus(), 30);
@@ -1343,7 +1358,8 @@ const RSVP = (function () {
         referrer: document.referrer || "",
         utm: utm(),
         website: honeypot.value,
-        test: TEST
+        test: TEST,
+        list: WAITLIST ? "instagram" : "rsvp"
       });
     } catch (error) {
       result = {
@@ -1357,7 +1373,7 @@ const RSVP = (function () {
     busy = false;
     submit.disabled = false;
     submit.removeAttribute("aria-busy");
-    submit.textContent = "RSVP";
+    submit.textContent = SUBMIT_LABEL;
 
     if (!result.ok) {
       const data = result.data || {};
@@ -1370,7 +1386,7 @@ const RSVP = (function () {
         setTimeout(() => (errors.name ? name : contact).focus(), 40);
         return;
       }
-      formError.textContent = data.message || "We could not save your RSVP. Please try again.";
+      formError.textContent = data.message || (WAITLIST ? "We could not save your signup. Please try again." : "We could not save your RSVP. Please try again.");
       formError.hidden = false;
       return;
     }

@@ -51,7 +51,7 @@ function YesNo({ yes }: { yes: boolean }) {
   );
 }
 
-export default function KiezDashboard() {
+export default function KiezDashboard({ list = "rsvp" }: { list?: "rsvp" | "instagram" }) {
   const [rows, setRows] = useState<KiezRow[]>([]);
   const [totals, setTotals] = useState<Totals>(EMPTY);
   const [loading, setLoading] = useState(true);
@@ -64,7 +64,7 @@ export default function KiezDashboard() {
     if (inFlight.current) return;
     inFlight.current = true;
     try {
-      const response = await fetch("/api/admin/kiez", {
+      const response = await fetch(list === "instagram" ? "/api/admin/kiez?list=instagram" : "/api/admin/kiez", {
         cache: "no-store",
         credentials: "same-origin",
         headers: { Accept: "application/json" },
@@ -87,7 +87,7 @@ export default function KiezDashboard() {
       inFlight.current = false;
       setLoading(false);
     }
-  }, [router]);
+  }, [router, list]);
 
   useEffect(() => {
     const initial = window.setTimeout(() => void load(), 0);
