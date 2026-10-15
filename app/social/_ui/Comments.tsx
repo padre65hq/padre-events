@@ -3,12 +3,24 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import styles from "../social.module.css";
-import { Loader } from "./bits";
-import { api, ApiError, requestId, when } from "./client";
+import { HeartIcon, Loader } from "./bits";
+import { api, ApiError, count, requestId, when } from "./client";
 
-type Comment = { id: string; author: { id: string | null; label: string }; body: string; createdAt: string; mine: boolean };
-type ListOut = { items: Comment[]; labels: Record<string, string>; next: string | null };
+type Comment = {
+  id: string;
+  parentId: string | null;
+  author: { id: string | null; label: string };
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  deleted: boolean;
+  likes: number;
+  liked: boolean;
+};
+type Thread = Comment & { replyCount: number; replies: Comment[] };
+type ListOut = { items: Thread[]; labels: Record<string, string>; next: string | null };
 type Person = { id: string; label: string };
+type ReplyTarget = { threadId: string; author: Person };
 
 const MAX = 1000;
 const TOKEN = /@\[([0-9a-f-]{36})\]/gi;
@@ -22,18 +34,21 @@ export default function Comments({
   me: string;
   onCount: React.Dispatch<React.SetStateAction<number>>;
 }) {
-  const [items, setItems] = useState<Comment[]>([]);
+  const [threads, setThreads] = useState<Thread[]>([]);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  const jumped = useRef(false);
+  const openedForJump = useRef(false);
 
   // No state is set before the first await, so this can run from an effect.
   const fetchPage = useCallback(
     async (cursor: string | null) => {
       try {
         const r = await api<ListOut>(`/social/api/photos/${photoId}/comments${cursor ? `?cursor=${cursor}` : ""}`);
-        setItems((prev) => (cursor ? [...prev, ...r.items.filter((c) => !prev.some((p) => p.id === c.id))] : r.items));
+        setThreads((prev) => (cursor ? [...prev, ...r.items.filter((c) => !prev.some((p) => p.id === c.id))] : r.items));
         setLabels((l) => ({ ...l, ...r.labels }));
         setNext(r.next);
         setError("");
@@ -51,43 +66,152 @@ export default function Comments({
     fetchPage(null);
   }, [fetchPage]);
 
+
   const more = (cursor: string | null) => {
     setLoading(true);
     setError("");
     fetchPage(cursor);
   };
 
+  const patch = (id: string, fn: (c: Comment) => Comment) =>
+    setThreads((list) =>
+      list.map((t) => (t.id === id ? { ...t, ...fn(t) } : { ...t, replies: t.replies.map((r) => (r.id === id ? fn(r) : r)) })),
+    );
+
+  const like = async (c: Comment) => {
+    const nextLiked = !c.liked;
+    patch(c.id, (x) => ({ ...x, liked: nextLiked, likes: x.likes + (nextLiked ? 1 : -1) }));
+    try {
+      const r = await api<{ liked: boolean; likes: number }>(`/social/api/comments/${c.id}/like`, { body: { liked: nextLiked } });
+      patch(c.id, (x) => ({ ...x, liked: r.liked, likes: r.likes }));
+    } catch {
+      patch(c.id, (x) => ({ ...x, liked: !nextLiked, likes: x.likes + (nextLiked ? -1 : 1) }));
+    }
+  };
+
   const remove = async (c: Comment) => {
     try {
       await api(`/social/api/comments/${c.id}`, { method: "DELETE" });
-      setItems((list) => list.filter((x) => x.id !== c.id));
+      setThreads((list) =>
+        list
+          .map((t) =>
+            t.id === c.id
+              ? { ...t, deleted: true, body: "", mine: false, likes: 0, liked: false }
+              : {
+                  ...t,
+                  replies: t.replies.filter((r) => r.id !== c.id),
+                  replyCount: t.replies.some((r) => r.id === c.id) ? t.replyCount - 1 : t.replyCount,
+                },
+          )
+          .filter((t) => !(t.deleted && t.replyCount === 0)),
+      );
       onCount((n) => Math.max(0, n - 1));
     } catch (err) {
       setError((err as Error).message);
     }
   };
 
+  const expand = async (t: Thread) => {
+    try {
+      const r = await api<{ items: Comment[]; labels: Record<string, string> }>(`/social/api/photos/${photoId}/comments?thread=${t.id}`);
+      setLabels((l) => ({ ...l, ...r.labels }));
+      setThreads((list) => list.map((x) => (x.id === t.id ? { ...x, replies: r.items, replyCount: r.items.length } : x)));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t load the replies.");
+    }
+  };
+
+  // Arriving from a notification: scroll to that comment once it's on screen.
+  useEffect(() => {
+    if (jumped.current || loading) return;
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith("c-")) return;
+    const el = document.getElementById(id);
+    if (!el) {
+      // Probably a reply tucked behind "View more replies": open those once, then look again.
+      if (!openedForJump.current) {
+        openedForJump.current = true;
+        threads.filter((t) => t.replyCount > t.replies.length).forEach((t) => expand(t));
+      }
+      return;
+    }
+    jumped.current = true;
+    // After the photo above has laid out, or the jump lands short.
+    const t = setTimeout(() => {
+      el.scrollIntoView({ block: "center" });
+      el.setAttribute("data-flash", "true");
+    }, 350);
+    return () => clearTimeout(t);
+  }, [loading, threads]);
+
+  const startReply = (c: Comment, threadId: string) => {
+    if (!c.author.id) return;
+    setReplyTo({ threadId, author: { id: c.author.id, label: c.author.label } });
+  };
+
+  const one = (c: Comment, threadId: string) => (
+    <div className={styles.comment} id={`c-${c.id}`}>
+      {c.deleted ? (
+        <p className={styles.hint}>Comment deleted</p>
+      ) : (
+        <>
+          <div className={styles.commentHead}>
+            <span className={styles.commentAuthor}>{c.author.label}</span>
+            <time className={styles.commentTime} dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString("en-GB")}>
+              {when(c.createdAt)}
+            </time>
+          </div>
+          <p className={styles.commentBody}>{render(c.body, labels)}</p>
+          <div className={styles.commentActions}>
+            <button
+              className={styles.commentAction}
+              aria-pressed={c.liked}
+              onClick={() => like(c)}
+              aria-label={c.liked ? `Unlike comment. ${c.likes} likes` : `Like comment. ${c.likes} likes`}
+            >
+              <HeartIcon filled={c.liked} />
+              {c.likes > 0 && <span aria-hidden="true">{count(c.likes)}</span>}
+            </button>
+            {c.author.id !== me && (
+              <button className={styles.commentAction} onClick={() => startReply(c, threadId)}>
+                Reply
+              </button>
+            )}
+            {c.author.id === me && (
+              <button className={styles.commentAction} onClick={() => confirm("Delete your comment?") && remove(c)}>
+                Delete
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <section className={styles.section} id="comments" aria-labelledby="comments-title">
       <h2 className={styles.sectionTitle} id="comments-title">
         Comments
       </h2>
-      {items.length === 0 && !loading && !error && <p className={styles.hint}>No comments yet.</p>}
+      {threads.length === 0 && !loading && !error && <p className={styles.hint}>No comments yet.</p>}
       <ol className={styles.comments}>
-        {items.map((c) => (
-          <li key={c.id} className={styles.comment}>
-            <div className={styles.commentHead}>
-              <span className={styles.commentAuthor}>{c.author.label}</span>
-              <time className={styles.commentTime} dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString("en-GB")}>
-                {when(c.createdAt)}
-              </time>
-              {c.author.id === me && (
-                <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} onClick={() => remove(c)}>
-                  Delete
-                </button>
-              )}
-            </div>
-            <p className={styles.commentBody}>{render(c.body, labels)}</p>
+        {threads.map((t) => (
+          <li key={t.id}>
+            {one(t, t.id)}
+            {(t.replies.length > 0 || t.replyCount > t.replies.length) && (
+              <ol className={styles.replies}>
+                {t.replies.map((r) => (
+                  <li key={r.id}>{one(r, t.id)}</li>
+                ))}
+                {t.replyCount > t.replies.length && (
+                  <li>
+                    <button className={styles.moreReplies} onClick={() => expand(t)}>
+                      View {t.replyCount - t.replies.length} more {t.replyCount - t.replies.length === 1 ? "reply" : "replies"}
+                    </button>
+                  </li>
+                )}
+              </ol>
+            )}
           </li>
         ))}
       </ol>
@@ -107,9 +231,22 @@ export default function Comments({
       )}
       <Composer
         photoId={photoId}
+        replyTo={replyTo}
+        onCancelReply={() => setReplyTo(null)}
         onPosted={(c, l, n) => {
           setLabels((x) => ({ ...x, ...l }));
-          setItems((list) => (list.some((x) => x.id === c.id) || next ? list : [...list, c]));
+          if (c.parentId) {
+            setThreads((list) =>
+              list.map((t) =>
+                t.id === c.parentId && !t.replies.some((r) => r.id === c.id)
+                  ? { ...t, replies: [...t.replies, c], replyCount: t.replyCount + 1 }
+                  : t,
+              ),
+            );
+          } else {
+            setThreads((list) => (list.some((x) => x.id === c.id) || next ? list : [...list, { ...c, replyCount: 0, replies: [] }]));
+          }
+          setReplyTo(null);
           onCount(n);
         }}
       />
@@ -137,9 +274,20 @@ function render(body: string, labels: Record<string, string>) {
 /**
  * Plain textarea. Typing @ opens suggestions; choosing one writes "@Label" and
  * remembers which guest it meant. On send, each remembered "@Label" becomes an
- * @[id] token, so a mention is bound to a person, not to a string.
+ * @[id] token, so a mention is bound to a person, not to a string. Replying
+ * starts the text with the person being replied to.
  */
-function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Comment, labels: Record<string, string>, n: number) => void }) {
+function Composer({
+  photoId,
+  replyTo,
+  onCancelReply,
+  onPosted,
+}: {
+  photoId: string;
+  replyTo: ReplyTarget | null;
+  onCancelReply: () => void;
+  onPosted: (c: Comment, labels: Record<string, string>, n: number) => void;
+}) {
   const id = useId();
   const [text, setText] = useState("");
   const [mentions, setMentions] = useState<Person[]>([]);
@@ -150,6 +298,23 @@ function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Commen
   const [error, setError] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
   const pendingId = useRef<string | null>(null);
+  const lastReply = useRef<string | null>(null);
+
+  // Starting a reply: put "@Name " at the front and move the cursor into the box.
+  useEffect(() => {
+    if (!replyTo || lastReply.current === replyTo.author.id + replyTo.threadId) return;
+    lastReply.current = replyTo.author.id + replyTo.threadId;
+    const prefix = `@${replyTo.author.label} `;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- responding to the user pressing Reply
+    setText((t) => (t.startsWith(prefix) ? t : prefix + t));
+    setMentions((m) => (m.some((x) => x.id === replyTo.author.id) ? m : [...m, replyTo.author]));
+    pendingId.current = null;
+    requestAnimationFrame(() => {
+      area.current?.focus();
+      area.current?.setSelectionRange(area.current.value.length, area.current.value.length);
+      area.current?.scrollIntoView({ block: "center" });
+    });
+  }, [replyTo]);
 
   const detect = (value: string, caret: number) => {
     const m = /(^|\s)@([^\s@]{0,30})$/.exec(value.slice(0, caret));
@@ -204,11 +369,11 @@ function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Commen
     // One id per message, kept across retries, so a resend cannot post twice.
     pendingId.current ??= requestId();
     try {
-      const r = await api<{ comment: Comment; labels: Record<string, string>; comments: number }>(
-        `/social/api/photos/${photoId}/comments`,
-        { body: { body: encode(body), requestId: pendingId.current } },
-      );
+      const r = await api<{ comment: Comment; labels: Record<string, string>; comments: number }>(`/social/api/photos/${photoId}/comments`, {
+        body: { body: encode(body), requestId: pendingId.current, parentId: replyTo?.threadId ?? null },
+      });
       pendingId.current = null;
+      lastReply.current = null;
       setText("");
       setMentions([]);
       onPosted(r.comment, r.labels, r.comments);
@@ -230,8 +395,25 @@ function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Commen
         submit();
       }}
     >
+      {replyTo && (
+        <div className={styles.replyingTo}>
+          Replying to {replyTo.author.label}
+          <button
+            type="button"
+            className={styles.linkBtn}
+            style={{ minHeight: 28, fontSize: 12 }}
+            onClick={() => {
+              lastReply.current = null;
+              setText((t) => t.replace(`@${replyTo.author.label} `, ""));
+              onCancelReply();
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
       <label className={styles.visuallyHidden} htmlFor={`${id}-c`}>
-        Add a comment
+        {replyTo ? `Reply to ${replyTo.author.label}` : "Add a comment"}
       </label>
       {open && (
         <ul className={styles.mentionList} id={`${id}-m`} role="listbox" aria-label="People">
@@ -254,7 +436,7 @@ function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Commen
         id={`${id}-c`}
         ref={area}
         className={`${styles.input} ${styles.textarea}`}
-        placeholder="Add a comment"
+        placeholder={replyTo ? "Write a reply" : "Add a comment"}
         value={text}
         maxLength={MAX + 200}
         onChange={(e) => {
@@ -300,7 +482,7 @@ function Composer({ photoId, onPosted }: { photoId: string; onPosted: (c: Commen
           Use @ to mention someone{length > MAX - 100 ? ` · ${MAX - length} left` : ""}
         </span>
         <button className={`${styles.btn} ${styles.btnPrimary}`} type="submit" disabled={busy || !text.trim() || length > MAX}>
-          {busy ? "Posting…" : "Post"}
+          {busy ? "Posting…" : replyTo ? "Reply" : "Post"}
         </button>
       </div>
       {error && (

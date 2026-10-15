@@ -25,5 +25,5 @@ const Files = z.object({
 export const POST = handler(async (req: Request) => {
   const admin = await requireAdmin();
   const { files } = await readJson(req, Files, 120_000);
-  return json({ uploads: await authorise(await db(), admin.adminId, files) });
+  return json({ uploads: await authorise(await db(), { kind: "admin", id: admin.adminId }, files) });
 });

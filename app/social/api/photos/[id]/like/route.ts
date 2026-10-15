@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/social/db";
 import { assertVisible } from "@/lib/social/gallery";
 import { handler, json, readJson } from "@/lib/social/http";
+import { notifyPhotoLike } from "@/lib/social/notify";
 import { requireGuest } from "@/lib/social/session";
 
 // Run next to the database (Supabase, eu-west-1).
@@ -21,7 +22,11 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
   const d = await db();
   await assertVisible(d, id);
   if (liked) {
-    await d.query(`insert into social.likes (photo_id, guest_id) values ($1, $2) on conflict do nothing`, [id, g.guestId]);
+    const added = await d.query(`insert into social.likes (photo_id, guest_id) values ($1, $2) on conflict do nothing returning photo_id`, [
+      id,
+      g.guestId,
+    ]);
+    if (added.length) await notifyPhotoLike(d, id, g.guestId);
   } else {
     await d.query(`delete from social.likes where photo_id = $1 and guest_id = $2`, [id, g.guestId]);
   }

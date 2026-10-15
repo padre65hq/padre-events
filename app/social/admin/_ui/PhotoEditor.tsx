@@ -20,6 +20,9 @@ type Photo = {
   editorial_rank: number | null;
   no_tags_ack: boolean;
   preview: string | null;
+  kind: string;
+  uploader_label: string | null;
+  reject_reason: string | null;
   people: PersonTag[];
   products: ProductTag[];
 };
@@ -119,7 +122,16 @@ export default function PhotoEditor({ id }: { id: string }) {
         <span className={admin.small} style={{ wordBreak: "break-all" }}>
           {p.original_filename}
         </span>
-        <span className={`${admin.badge} ${p.status === "published" ? admin.badgeOk : ""}`}>{p.status === "published" ? "Published" : "Draft"}</span>
+        <span className={`${admin.badge} ${p.status === "published" ? admin.badgeOk : p.status === "rejected" ? admin.badgeWarn : ""}`}>
+          {p.status === "published"
+            ? "Published"
+            : p.status === "rejected"
+              ? "Rejected"
+              : p.kind === "guest"
+                ? "Guest upload · needs approval"
+                : "Draft"}
+        </span>
+        {p.uploader_label && <span className={admin.small}>Uploaded by {p.uploader_label}</span>}
       </div>
 
       <div className={admin.editor}>
@@ -267,6 +279,20 @@ export default function PhotoEditor({ id }: { id: string }) {
               </button>
             )}
             {!canPublish && p.status !== "published" && <p className={admin.small}>Tag someone, or tick “No people or products to tag”, to publish.</p>}
+            {p.kind === "guest" && (p.status === "pending_review" || p.status === "unpublished") && (
+              <button
+                className={styles.btn}
+                disabled={busy}
+                onClick={() => {
+                  const reason = window.prompt(`Reject this photo? ${p.uploader_label ?? "The guest"} will be told. Add a reason (optional):`, "");
+                  if (reason === null) return;
+                  act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "reject", reason: reason.trim() || undefined } }), "Rejected.");
+                }}
+              >
+                Reject
+              </button>
+            )}
+            {p.status === "rejected" && p.reject_reason && <p className={admin.small}>Reason given: {p.reject_reason}</p>}
             <button
               className={`${styles.btn} ${admin.mini}`}
               disabled={busy}

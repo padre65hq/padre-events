@@ -6,6 +6,7 @@ import { useState } from "react";
 import styles from "../social.module.css";
 import { api, session } from "./client";
 import Mark from "./Mark";
+import Notifications from "./Notifications";
 
 export default function Header({ label }: { label: string }) {
   const [busy, setBusy] = useState(false);
@@ -26,12 +27,20 @@ export default function Header({ label }: { label: string }) {
         <Mark label="" />
       </Link>
       <div className={styles.headerActions}>
-        <span className={styles.hint} aria-label={`Signed in as ${label}`}>
+        <span className={`${styles.hint} ${styles.headerName}`} aria-label={`Signed in as ${label}`}>
           {label}
         </span>
         <button className={styles.iconBtn} onClick={signOut} disabled={busy}>
           Sign out
         </button>
+        <Link className={`${styles.iconBtn} ${styles.uploadBtn}`} href="/social/upload" aria-label="Upload photos">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <path d="M12 19V7m0 0-5 5m5-5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 4h14" strokeLinecap="round" />
+          </svg>
+          <span className={styles.uploadLabel}>Upload</span>
+        </Link>
+        <Notifications />
       </div>
     </header>
   );

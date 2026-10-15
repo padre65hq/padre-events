@@ -25,6 +25,9 @@ type Photo = {
   comments: number;
   last_error: string | null;
   hype_rank: number | null;
+  kind: string;
+  uploader_label: string | null;
+  reject_reason: string | null;
 };
 
 const TABS: [Filter, string][] = [
@@ -229,9 +232,15 @@ export default function PhotosAdmin({ initialFilter }: { initialFilter: Filter }
                 />
               </div>
               <div style={{ wordBreak: "break-all" }}>{p.original_filename}</div>
+              {p.uploader_label && <div className={admin.small}>Uploaded by {p.uploader_label}</div>}
+              {p.status === "rejected" && p.reject_reason && <div className={admin.small}>Reason given: {p.reject_reason}</div>}
               <div>
                 <span className={`${admin.badge} ${p.status === "published" ? admin.badgeOk : p.processing === "failed" ? admin.badgeWarn : ""}`}>
-                  {p.processing === "failed" ? "Processing failed" : STATUS[p.status] ?? p.status}
+                  {p.processing === "failed"
+                    ? "Processing failed"
+                    : p.kind === "guest" && p.status === "pending_review"
+                      ? "Guest upload · needs approval"
+                      : (STATUS[p.status] ?? p.status)}
                 </span>{" "}
                 {p.people + p.products > 0 ? (
                   <span className={admin.small}>

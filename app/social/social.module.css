@@ -762,3 +762,361 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---- Notifications ---------------------------------------------------- */
+
+.headerName {
+  display: none;
+}
+
+@media (min-width: 560px) {
+  .headerName {
+    display: inline;
+  }
+}
+
+.notifyWrap {
+  position: relative;
+}
+
+.notifyWrap > button {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--s-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.notifyPanel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -8px;
+  z-index: 40;
+  width: min(380px, calc(100vw - 16px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  background: var(--s-surface);
+  border: 1px solid var(--s-field);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  animation: panelIn 0.16s ease-out;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.notifyHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--s-surface);
+  border-bottom: 1px solid var(--s-line);
+}
+
+.notifyList {
+  display: grid;
+}
+
+.notifyItem {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 64px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--s-line);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.notifyItem:hover {
+  background: var(--s-raised);
+}
+
+.notifyItem[data-unread="true"] {
+  background: rgba(244, 241, 234, 0.04);
+}
+
+.notifyThumb {
+  width: 44px;
+  height: 44px;
+  background: var(--s-raised);
+  overflow: hidden;
+}
+
+.notifyThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notifyText {
+  display: grid;
+  gap: 2px;
+}
+
+.notifyTime {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.notifyDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--s-accent);
+}
+
+/* ---- Comment threads -------------------------------------------------- */
+
+.commentActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.commentAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+  color: var(--s-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.commentAction:hover {
+  color: var(--s-text);
+}
+
+.commentAction svg {
+  width: 15px;
+  height: 15px;
+}
+
+.commentAction[aria-pressed="true"] {
+  color: var(--s-accent);
+}
+
+.replies {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--s-line);
+}
+
+.moreReplies {
+  min-height: 36px;
+  color: var(--s-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.moreReplies::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--s-field);
+}
+
+.replyingTo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--s-muted);
+  font-size: 13px;
+}
+
+.comment[data-flash="true"] {
+  animation: flash 2.4s ease-out;
+}
+
+@keyframes flash {
+  0%,
+  30% {
+    background: rgba(211, 94, 94, 0.18);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ---- Photo page: overlay controls, full screen, share row ------------- */
+
+.zoomable {
+  cursor: zoom-in;
+}
+
+.overlayBtn {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: rgba(18, 16, 14, 0.62);
+  backdrop-filter: blur(6px);
+  color: var(--s-text);
+  font-size: 13px;
+  border-radius: 22px;
+}
+
+.overlayBtn:hover {
+  background: rgba(18, 16, 14, 0.82);
+}
+
+.overlayBtn[aria-pressed="true"] {
+  background: var(--s-text);
+  color: var(--s-bg);
+}
+
+.overlayTopRight {
+  top: 10px;
+  right: 10px;
+}
+
+.overlayBottomRight {
+  right: 10px;
+  bottom: 10px;
+  padding: 0;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: rgba(5, 5, 4, 0.96);
+  cursor: zoom-out;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: default;
+}
+
+.lightboxClose {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background: rgba(244, 241, 234, 0.12);
+  color: var(--s-text);
+}
+
+.lightboxClose:hover {
+  background: rgba(244, 241, 234, 0.22);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.actionsLarge .metaBtn {
+  font-size: 15px;
+  gap: 8px;
+}
+
+.actionsLarge .metaBtn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.shareRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.shareBtn {
+  min-height: 48px;
+  gap: 10px;
+}
+
+.prompt {
+  margin: 12px var(--s-gutter) 0;
+  font-family: var(--s-slab);
+  font-size: 15px;
+  text-align: center;
+  color: var(--s-text);
+}
+
+.uploadBtn {
+  gap: 6px;
+  text-decoration: none;
+}
+
+.uploadLabel {
+  display: none;
+}
+
+@media (min-width: 560px) {
+  .uploadLabel {
+    display: inline;
+  }
+}
+
+/* On a phone the panel spans the screen under the header instead of hanging off the bell. */
+@media (max-width: 560px) {
+  .notifyPanel {
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 76px - env(safe-area-inset-top));
+  }
+}
+
+.shareBtn {
+  padding: 0 10px;
+  white-space: nowrap;
+  font-size: 14px;
+}

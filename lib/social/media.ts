@@ -180,3 +180,44 @@ export async function storePhotoMedia(d: Db, photoId: string, original: Uint8Arr
   );
   return built;
 }
+
+/**
+ * The JPEG handed to the phone's share sheet (Instagram, Save Image) and to
+ * "Save image". JPEG because every share target and the Photos app accept
+ * it; WebP and HEIC are not reliably accepted. Made from the preview the
+ * first time it's asked for, then stored and reused. No metadata, sRGB.
+ */
+export async function shareJpeg(d: Db, photoId: string): Promise<Uint8Array> {
+  const s = await storage();
+  const [have] = await d.query<{ object_key: string }>(
+    `select object_key from social.media_variants where photo_id = $1 and variant = 'share'`,
+    [photoId],
+  );
+  if (have) {
+    try {
+      return await s.get(have.object_key);
+    } catch {
+      // Missing from storage: fall through and make it again.
+    }
+  }
+  const [preview] = await d.query<{ object_key: string }>(
+    `select object_key from social.media_variants where photo_id = $1 and variant = 'preview'`,
+    [photoId],
+  );
+  if (!preview) throw new MediaError("no_preview", "This photo has no preview yet.");
+  const { default: sharp } = await import("sharp");
+  const { data, info } = await sharp(await s.get(preview.object_key))
+    .toColourspace("srgb")
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true });
+  const bytes = new Uint8Array(data);
+  const key = `shares/${photoId}.jpg`;
+  await s.put(key, bytes, "image/jpeg");
+  await d.query(
+    `insert into social.media_variants (photo_id, variant, object_key, content_type, bytes, width, height)
+     values ($1, 'share', $2, 'image/jpeg', $3, $4, $5)
+     on conflict (photo_id, variant) do update set object_key = excluded.object_key, bytes = excluded.bytes`,
+    [photoId, key, bytes.byteLength, info.width, info.height],
+  );
+  return bytes;
+}

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Db } from "./db";
 import { HttpError } from "./http";
+import { notifyTagged, notifyUploadDecision } from "./notify";
 import { randomId } from "./secrets";
 import { audit } from "./session";
 import { storage } from "./storage";
@@ -10,7 +11,7 @@ export type PhotoFilter = "drafts" | "published" | "failed" | "all";
 
 export async function listPhotos(d: Db, filter: PhotoFilter) {
   const where = {
-    drafts: `p.status in ('pending_review', 'unpublished') and p.processing = 'ready'`,
+    drafts: `p.status in ('pending_review', 'unpublished', 'rejected') and p.processing = 'ready'`,
     published: `p.status = 'published'`,
     failed: `p.processing = 'failed' or p.status = 'uploading'`,
     all: `p.status <> 'deleted'`,
@@ -34,6 +35,9 @@ export async function listPhotos(d: Db, filter: PhotoFilter) {
     job_id: string | null;
     last_error: string | null;
     hype_rank: number | null;
+    kind: string;
+    uploader_label: string | null;
+    reject_reason: string | null;
   }>(
     `select p.id, p.status, p.processing, p.original_filename, p.width, p.height, p.editorial_rank, p.no_tags_ack,
             p.created_at, p.published_at, v.object_key as thumb_key,
@@ -41,8 +45,9 @@ export async function listPhotos(d: Db, filter: PhotoFilter) {
             (select count(*)::int from social.product_tags t where t.photo_id = p.id) as products,
             (select count(*)::int from social.likes l where l.photo_id = p.id) as likes,
             (select count(*)::int from social.comments c where c.photo_id = p.id and c.deleted_at is null) as comments,
-            j.id as job_id, j.last_error, s.rank as hype_rank
+            j.id as job_id, j.last_error, s.rank as hype_rank, p.kind, ug.display_label as uploader_label, p.reject_reason
        from social.photos p
+       left join social.guests ug on ug.id = p.uploader_guest_id
        left join social.media_variants v on v.photo_id = p.id and v.variant = 'thumb'
        left join social.upload_jobs j on j.photo_id = p.id
        left join social.ranking_scores s on s.photo_id = p.id
@@ -67,8 +72,8 @@ async function nextRank(d: Db) {
  * the next one, so new photos join the end of the editorial order.
  */
 export async function publish(d: Db, adminId: string, photoId: string) {
-  const [p] = await d.query<{ status: string; processing: string; no_tags_ack: boolean; editorial_rank: number | null; tags: number }>(
-    `select status, processing, no_tags_ack, editorial_rank,
+  const [p] = await d.query<{ status: string; processing: string; no_tags_ack: boolean; editorial_rank: number | null; tags: number; kind: string }>(
+    `select status, processing, no_tags_ack, editorial_rank, kind,
        (select count(*)::int from social.people_tags where photo_id = p.id) + (select count(*)::int from social.product_tags where photo_id = p.id) as tags
        from social.photos p where id = $1`,
     [photoId],
@@ -76,16 +81,30 @@ export async function publish(d: Db, adminId: string, photoId: string) {
   if (!p) throw new HttpError(404, "not_found", "Photo not found.");
   if (p.status === "published") return;
   if (p.processing !== "ready") throw new HttpError(409, "not_ready", "This photo hasn’t finished processing.");
-  if (!["pending_review", "unpublished"].includes(p.status)) throw new HttpError(409, "bad_status", "This photo can’t be published.");
+  if (!["pending_review", "unpublished", "rejected"].includes(p.status)) throw new HttpError(409, "bad_status", "This photo can’t be published.");
   if (!p.tags && !p.no_tags_ack) {
     throw new HttpError(409, "needs_tags", "Tag the people in it, or tick “No people or products to tag”, before publishing.");
   }
   await d.query(
-    `update social.photos set status = 'published', published_at = coalesce(published_at, now()),
+    `update social.photos set status = 'published', published_at = coalesce(published_at, now()), reject_reason = null,
        editorial_rank = coalesce(editorial_rank, $2), updated_at = now() where id = $1`,
     [photoId, p.editorial_rank ?? (await nextRank(d))],
   );
   await audit(d, adminId, "photo_published", "photo", photoId);
+  await notifyTagged(d, photoId);
+  if (p.kind === "guest" && p.status !== "unpublished") await notifyUploadDecision(d, photoId, true, null);
+}
+
+/** Turns down a guest's upload, optionally with a reason the guest will see. */
+export async function reject(d: Db, adminId: string, photoId: string, reason: string | null) {
+  const rows = await d.query(
+    `update social.photos set status = 'rejected', reject_reason = $2, updated_at = now()
+      where id = $1 and kind = 'guest' and status in ('pending_review', 'unpublished') returning id`,
+    [photoId, reason],
+  );
+  if (!rows.length) throw new HttpError(409, "bad_status", "Only a guest’s photo that isn’t published can be rejected.");
+  await audit(d, adminId, "photo_rejected", "photo", photoId, { withReason: Boolean(reason) });
+  await notifyUploadDecision(d, photoId, false, reason);
 }
 
 export async function unpublish(d: Db, adminId: string, photoId: string) {
@@ -137,10 +156,14 @@ export async function photoForEditing(d: Db, photoId: string) {
     editorial_rank: number | null;
     no_tags_ack: boolean;
     preview_key: string | null;
+    kind: string;
+    uploader_label: string | null;
+    reject_reason: string | null;
   }>(
     `select p.id, p.status, p.processing, p.width, p.height, p.original_filename, p.editorial_rank, p.no_tags_ack,
-            v.object_key as preview_key
+            v.object_key as preview_key, p.kind, ug.display_label as uploader_label, p.reject_reason
        from social.photos p left join social.media_variants v on v.photo_id = p.id and v.variant = 'preview'
+       left join social.guests ug on ug.id = p.uploader_guest_id
       where p.id = $1`,
     [photoId],
   );
@@ -172,6 +195,8 @@ export async function addPersonTag(d: Db, adminId: string, photoId: string, gues
     [randomId(), photoId, guestId, clamp(x), clamp(y), adminId],
   );
   await audit(d, adminId, "tag_person_set", "photo", photoId, { guestId });
+  // Already live: the newly tagged person hears now. Drafts notify on publish.
+  await notifyTagged(d, photoId, guestId);
 }
 
 export async function addProductTag(d: Db, adminId: string, photoId: string, productId: string, x: number, y: number) {

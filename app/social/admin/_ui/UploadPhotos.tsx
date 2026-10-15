@@ -29,7 +29,10 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * URLs, three at a time, with progress), then the server checks and
  * processes each one. Every photo lands as a draft; nothing is published here.
  */
-export default function UploadPhotos() {
+/** "admin": official photos, drafts, up to 200 at once. "guest": waits for approval, up to 20 at once. */
+export default function UploadPhotos({ who = "admin", onDone }: { who?: "admin" | "guest"; onDone?: () => void }) {
+  const base = who === "admin" ? "/social/api/admin/uploads" : "/social/api/uploads";
+  const maxBatch = who === "admin" ? 200 : 20;
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -81,7 +84,7 @@ export default function UploadPhotos() {
         if (!current.url) {
           // Retrying: ask again for the same file; the server hands back the same job.
           const r = await api<{ uploads: { clientId: string; jobId?: string; url?: string | null; contentType?: string; error?: string; state?: string }[] }>(
-            "/social/api/admin/uploads",
+            base,
             { body: { files: [{ clientId: id, name: item.file.name, size: item.file.size, type: item.file.type }] } },
           );
           const u = r.uploads[0];
@@ -91,7 +94,7 @@ export default function UploadPhotos() {
           if (!u.url) {
             // Already uploaded earlier; just finish processing.
             update(id, { state: "processing", progress: 1 });
-            await api(`/social/api/admin/uploads/${u.jobId}`, { body: { action: "finalise" } });
+            await api(`${base}/${u.jobId}`, { body: { action: "finalise" } });
             update(id, { state: "done" });
             return;
           }
@@ -99,8 +102,9 @@ export default function UploadPhotos() {
         update(id, { state: "uploading", progress: 0, error: undefined });
         await put(current);
         update(id, { state: "processing", progress: 1 });
-        const res = await api<{ state: string }>(`/social/api/admin/uploads/${current.jobId}`, { body: { action: "finalise" } });
+        const res = await api<{ state: string }>(`${base}/${current.jobId}`, { body: { action: "finalise" } });
         update(id, { state: res.state === "done" ? "done" : "processing" });
+        onDone?.();
       } catch (err) {
         const msg = err instanceof ApiError || err instanceof Error ? err.message : "Upload failed.";
         if (msg === "cancelled") return;
@@ -124,6 +128,10 @@ export default function UploadPhotos() {
 
   const add = async (files: FileList | File[]) => {
     setError("");
+    if (files.length > maxBatch) {
+      setError(`Choose up to ${maxBatch} photos at a time.`);
+      return;
+    }
     const list = [...files].map<Item>((file) => ({ clientId: crypto.randomUUID(), file, state: "waiting", progress: 0 }));
     const tooBig = list.filter((i) => i.file.size > MAX_BYTES);
     tooBig.forEach((i) => Object.assign(i, { state: "failed", error: "Larger than 25 MB." }));
@@ -135,7 +143,7 @@ export default function UploadPhotos() {
       const chunk = ok.slice(n, n + 50);
       try {
         const r = await api<{ uploads: { clientId: string; jobId?: string; url?: string | null; contentType?: string; error?: string }[] }>(
-          "/social/api/admin/uploads",
+          base,
           { body: { files: chunk.map((i) => ({ clientId: i.clientId, name: i.file.name, size: i.file.size, type: i.file.type })) } },
         );
         for (const u of r.uploads) {
@@ -154,7 +162,7 @@ export default function UploadPhotos() {
   const cancelOne = async (i: Item) => {
     xhrs.current.get(i.clientId)?.abort();
     update(i.clientId, { state: "cancelled" });
-    if (i.jobId) await api(`/social/api/admin/uploads/${i.jobId}`, { body: { action: "cancel" } }).catch(() => {});
+    if (i.jobId) await api(`${base}/${i.jobId}`, { body: { action: "cancel" } }).catch(() => {});
   };
 
   const retry = (i: Item) => {
@@ -172,7 +180,9 @@ export default function UploadPhotos() {
     <>
       <h1 className={admin.h1}>Upload photos</h1>
       <p className={admin.sub}>
-        JPEG, PNG, WebP or iPhone HEIC, up to 25 MB each. Uploads arrive as drafts: tag and publish them on the Photos page.
+        {who === "admin"
+          ? "JPEG, PNG, WebP or iPhone HEIC, up to 25 MB each. Uploads arrive as drafts: tag and publish them on the Photos page."
+          : "Up to 20 photos at a time. They appear in the gallery once they’ve been approved."}
       </p>
 
       <label
@@ -188,8 +198,8 @@ export default function UploadPhotos() {
           if (e.dataTransfer.files.length) add(e.dataTransfer.files);
         }}
       >
-        <span className={styles.sectionTitle}>Drop photos here</span>
-        <span className={styles.hint}>or click to choose them</span>
+        <span className={styles.sectionTitle}>{who === "admin" ? "Drop photos here" : "Choose photos"}</span>
+        <span className={styles.hint}>{who === "admin" ? "or click to choose them" : "from your camera roll or files"}</span>
         <input
           type="file"
           multiple
@@ -231,7 +241,7 @@ export default function UploadPhotos() {
                 Retry all failed
               </button>
             )}
-            {counts.done > 0 && counts.active === 0 && (
+            {who === "admin" && counts.done > 0 && counts.active === 0 && (
               <Link className={`${styles.btn} ${styles.btnPrimary} ${admin.mini}`} href="/social/admin/photos?filter=drafts">
                 Tag and publish
               </Link>
@@ -260,7 +270,9 @@ export default function UploadPhotos() {
                         </div>
                       )}
                       {i.state === "processing" && <Loader label="Processing" />}
-                      {i.state === "done" && <span className={`${admin.badge} ${admin.badgeOk}`}>Uploaded · draft</span>}
+                      {i.state === "done" && (
+                        <span className={`${admin.badge} ${admin.badgeOk}`}>{who === "admin" ? "Uploaded · draft" : "Uploaded · waiting for approval"}</span>
+                      )}
                       {i.state === "cancelled" && <span className={admin.small}>Cancelled</span>}
                       {i.state === "failed" && <span className={styles.error} style={{ fontSize: 13 }}>{i.error}</span>}
                     </td>

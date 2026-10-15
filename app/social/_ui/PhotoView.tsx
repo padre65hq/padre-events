@@ -6,10 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "../social.module.css";
 import { CommentIcon, HeartIcon, Loader } from "./bits";
-import { api, ApiError, bytes, count, fileType, session } from "./client";
+import { api, ApiError, count, session } from "./client";
 import Comments from "./Comments";
 import { FOCUS_KEY } from "./Gallery";
 import Header from "./Header";
+import Lightbox from "./Lightbox";
+import ShareRow from "./ShareRow";
 
 type Tag = { id: string; label: string; x: number; y: number; url?: string; name?: string };
 type Detail = {
@@ -29,6 +31,23 @@ type Detail = {
   next: string | null;
 };
 
+function TagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7">
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function PhotoView({ id, tab, snap, label, me }: { id: string; tab: "yours" | "all"; snap: string | null; label: string; me: string }) {
   const router = useRouter();
   const [d, setD] = useState<Detail | null>(null);
@@ -36,6 +55,7 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
   const [imgState, setImgState] = useState<"loading" | "loaded" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   const [showTags, setShowTags] = useState(false);
+  const [full, setFull] = useState(false);
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
   const [comments, setComments] = useState(0);
@@ -95,6 +115,7 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (full) return;
       const el = e.target as HTMLElement;
       if (el.closest("input, textarea, [contenteditable]") || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === "ArrowLeft") go(d?.prev ?? null);
@@ -102,7 +123,9 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [d, go]);
+  }, [d, go, full]);
+
+  const closeFull = useCallback(() => setFull(false), []);
 
   const backHref = `/social?tab=${tab}${d?.position && d.position.page > 1 ? `&page=${d.position.page}` : ""}`;
 
@@ -121,6 +144,7 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
   };
 
   const allTags = d ? [...d.tags.people, ...d.tags.products] : [];
+  const alt = d?.tags.people.length ? `Photo with ${d.tags.people.map((p) => p.label).join(", ")}` : "Photo";
 
   return (
     <>
@@ -174,11 +198,13 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                 <img
                   key={attempt}
                   src={d.preview}
-                  alt={d.tags.people.length ? `Photo with ${d.tags.people.map((p) => p.label).join(", ")}` : "Photo"}
+                  alt={alt}
                   width={d.w}
                   height={d.h}
                   fetchPriority="high"
+                  className={styles.zoomable}
                   style={{ opacity: imgState === "loaded" ? 1 : 0 }}
+                  onClick={() => imgState === "loaded" && setFull(true)}
                   onLoad={() => setImgState("loaded")}
                   onError={() => setImgState("error")}
                   ref={(el) => {
@@ -207,6 +233,19 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                   </div>
                 )}
                 {showTags && imgState === "loaded" && <TagLayer tags={d.tags} />}
+                {imgState === "loaded" && (
+                  <>
+                    {allTags.length > 0 && (
+                      <button className={`${styles.overlayBtn} ${styles.overlayTopRight}`} aria-pressed={showTags} onClick={() => setShowTags((s) => !s)}>
+                        <TagIcon />
+                        {showTags ? "Hide tags" : "Show tags"}
+                      </button>
+                    )}
+                    <button className={`${styles.overlayBtn} ${styles.overlayBottomRight}`} onClick={() => setFull(true)} aria-label="View full screen">
+                      <ExpandIcon />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -219,7 +258,7 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
               </button>
             </div>
 
-            <div className={styles.actions}>
+            <div className={`${styles.actions} ${styles.actionsLarge}`}>
               <button className={styles.metaBtn} aria-pressed={liked} onClick={toggleLike} aria-label={liked ? `Unlike. ${likes} likes` : `Like. ${likes} likes`}>
                 <HeartIcon filled={liked} />
                 <span aria-hidden="true">{count(likes)}</span>
@@ -228,11 +267,10 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                 <CommentIcon />
                 <span aria-hidden="true">{count(comments)}</span>
               </a>
-              {allTags.length > 0 && (
-                <button className={styles.metaBtn} aria-pressed={showTags} onClick={() => setShowTags((s) => !s)}>
-                  {showTags ? "Hide tags" : "Show tags"}
-                </button>
-              )}
+            </div>
+
+            <div className={styles.section} style={{ paddingTop: 8 }}>
+              <ShareRow photoId={d.id} />
             </div>
 
             {showTags && allTags.length > 0 && (
@@ -255,19 +293,11 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
               </section>
             )}
 
-            <section className={`${styles.section} ${styles.download}`}>
-              <a className={styles.btn} href={`/social/api/photos/${d.id}/download`} download>
-                Download full quality · {bytes(d.download.bytes)} {fileType(d.download.type)}
-              </a>
-              <p className={styles.hint}>
-                On iPhone, the file goes to Downloads in the Files app. To add it to Photos, open it there, tap Share, then Save Image.
-              </p>
-            </section>
-
             <Comments photoId={d.id} me={me} onCount={setComments} />
           </>
         )}
       </main>
+      {full && d && <Lightbox src={d.preview} w={d.w} h={d.h} alt={alt} onClose={closeFull} />}
     </>
   );
 }

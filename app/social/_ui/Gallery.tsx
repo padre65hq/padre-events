@@ -114,6 +114,8 @@ export default function Gallery({ tab, page, first, label }: { tab: "yours" | "a
         </Link>
       </nav>
 
+      {data && data.items.length > 0 && <p className={styles.prompt}>Click an image to like, comment and save</p>}
+
       {tab === "all" && first && data && data.taggedTotal === 0 && (
         <p className={styles.note}>No photos of you yet, so here’s everything. Photos you’re tagged in will appear under Your photos.</p>
       )}

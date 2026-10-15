@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { deletePhoto, photoForEditing, publish, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
+import { deletePhoto, photoForEditing, publish, reject, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireAdmin } from "@/lib/social/session";
@@ -28,6 +28,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("unpublish") }),
   z.object({ action: z.literal("delete") }),
   z.object({ action: z.literal("retry") }),
+  z.object({ action: z.literal("reject"), reason: z.string().trim().max(300).optional() }),
   z.object({ action: z.literal("rank"), rank: z.number().int().nullable() }),
   z.object({ action: z.literal("no_tags"), value: z.boolean() }),
 ]);
@@ -46,6 +47,9 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
       break;
     case "delete":
       await deletePhoto(d, admin.adminId, id);
+      break;
+    case "reject":
+      await reject(d, admin.adminId, id, body.reason || null);
       break;
     case "rank":
       await setRank(d, admin.adminId, id, body.rank);
