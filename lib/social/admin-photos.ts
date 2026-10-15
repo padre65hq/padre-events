@@ -168,14 +168,24 @@ export async function photoForEditing(d: Db, photoId: string) {
     [photoId],
   );
   if (!p) throw new HttpError(404, "not_found", "Photo not found.");
-  const people = await d.query<{ id: string; guest_id: string; label: string; first_name: string; last_name: string; x: number; y: number }>(
-    `select t.id, t.guest_id, g.display_label as label, gp.first_name, gp.last_name, t.x, t.y
+  const people = await d.query<{
+    id: string;
+    guest_id: string;
+    label: string;
+    first_name: string;
+    last_name: string;
+    x: number;
+    y: number;
+    dx: number;
+    dy: number;
+  }>(
+    `select t.id, t.guest_id, g.display_label as label, gp.first_name, gp.last_name, t.x, t.y, t.label_dx as dx, t.label_dy as dy
        from social.people_tags t join social.guests g on g.id = t.guest_id
        join social.guest_private gp on gp.guest_id = g.id where t.photo_id = $1 order by t.x`,
     [photoId],
   );
-  const products = await d.query<{ id: string; product_id: string; name: string; url: string; x: number; y: number }>(
-    `select t.id, t.product_id, pr.name, pr.url, t.x, t.y from social.product_tags t
+  const products = await d.query<{ id: string; product_id: string; name: string; url: string; x: number; y: number; dx: number; dy: number }>(
+    `select t.id, t.product_id, pr.name, pr.url, t.x, t.y, t.label_dx as dx, t.label_dy as dy from social.product_tags t
        join social.products pr on pr.id = t.product_id where t.photo_id = $1 order by t.x`,
     [photoId],
   );
@@ -190,9 +200,9 @@ export async function addPersonTag(d: Db, adminId: string, photoId: string, gues
   if (!g) throw new HttpError(404, "not_found", "Guest not found.");
   // Re-tagging the same person moves their tag rather than adding a second.
   await d.query(
-    `insert into social.people_tags (id, photo_id, guest_id, x, y, created_by) values ($1, $2, $3, $4, $5, $6)
+    `insert into social.people_tags (id, photo_id, guest_id, x, y, label_dy, created_by) values ($1, $2, $3, $4, $5, $6, $7)
      on conflict (photo_id, guest_id) do update set x = excluded.x, y = excluded.y`,
-    [randomId(), photoId, guestId, clamp(x), clamp(y), adminId],
+    [randomId(), photoId, guestId, clamp(x), clamp(y), defaultDy(y), adminId],
   );
   await audit(d, adminId, "tag_person_set", "photo", photoId, { guestId });
   // Already live: the newly tagged person hears now. Drafts notify on publish.
@@ -203,11 +213,30 @@ export async function addProductTag(d: Db, adminId: string, photoId: string, pro
   const [p] = await d.query(`select 1 from social.products where id = $1 and active`, [productId]);
   if (!p) throw new HttpError(404, "not_found", "Product not found or not active.");
   await d.query(
-    `insert into social.product_tags (id, photo_id, product_id, x, y, created_by) values ($1, $2, $3, $4, $5, $6)
+    `insert into social.product_tags (id, photo_id, product_id, x, y, label_dy, created_by) values ($1, $2, $3, $4, $5, $6, $7)
      on conflict (photo_id, product_id) do update set x = excluded.x, y = excluded.y`,
-    [randomId(), photoId, productId, clamp(x), clamp(y), adminId],
+    [randomId(), photoId, productId, clamp(x), clamp(y), defaultDy(y), adminId],
   );
   await audit(d, adminId, "tag_product_set", "photo", photoId, { productId });
+}
+
+/** New boxes go just below the dot, or just above it near the bottom edge. */
+function defaultDy(y: number) {
+  return y > 0.8 ? -0.09 : 0.09;
+}
+
+/**
+ * Moves a tag's label box relative to its dot. Offsets are fractions of the
+ * photo, and the box is kept inside the frame.
+ */
+export async function setLabelOffset(d: Db, adminId: string, kind: "person" | "product", tagId: string, dx: number, dy: number) {
+  const table = kind === "person" ? "social.people_tags" : "social.product_tags";
+  const [t] = await d.query<{ photo_id: string; x: number; y: number }>(`select photo_id, x, y from ${table} where id = $1`, [tagId]);
+  if (!t) throw new HttpError(404, "not_found", "Tag not found.");
+  const bx = Math.min(0.97, Math.max(0.03, t.x + dx));
+  const by = Math.min(0.97, Math.max(0.03, t.y + dy));
+  await d.query(`update ${table} set label_dx = $2, label_dy = $3 where id = $1`, [tagId, bx - t.x, by - t.y]);
+  await audit(d, adminId, `tag_${kind}_label_moved`, "photo", t.photo_id);
 }
 
 export async function removeTag(d: Db, adminId: string, kind: "person" | "product", tagId: string) {

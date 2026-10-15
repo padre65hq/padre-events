@@ -164,13 +164,13 @@ export async function photoDetail(d: Db, guestId: string, photoId: string, tab: 
   const size = await pageSize(d);
   const nav = index >= 0 ? await neighbours(d, snap.ids, index) : { prev: null, next: null };
 
-  const people = await d.query<{ id: string; label: string; x: number; y: number }>(
-    `select g.id, g.display_label as label, t.x, t.y from social.people_tags t
+  const people = await d.query<{ id: string; label: string; x: number; y: number; dx: number; dy: number }>(
+    `select g.id, g.display_label as label, t.x, t.y, t.label_dx as dx, t.label_dy as dy from social.people_tags t
        join social.guests g on g.id = t.guest_id where t.photo_id = $1 order by t.x`,
     [photoId],
   );
-  const products = await d.query<{ id: string; name: string; url: string; x: number; y: number }>(
-    `select pr.id, pr.name, pr.url, t.x, t.y from social.product_tags t
+  const products = await d.query<{ id: string; name: string; url: string; x: number; y: number; dx: number; dy: number }>(
+    `select pr.id, pr.name, pr.url, t.x, t.y, t.label_dx as dx, t.label_dy as dy from social.product_tags t
        join social.products pr on pr.id = t.product_id where t.photo_id = $1 and pr.active order by t.x`,
     [photoId],
   );

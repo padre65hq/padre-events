@@ -6,10 +6,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "../../social.module.css";
 import { Loader } from "../../_ui/bits";
 import { api, ApiError } from "../../_ui/client";
+import TagOverlay, { type OverlayTag } from "../../_ui/TagOverlay";
 import admin from "../admin.module.css";
 
-type PersonTag = { id: string; guest_id: string; label: string; first_name: string; last_name: string; x: number; y: number };
-type ProductTag = { id: string; product_id: string; name: string; url: string; x: number; y: number };
+type PersonTag = { id: string; guest_id: string; label: string; first_name: string; last_name: string; x: number; y: number; dx: number; dy: number };
+type ProductTag = { id: string; product_id: string; name: string; url: string; x: number; y: number; dx: number; dy: number };
 type Photo = {
   id: string;
   status: string;
@@ -107,6 +108,29 @@ export default function PhotoEditor({ id }: { id: string }) {
       setGuests([]);
     });
 
+  const overlay: OverlayTag[] = p
+    ? [
+        ...p.people.map((t) => ({ key: t.id, kind: "person" as const, label: t.label, x: t.x, y: t.y, dx: t.dx, dy: t.dy })),
+        ...p.products.map((t) => ({ key: t.id, kind: "product" as const, label: t.name, x: t.x, y: t.y, dx: t.dx, dy: t.dy })),
+      ]
+    : [];
+
+  /** Saves a label's new place; the photo reloads with the stored (clamped) position. */
+  const moveLabel = (t: OverlayTag, dx: number, dy: number) => {
+    setP((cur) =>
+      cur
+        ? {
+            ...cur,
+            people: cur.people.map((x) => (x.id === t.key ? { ...x, dx, dy } : x)),
+            products: cur.products.map((x) => (x.id === t.key ? { ...x, dx, dy } : x)),
+          }
+        : cur,
+    );
+    act(() => api(`/social/api/admin/tags/${t.key}`, { body: { kind: t.kind, dx, dy } }));
+  };
+
+  const nudge = (t: OverlayTag, ddx: number, ddy: number) => moveLabel(t, t.dx + ddx, t.dy + ddy);
+
   if (error) return <p className={styles.error}>{error}</p>;
   if (!p) return <Loader label="Loading photo" large />;
 
@@ -139,18 +163,7 @@ export default function PhotoEditor({ id }: { id: string }) {
           <div className={admin.canvas} onClick={place} role="presentation" style={{ aspectRatio: `${p.width} / ${p.height}`, maxWidth: `calc(80svh * ${p.width / p.height})` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
             {p.preview && <img src={p.preview} alt={p.original_filename ?? "Photo"} width={p.width} height={p.height} draggable={false} />}
-            {p.people.map((t) => (
-              <span key={t.id} className={admin.pin} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}>
-                <i />
-                <span>{t.label}</span>
-              </span>
-            ))}
-            {p.products.map((t) => (
-              <span key={t.id} className={`${admin.pin} ${admin.pinProduct}`} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}>
-                <i />
-                <span>{t.name}</span>
-              </span>
-            ))}
+            <TagOverlay tags={overlay} onMove={moveLabel} linkProducts={false} />
             {point && (
               <span className={`${admin.pin} ${admin.pinNew}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}>
                 <i />
@@ -158,7 +171,7 @@ export default function PhotoEditor({ id }: { id: string }) {
             )}
           </div>
           <p className={admin.small} style={{ marginTop: 8 }}>
-            Click on someone to tag them.{" "}
+            Click on someone to tag them. Drag a label to move it.{" "}
             <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} onClick={() => setPoint({ x: 0.5, y: 0.5 })}>
               Or place a tag in the middle
             </button>
@@ -224,6 +237,7 @@ export default function PhotoEditor({ id }: { id: string }) {
               {p.people.map((t) => (
                 <li key={t.id}>
                   ● {t.first_name} {t.last_name} <span className={admin.small}>({t.label})</span>
+                  <Nudge onNudge={(dx, dy) => nudge(overlay.find((o) => o.key === t.id)!, dx, dy)} />
                   <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} disabled={busy} onClick={() => act(() => api(`/social/api/admin/tags/${t.id}?kind=person`, { method: "DELETE" }))}>
                     Remove
                   </button>
@@ -232,6 +246,7 @@ export default function PhotoEditor({ id }: { id: string }) {
               {p.products.map((t) => (
                 <li key={t.id}>
                   ◆ {t.name}
+                  <Nudge onNudge={(dx, dy) => nudge(overlay.find((o) => o.key === t.id)!, dx, dy)} />
                   <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} disabled={busy} onClick={() => act(() => api(`/social/api/admin/tags/${t.id}?kind=product`, { method: "DELETE" }))}>
                     Remove
                   </button>
@@ -314,5 +329,26 @@ export default function PhotoEditor({ id }: { id: string }) {
         </aside>
       </div>
     </>
+  );
+}
+
+/** Moves a label box a step at a time, for keyboards and precise placement. */
+function Nudge({ onNudge }: { onNudge: (dx: number, dy: number) => void }) {
+  const step = 0.03;
+  return (
+    <span className={admin.nudge} aria-label="Move label">
+      <button type="button" aria-label="Move label left" onClick={() => onNudge(-step, 0)}>
+        ←
+      </button>
+      <button type="button" aria-label="Move label up" onClick={() => onNudge(0, -step)}>
+        ↑
+      </button>
+      <button type="button" aria-label="Move label down" onClick={() => onNudge(0, step)}>
+        ↓
+      </button>
+      <button type="button" aria-label="Move label right" onClick={() => onNudge(step, 0)}>
+        →
+      </button>
+    </span>
   );
 }

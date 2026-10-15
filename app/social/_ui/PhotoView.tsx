@@ -12,8 +12,9 @@ import { FOCUS_KEY } from "./Gallery";
 import Header from "./Header";
 import Lightbox from "./Lightbox";
 import ShareButton from "./ShareRow";
+import TagOverlay from "./TagOverlay";
 
-type Tag = { id: string; label: string; x: number; y: number; url?: string; name?: string };
+type Tag = { id: string; label: string; x: number; y: number; dx: number; dy: number; url?: string; name?: string };
 type Detail = {
   id: string;
   w: number;
@@ -232,7 +233,14 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                     </div>
                   </div>
                 )}
-                {showTags && imgState === "loaded" && <TagLayer tags={d.tags} />}
+                {showTags && imgState === "loaded" && (
+                  <TagOverlay
+                    tags={[
+                      ...d.tags.people.map((t) => ({ key: `p-${t.id}`, kind: "person" as const, label: t.label, x: t.x, y: t.y, dx: t.dx, dy: t.dy })),
+                      ...d.tags.products.map((t) => ({ key: `r-${t.id}`, kind: "product" as const, label: t.name, x: t.x, y: t.y, dx: t.dx, dy: t.dy, url: t.url })),
+                    ]}
+                  />
+                )}
                 {imgState === "loaded" && (
                   <>
                     {allTags.length > 0 && (
@@ -297,43 +305,5 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
       </main>
       {full && d && <Lightbox src={d.preview} w={d.w} h={d.h} alt={alt} onClose={closeFull} />}
     </>
-  );
-}
-
-/**
- * Tags sit at fractions of the oriented image, so they stay aligned at any
- * size. Labels flip to stay inside the frame near the edges.
- */
-function TagLayer({ tags }: { tags: Detail["tags"] }) {
-  const items = [
-    ...tags.people.map((t) => ({ ...t, kind: "person" as const })),
-    ...tags.products.map((t) => ({ ...t, label: t.name, kind: "product" as const })),
-  ];
-  return (
-    <div className={styles.tagLayer} aria-hidden="true">
-      {items.map((t) => {
-        const cls = [
-          styles.tag,
-          t.kind === "product" ? styles.tagProduct : "",
-          t.x < 0.18 ? styles.tagEdgeLeft : t.x > 0.82 ? styles.tagEdgeRight : "",
-          t.y > 0.82 ? styles.tagBelow : "",
-        ].join(" ");
-        const body = (
-          <>
-            <span className={styles.tagDot} />
-            <span className={styles.tagLabel}>{t.label}</span>
-          </>
-        );
-        return t.kind === "product" ? (
-          <a key={t.id} className={cls} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }} href={t.url} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
-            {body}
-          </a>
-        ) : (
-          <span key={t.id} className={cls} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}>
-            {body}
-          </span>
-        );
-      })}
-    </div>
   );
 }
