@@ -49,7 +49,10 @@ export function handler<A extends unknown[]>(fn: (...args: A) => Promise<Respons
 }
 
 function allowedOrigins(): string[] {
-  const list = [process.env.NEXT_PUBLIC_SITE_URL ?? "https://events.padre65.com"];
+  // The production origin is fixed rather than read from NEXT_PUBLIC_SITE_URL,
+  // whose stored value on Vercel turned out not to match it exactly.
+  const list = ["https://events.padre65.com"];
+  if (process.env.NEXT_PUBLIC_SITE_URL) list.push(process.env.NEXT_PUBLIC_SITE_URL);
   if (process.env.NODE_ENV !== "production") list.push("http://localhost:3000", "http://127.0.0.1:3000");
   if (process.env.SOCIAL_EXTRA_ORIGINS) list.push(...process.env.SOCIAL_EXTRA_ORIGINS.split(","));
   if (process.env.VERCEL_URL) list.push(`https://${process.env.VERCEL_URL}`);
