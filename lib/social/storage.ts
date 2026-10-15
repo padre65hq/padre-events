@@ -70,8 +70,17 @@ async function r2(): Promise<Storage> {
 
   return {
     async put(key, body, contentType) {
+      // R2 needs the length up front (411 otherwise). On Vercel, a byte array
+      // passed through the patched fetch can go out as a stream with no
+      // length, so send an exact-size ArrayBuffer with Content-Length signed in.
+      const exact = body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) as ArrayBuffer;
+      const signed = await client.sign(url(key), {
+        method: "PUT",
+        body: exact,
+        headers: { "content-type": contentType, "content-length": String(body.byteLength) },
+      });
       await check(
-        await client.fetch(url(key), { method: "PUT", body: body as BodyInit, headers: { "content-type": contentType } }),
+        await fetch(signed.url, { method: "PUT", headers: signed.headers, body: exact, cache: "no-store" }),
         "put",
       );
     },
