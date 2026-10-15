@@ -232,8 +232,24 @@ services · ⬜ not started.
   email and label override (labels are checked and can never be an email)
 - ✅ Requests: possible duplicates shown, approve as new or link to an
   existing guest, reject, admin notes, code shown once
-- ⬜ Admin centre: Photos, Upload queue, Products, Activity, Analytics,
-  Settings
+- ✅ Upload (admins): browser → signed PUT straight to private R2 (3 at a
+  time, progress, cancel, retry; same file asked twice returns the same job)
+  → server checks arrival and size, sniffs the real type, builds derivatives,
+  deletes the staged copy; atomic job claim so a double click can't process
+  twice; failures keep a reason and retry. Lands as a draft. HEIC decoded with
+  libheif (WASM, pinned 1.19.8); wide-gamut colour is not carried into
+  previews. Tested on production R2 with JPEG and HEIC (then removed)
+- ✅ Photos: drafts / published / problems, running order, bulk publish,
+  unpublish, delete (removes every stored copy), abandoned-upload cleanup,
+  storage used vs. the 8 GB app quota (`SOCIAL_STORAGE_QUOTA_GB`)
+- ✅ Tagging: click to place person or product tags (stored as fractions of
+  the photo); re-tagging a person moves the tag; publish needs a tag or an
+  explicit "No people or products to tag"; published photos get the next
+  running-order number
+- ✅ Products: name + padre65.com link, available/hidden
+- ⬜ Guest uploads with approval, notifications, reports, Hype admin view,
+  analytics, settings
+- ⬜ Local batch importer (folder → drafts) — not needed while the web upload works
 - ⬜ Admin tagging editor (positioned person and product tags)
 - ⬜ Uploads: signed direct-to-R2 PUT, bounded concurrency, progress, cancel,
   retry, idempotent finalise, re-validation, server-side derivatives with a
