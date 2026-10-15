@@ -10,6 +10,13 @@ import type { NextConfig } from "next";
  * same-origin.
  */
 
+/**
+ * /social reads private photos straight from Cloudflare R2 with signed URLs
+ * (and uploads to it), so the R2 S3 endpoint for this account — and nothing
+ * wider — is added to img-src and connect-src when R2 is configured.
+ */
+const r2Origin = process.env.R2_ACCOUNT_ID ? ` https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : "";
+
 const csp = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -19,19 +26,21 @@ const csp = [
   // The popup page draws its map from OpenStreetMap raster tiles, so that one
   // host — and only that host — is allowed as an image source. Everything else
   // stays same-origin.
-  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  `img-src 'self' data: blob: https://tile.openstreetmap.org${r2Origin}`,
   "media-src 'self'",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   // Google is only ever contacted server-side, so the browser needs nothing
   // beyond same-origin.
-  "connect-src 'self'",
+  `connect-src 'self'${r2Origin}`,
   "upgrade-insecure-requests",
 ].join("; ");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Loaded only on the server; PGlite (local database) ships WebAssembly.
+  serverExternalPackages: ["@electric-sql/pglite", "sharp", "postgres"],
   reactStrictMode: true,
 
   images: {
@@ -101,6 +110,21 @@ const nextConfig: NextConfig = {
             key: "Cache-Control",
             value: "no-store, no-cache, must-revalidate, private, max-age=0",
           },
+        ],
+      },
+      {
+        // Padre65 Social: every response is private to the signed-in guest.
+        source: "/social/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store, private, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/social",
+        headers: [
+          { key: "Cache-Control", value: "no-store, private, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       {

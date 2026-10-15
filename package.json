@@ -10,12 +10,18 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run build",
     "sheet:header": "node scripts/write-sheet-header.mjs",
-    "sheet:check": "node scripts/inspect-sheet.mjs"
+    "sheet:check": "node scripts/inspect-sheet.mjs",
+    "social:test": "node --test lib/social/*.test.ts",
+    "social:migrate": "node scripts/social-migrate.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.5.10",
+    "aws4fetch": "^1.0.20",
     "next": "16.3.0",
+    "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "sharp": "^0.35.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {

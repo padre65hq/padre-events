@@ -1,0 +1,3 @@
+# vercel deploy from the CLI does not read .gitignore. Keep local-only data out
+# of every upload: the Social demo database, demo codes and local secrets.
+.social-data

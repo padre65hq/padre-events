@@ -19,6 +19,25 @@ public/model-search/        the model search page + its fonts and images
 lib/popup-types.ts
 ```
 
+## Padre65 Social — /social
+
+Private photo gallery for invited guests (brief: Padre65 Social v1.0, 15 Oct
+2026). Read `docs/social/ARCHITECTURE.md` first: decisions, implementation
+checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
+
+- Code: `app/social/` (pages, `_ui/`, `api/`), `lib/social/`, migrations in
+  `db/social/migrations/`. Not "Kiez" anywhere in its name or copy.
+- Browser never touches the database: route handlers check the session, then
+  query the `social` schema (RLS on, no policies, API roles revoked).
+- Locally, with no Supabase/R2 variables, it runs on PGlite + disk in
+  `.social-data/` with fictional demo guests; codes in
+  `.social-data/seed-credentials.txt`. Delete the folder to reseed.
+- `.vercelignore` keeps `.social-data` out of `vercel deploy` uploads (the CLI
+  ignores `.gitignore`). Owner keys go in `../social-keys.env`, outside this
+  folder, never in chat.
+- Tests: `npm run social:test`. Schema to Supabase: `npm run social:migrate`.
+- Vercel team is on Hobby (non-commercial terms) — raised with Daniel, not changed.
+
 ## The Kiez page
 
 `public/kiez/index.html` — same pattern as model search: one file, `CONFIG` at

@@ -49,3 +49,9 @@ next-env.d.ts
 _to_delete/
 _removed/
 _stage*/
+
+.vercel
+.env*
+
+# Padre65 Social local database, media and demo credentials
+.social-data/
