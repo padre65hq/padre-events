@@ -11,7 +11,7 @@ import Comments from "./Comments";
 import { FOCUS_KEY } from "./Gallery";
 import Header from "./Header";
 import Lightbox from "./Lightbox";
-import ShareRow from "./ShareRow";
+import ShareButton from "./ShareRow";
 
 type Tag = { id: string; label: string; x: number; y: number; url?: string; name?: string };
 type Detail = {
@@ -267,10 +267,8 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                 <CommentIcon />
                 <span aria-hidden="true">{count(comments)}</span>
               </a>
-            </div>
-
-            <div className={styles.section} style={{ paddingTop: 8 }}>
-              <ShareRow photoId={d.id} />
+              <span className={styles.actionsSpacer} />
+              <ShareButton photoId={d.id} />
             </div>
 
             {showTags && allTags.length > 0 && (

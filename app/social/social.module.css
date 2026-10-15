@@ -1082,10 +1082,8 @@
 
 .prompt {
   margin: 12px var(--s-gutter) 0;
-  font-family: var(--s-slab);
-  font-size: 15px;
-  text-align: center;
-  color: var(--s-text);
+  font-size: 12px;
+  color: var(--s-muted);
 }
 
 .uploadBtn {
@@ -1119,4 +1117,36 @@
   padding: 0 10px;
   white-space: nowrap;
   font-size: 14px;
+}
+
+.actionsSpacer {
+  flex: 1;
+}
+
+.actionsLarge {
+  padding-right: var(--s-gutter);
+}
+
+.actionsLarge .shareBtn {
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.root a.uploadTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px dashed var(--s-field);
+  background: transparent;
+  color: var(--s-muted);
+  font-family: var(--s-slab);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.root a.uploadTile:hover {
+  color: var(--s-text);
+  border-color: var(--s-text);
 }

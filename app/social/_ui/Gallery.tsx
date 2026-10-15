@@ -145,14 +145,20 @@ export default function Gallery({ tab, page, first, label }: { tab: "yours" | "a
       {data && !error && (
         <>
           {data.items.length === 0 ? (
-            <p className={styles.note}>
-              {tab === "yours" ? "No photos of you yet. When you’re tagged in one it will appear here." : "No photos yet."}
-            </p>
+            <>
+              <p className={styles.note}>
+                {tab === "yours" ? "No photos of you yet. When you’re tagged in one it will appear here." : "No photos yet."}
+              </p>
+              <ul className={styles.grid}>
+                <UploadTile />
+              </ul>
+            </>
           ) : (
             <ul className={styles.grid} aria-busy={loading}>
               {data.items.map((c, i) => (
                 <PhotoCard key={c.id} card={c} eager={i < 4} tab={tab} snap={data.snap} />
               ))}
+              {data.page === data.pages && <UploadTile />}
             </ul>
           )}
 
@@ -182,6 +188,20 @@ export default function Gallery({ tab, page, first, label }: { tab: "yours" | "a
         </>
       )}
     </>
+  );
+}
+
+/** The last tile in the gallery: a way in to uploading your own photos. */
+function UploadTile() {
+  return (
+    <li className={styles.card}>
+      <Link className={`${styles.thumbLink} ${styles.uploadTile}`} href="/social/upload">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.4">
+          <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+        </svg>
+        <span>Upload</span>
+      </Link>
+    </li>
   );
 }
 
