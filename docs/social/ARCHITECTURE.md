@@ -77,14 +77,19 @@ delete `.social-data/`.
 
 ### Admin authentication
 
-The design is per-admin accounts (`social.admins`) with a scrypt password, then
-a TOTP code from an authenticator app. The secret is stored AES-GCM-encrypted.
-Sessions last 12 hours, and a 5-minute "pending" session covers the gap between
-the two steps. No admin password is hard-coded. The local demo admin's random
-password is never set by anyone but the admin: each account starts from a
-one-time invite link (48 hours) where the admin chooses a password and scans
-the QR code. `scripts/social-admin-invite.mjs` creates or re-invites an admin;
-an admin can also re-invite the other from inside the console API.
+Per-admin accounts (`social.admins`) with a scrypt-hashed, peppered password and
+a 12-hour session. Each account starts from a one-time invite link (48 hours)
+where the admin chooses their own password; nobody else ever sets or sees it.
+`scripts/social-admin-invite.mjs` creates or re-invites an admin, and an admin
+can re-invite the other from inside the console API.
+
+**Password only, by the owner's decision on 15 Oct 2026.** This reverses the
+brief's preferred "password plus MFA". Any non-empty password is accepted.
+What still protects the console: 5 wrong passwords per email per 15 minutes,
+then escalating lockouts (which the right password can't bypass), plus the
+per-IP limit. The TOTP code (`lib/social/totp.ts`, tested) and its database
+columns are kept unused, so a second factor can be switched back on without a
+schema change.
 
 ### Media
 
@@ -211,10 +216,8 @@ services · ⬜ not started.
   Fix: set the project's function region to Dublin, which also moves the
   event APIs (left until after the 17 Oct event), or move to Pro
 - ✅ **2b, admin sign-in:** invite link (48 h, single use, token removed from
-  the address bar), then the admin's own password (12+ characters), the
-  authenticator QR and a first code. After that: password, code, 12-hour
-  session. TOTP matches the RFC 6238 test vectors, replayed codes are refused,
-  and the half-signed-in session can't reach admin APIs
+  the address bar), then the admin's own password, then a 12-hour session.
+  Password only, at the owner's request (see "Admin authentication")
 
 ### Stage 3
 - ✅ Guests: list, search, filters. CSV import with column mapping and a
