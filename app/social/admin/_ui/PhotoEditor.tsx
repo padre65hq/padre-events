@@ -1,0 +1,292 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import styles from "../../social.module.css";
+import { Loader } from "../../_ui/bits";
+import { api, ApiError } from "../../_ui/client";
+import admin from "../admin.module.css";
+
+type PersonTag = { id: string; guest_id: string; label: string; first_name: string; last_name: string; x: number; y: number };
+type ProductTag = { id: string; product_id: string; name: string; url: string; x: number; y: number };
+type Photo = {
+  id: string;
+  status: string;
+  processing: string;
+  width: number;
+  height: number;
+  original_filename: string | null;
+  editorial_rank: number | null;
+  no_tags_ack: boolean;
+  preview: string | null;
+  people: PersonTag[];
+  products: ProductTag[];
+};
+type Guest = { id: string; label: string; full_name: string };
+type Product = { id: string; name: string; url: string; active: boolean };
+
+/**
+ * Click (or tap) where someone is, pick who it is. Positions are stored as
+ * fractions of the photo, so they line up at any screen size. Keyboard users
+ * can place a tag in the centre and adjust later by tagging again.
+ */
+export default function PhotoEditor({ id }: { id: string }) {
+  const [p, setP] = useState<Photo | null>(null);
+  const [error, setError] = useState("");
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  const [kind, setKind] = useState<"person" | "product">("person");
+  const [q, setQ] = useState("");
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setP(await api<Photo>(`/social/api/admin/photos/${id}`));
+      setError("");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t load this photo.");
+    }
+  }, [id]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; state is only set after the await
+    load();
+    api<{ products: Product[] }>("/social/api/admin/products")
+      .then((r) => setProducts(r.products.filter((x) => x.active)))
+      .catch(() => {});
+  }, [load]);
+
+  useEffect(() => {
+    if (!q.trim()) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      api<{ results: Guest[] }>(`/social/api/admin/people?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
+        .then((r) => setGuests(r.results))
+        .catch(() => {});
+    }, 150);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [q]);
+
+  const act = async (fn: () => Promise<unknown>, done = "") => {
+    setBusy(true);
+    setNotice("");
+    try {
+      await fn();
+      if (done) setNotice(done);
+      await load();
+    } catch (err) {
+      setNotice(err instanceof ApiError ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const place = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setPoint({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+    setQ("");
+    setGuests([]);
+    requestAnimationFrame(() => search.current?.focus());
+  };
+
+  const tag = (body: Record<string, unknown>) =>
+    act(async () => {
+      await api(`/social/api/admin/photos/${id}/tags`, { body: { ...body, x: point!.x, y: point!.y } });
+      setPoint(null);
+      setQ("");
+      setGuests([]);
+    });
+
+  if (error) return <p className={styles.error}>{error}</p>;
+  if (!p) return <Loader label="Loading photo" large />;
+
+  const tagCount = p.people.length + p.products.length;
+  const canPublish = p.processing === "ready" && (tagCount > 0 || p.no_tags_ack);
+
+  return (
+    <>
+      <div className={admin.toolbar}>
+        <Link className={styles.iconBtn} href="/social/admin/photos">
+          ← Photos
+        </Link>
+        <span className={admin.small} style={{ wordBreak: "break-all" }}>
+          {p.original_filename}
+        </span>
+        <span className={`${admin.badge} ${p.status === "published" ? admin.badgeOk : ""}`}>{p.status === "published" ? "Published" : "Draft"}</span>
+      </div>
+
+      <div className={admin.editor}>
+        <div>
+          <div className={admin.canvas} onClick={place} role="presentation" style={{ aspectRatio: `${p.width} / ${p.height}`, maxWidth: `calc(80svh * ${p.width / p.height})` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
+            {p.preview && <img src={p.preview} alt={p.original_filename ?? "Photo"} width={p.width} height={p.height} draggable={false} />}
+            {p.people.map((t) => (
+              <span key={t.id} className={admin.pin} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}>
+                <i />
+                <span>{t.label}</span>
+              </span>
+            ))}
+            {p.products.map((t) => (
+              <span key={t.id} className={`${admin.pin} ${admin.pinProduct}`} style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}>
+                <i />
+                <span>{t.name}</span>
+              </span>
+            ))}
+            {point && (
+              <span className={`${admin.pin} ${admin.pinNew}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}>
+                <i />
+              </span>
+            )}
+          </div>
+          <p className={admin.small} style={{ marginTop: 8 }}>
+            Click on someone to tag them.{" "}
+            <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} onClick={() => setPoint({ x: 0.5, y: 0.5 })}>
+              Or place a tag in the middle
+            </button>
+          </p>
+        </div>
+
+        <aside className={admin.side}>
+          {point && (
+            <section className={admin.panel} aria-label="New tag">
+              <div className={styles.row}>
+                <button className={`${styles.btn} ${admin.mini} ${kind === "person" ? styles.btnPrimary : ""}`} onClick={() => setKind("person")}>
+                  Person
+                </button>
+                <button className={`${styles.btn} ${admin.mini} ${kind === "product" ? styles.btnPrimary : ""}`} onClick={() => setKind("product")}>
+                  Product
+                </button>
+                <button className={`${styles.btn} ${admin.mini}`} onClick={() => setPoint(null)}>
+                  Cancel
+                </button>
+              </div>
+              {kind === "person" ? (
+                <>
+                  <input
+                    ref={search}
+                    className={styles.input}
+                    style={{ minHeight: 40, fontSize: 15 }}
+                    placeholder="Type their name"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    aria-label="Search guests"
+                  />
+                  {q.trim() && (
+                    <div className={admin.options}>
+                      {guests.map((g) => (
+                        <button key={g.id} disabled={busy} onClick={() => tag({ kind: "person", guestId: g.id })}>
+                          {g.full_name} <span className={admin.small}>· shown as {g.label}</span>
+                        </button>
+                      ))}
+                      {guests.length === 0 && <p className={admin.small} style={{ padding: 8 }}>No match. Are they on the Guests list?</p>}
+                    </div>
+                  )}
+                </>
+              ) : products.length ? (
+                <div className={admin.options}>
+                  {products.map((pr) => (
+                    <button key={pr.id} disabled={busy} onClick={() => tag({ kind: "product", productId: pr.id })}>
+                      {pr.name}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className={admin.small}>
+                  No products yet. <Link className={styles.linkBtn} href="/social/admin/products">Add products</Link>
+                </p>
+              )}
+            </section>
+          )}
+
+          <section className={admin.panel}>
+            <h2 className={styles.sectionTitle}>Tagged ({tagCount})</h2>
+            {tagCount === 0 && <p className={admin.small}>Nobody yet.</p>}
+            <ul className={styles.tagList}>
+              {p.people.map((t) => (
+                <li key={t.id}>
+                  ● {t.first_name} {t.last_name} <span className={admin.small}>({t.label})</span>
+                  <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} disabled={busy} onClick={() => act(() => api(`/social/api/admin/tags/${t.id}?kind=person`, { method: "DELETE" }))}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+              {p.products.map((t) => (
+                <li key={t.id}>
+                  ◆ {t.name}
+                  <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} disabled={busy} onClick={() => act(() => api(`/social/api/admin/tags/${t.id}?kind=product`, { method: "DELETE" }))}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <label className={admin.small}>
+              <input
+                type="checkbox"
+                checked={p.no_tags_ack}
+                disabled={busy}
+                onChange={(e) => act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "no_tags", value: e.target.checked } }))}
+              />{" "}
+              No people or products to tag
+            </label>
+          </section>
+
+          <section className={admin.panel}>
+            <label className={admin.small}>
+              Running order{" "}
+              <input
+                className={admin.rankInput}
+                type="number"
+                min={1}
+                defaultValue={p.editorial_rank ?? ""}
+                key={p.editorial_rank ?? "none"}
+                onBlur={(e) => {
+                  const v = e.target.value.trim();
+                  const rank = v === "" ? null : Number(v);
+                  if (rank !== p.editorial_rank) act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "rank", rank } }), "Saved.");
+                }}
+              />
+            </label>
+            {p.status === "published" ? (
+              <button className={styles.btn} disabled={busy} onClick={() => act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "unpublish" } }), "Unpublished.")}>
+                Unpublish
+              </button>
+            ) : (
+              <button
+                className={`${styles.btn} ${styles.btnPrimary}`}
+                disabled={busy || !canPublish}
+                onClick={() => act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "publish" } }), "Published. Guests will see it within a few minutes.")}
+              >
+                Publish
+              </button>
+            )}
+            {!canPublish && p.status !== "published" && <p className={admin.small}>Tag someone, or tick “No people or products to tag”, to publish.</p>}
+            <button
+              className={`${styles.btn} ${admin.mini}`}
+              disabled={busy}
+              onClick={async () => {
+                if (!confirm("Delete this photo and every stored copy? This can’t be undone.")) return;
+                await act(() => api(`/social/api/admin/photos/${id}`, { body: { action: "delete" } }));
+                window.location.assign("/social/admin/photos");
+              }}
+            >
+              Delete photo
+            </button>
+            {busy && <Loader label="Saving" />}
+            {notice && (
+              <p className={admin.small} role="status">
+                {notice}
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}

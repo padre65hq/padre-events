@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Guests is the first section built; this moves to Photos once that exists. */
+/** The admin home is the photo list. */
 export default function AdminHome() {
-  redirect("/social/admin/guests");
+  redirect("/social/admin/photos");
 }

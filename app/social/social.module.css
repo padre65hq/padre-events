@@ -269,6 +269,12 @@
   background: #fff;
 }
 
+/* Links styled as primary buttons: `.root a` would otherwise make the text
+   inherit the light page colour, on a light button. */
+.root a.btnPrimary {
+  color: var(--s-bg);
+}
+
 .linkBtn {
   min-height: var(--s-tap);
   padding: 0 4px;

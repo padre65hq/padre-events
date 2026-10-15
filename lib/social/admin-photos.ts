@@ -1,0 +1,234 @@
+import "server-only";
+
+import type { Db } from "./db";
+import { HttpError } from "./http";
+import { randomId } from "./secrets";
+import { audit } from "./session";
+import { storage } from "./storage";
+
+export type PhotoFilter = "drafts" | "published" | "failed" | "all";
+
+export async function listPhotos(d: Db, filter: PhotoFilter) {
+  const where = {
+    drafts: `p.status in ('pending_review', 'unpublished') and p.processing = 'ready'`,
+    published: `p.status = 'published'`,
+    failed: `p.processing = 'failed' or p.status = 'uploading'`,
+    all: `p.status <> 'deleted'`,
+  }[filter];
+  const rows = await d.query<{
+    id: string;
+    status: string;
+    processing: string;
+    original_filename: string | null;
+    width: number | null;
+    height: number | null;
+    editorial_rank: number | null;
+    no_tags_ack: boolean;
+    created_at: string;
+    published_at: string | null;
+    thumb_key: string | null;
+    people: number;
+    products: number;
+    likes: number;
+    comments: number;
+    job_id: string | null;
+    last_error: string | null;
+    hype_rank: number | null;
+  }>(
+    `select p.id, p.status, p.processing, p.original_filename, p.width, p.height, p.editorial_rank, p.no_tags_ack,
+            p.created_at, p.published_at, v.object_key as thumb_key,
+            (select count(*)::int from social.people_tags t where t.photo_id = p.id) as people,
+            (select count(*)::int from social.product_tags t where t.photo_id = p.id) as products,
+            (select count(*)::int from social.likes l where l.photo_id = p.id) as likes,
+            (select count(*)::int from social.comments c where c.photo_id = p.id and c.deleted_at is null) as comments,
+            j.id as job_id, j.last_error, s.rank as hype_rank
+       from social.photos p
+       left join social.media_variants v on v.photo_id = p.id and v.variant = 'thumb'
+       left join social.upload_jobs j on j.photo_id = p.id
+       left join social.ranking_scores s on s.photo_id = p.id
+      where ${where}
+      order by p.editorial_rank asc nulls last, p.created_at desc
+      limit 2000`,
+  );
+  const s = await storage();
+  return Promise.all(
+    rows.map(async (r) => ({ ...r, thumb: r.thumb_key ? await s.signedGet(r.thumb_key) : null, thumb_key: undefined })),
+  );
+}
+
+async function nextRank(d: Db) {
+  const [row] = await d.query<{ n: number }>(`select coalesce(max(editorial_rank), 0)::int + 1 as n from social.photos where status <> 'deleted'`);
+  return row.n;
+}
+
+/**
+ * Publish: only a processed photo, and only once it has tags or an explicit
+ * "no people or products to tag". A photo without a running-order number gets
+ * the next one, so new photos join the end of the editorial order.
+ */
+export async function publish(d: Db, adminId: string, photoId: string) {
+  const [p] = await d.query<{ status: string; processing: string; no_tags_ack: boolean; editorial_rank: number | null; tags: number }>(
+    `select status, processing, no_tags_ack, editorial_rank,
+       (select count(*)::int from social.people_tags where photo_id = p.id) + (select count(*)::int from social.product_tags where photo_id = p.id) as tags
+       from social.photos p where id = $1`,
+    [photoId],
+  );
+  if (!p) throw new HttpError(404, "not_found", "Photo not found.");
+  if (p.status === "published") return;
+  if (p.processing !== "ready") throw new HttpError(409, "not_ready", "This photo hasn’t finished processing.");
+  if (!["pending_review", "unpublished"].includes(p.status)) throw new HttpError(409, "bad_status", "This photo can’t be published.");
+  if (!p.tags && !p.no_tags_ack) {
+    throw new HttpError(409, "needs_tags", "Tag the people in it, or tick “No people or products to tag”, before publishing.");
+  }
+  await d.query(
+    `update social.photos set status = 'published', published_at = coalesce(published_at, now()),
+       editorial_rank = coalesce(editorial_rank, $2), updated_at = now() where id = $1`,
+    [photoId, p.editorial_rank ?? (await nextRank(d))],
+  );
+  await audit(d, adminId, "photo_published", "photo", photoId);
+}
+
+export async function unpublish(d: Db, adminId: string, photoId: string) {
+  await d.query(`update social.photos set status = 'unpublished', updated_at = now() where id = $1 and status = 'published'`, [photoId]);
+  await audit(d, adminId, "photo_unpublished", "photo", photoId);
+}
+
+/** Deletes every stored version of the photo and its row; the audit entry stays. */
+export async function deletePhoto(d: Db, adminId: string, photoId: string) {
+  const variants = await d.query<{ object_key: string }>(`select object_key from social.media_variants where photo_id = $1`, [photoId]);
+  const jobs = await d.query<{ staged_key: string }>(`select staged_key from social.upload_jobs where photo_id = $1`, [photoId]);
+  const s = await storage();
+  for (const k of [...variants.map((v) => v.object_key), ...jobs.map((j) => j.staged_key)]) {
+    await s.remove(k);
+  }
+  const [row] = await d.query<{ original_filename: string | null }>(
+    `delete from social.photos where id = $1 returning original_filename`,
+    [photoId],
+  );
+  if (!row) throw new HttpError(404, "not_found", "Photo not found.");
+  await audit(d, adminId, "photo_deleted", "photo", photoId, { filename: row.original_filename });
+}
+
+export async function setRank(d: Db, adminId: string, photoId: string, rank: number | null) {
+  if (rank !== null && (!Number.isInteger(rank) || rank < 1 || rank > 100_000)) {
+    throw new HttpError(400, "bad_rank", "Use a whole number from 1 upwards, or leave it empty.");
+  }
+  await d.query(`update social.photos set editorial_rank = $2, updated_at = now() where id = $1`, [photoId, rank]);
+  await audit(d, adminId, "photo_rank_set", "photo", photoId, { rank });
+}
+
+export async function setNoTags(d: Db, adminId: string, photoId: string, value: boolean) {
+  await d.query(`update social.photos set no_tags_ack = $2, updated_at = now() where id = $1`, [photoId, value]);
+  await audit(d, adminId, "photo_no_tags_set", "photo", photoId, { value });
+}
+
+// ---------------------------------------------------------------------------
+// Tags
+// ---------------------------------------------------------------------------
+
+export async function photoForEditing(d: Db, photoId: string) {
+  const [p] = await d.query<{
+    id: string;
+    status: string;
+    processing: string;
+    width: number;
+    height: number;
+    original_filename: string | null;
+    editorial_rank: number | null;
+    no_tags_ack: boolean;
+    preview_key: string | null;
+  }>(
+    `select p.id, p.status, p.processing, p.width, p.height, p.original_filename, p.editorial_rank, p.no_tags_ack,
+            v.object_key as preview_key
+       from social.photos p left join social.media_variants v on v.photo_id = p.id and v.variant = 'preview'
+      where p.id = $1`,
+    [photoId],
+  );
+  if (!p) throw new HttpError(404, "not_found", "Photo not found.");
+  const people = await d.query<{ id: string; guest_id: string; label: string; first_name: string; last_name: string; x: number; y: number }>(
+    `select t.id, t.guest_id, g.display_label as label, gp.first_name, gp.last_name, t.x, t.y
+       from social.people_tags t join social.guests g on g.id = t.guest_id
+       join social.guest_private gp on gp.guest_id = g.id where t.photo_id = $1 order by t.x`,
+    [photoId],
+  );
+  const products = await d.query<{ id: string; product_id: string; name: string; url: string; x: number; y: number }>(
+    `select t.id, t.product_id, pr.name, pr.url, t.x, t.y from social.product_tags t
+       join social.products pr on pr.id = t.product_id where t.photo_id = $1 order by t.x`,
+    [photoId],
+  );
+  const preview = p.preview_key ? await (await storage()).signedGet(p.preview_key) : null;
+  return { ...p, preview_key: undefined, preview, people, products };
+}
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+export async function addPersonTag(d: Db, adminId: string, photoId: string, guestId: string, x: number, y: number) {
+  const [g] = await d.query(`select 1 from social.guests where id = $1`, [guestId]);
+  if (!g) throw new HttpError(404, "not_found", "Guest not found.");
+  // Re-tagging the same person moves their tag rather than adding a second.
+  await d.query(
+    `insert into social.people_tags (id, photo_id, guest_id, x, y, created_by) values ($1, $2, $3, $4, $5, $6)
+     on conflict (photo_id, guest_id) do update set x = excluded.x, y = excluded.y`,
+    [randomId(), photoId, guestId, clamp(x), clamp(y), adminId],
+  );
+  await audit(d, adminId, "tag_person_set", "photo", photoId, { guestId });
+}
+
+export async function addProductTag(d: Db, adminId: string, photoId: string, productId: string, x: number, y: number) {
+  const [p] = await d.query(`select 1 from social.products where id = $1 and active`, [productId]);
+  if (!p) throw new HttpError(404, "not_found", "Product not found or not active.");
+  await d.query(
+    `insert into social.product_tags (id, photo_id, product_id, x, y, created_by) values ($1, $2, $3, $4, $5, $6)
+     on conflict (photo_id, product_id) do update set x = excluded.x, y = excluded.y`,
+    [randomId(), photoId, productId, clamp(x), clamp(y), adminId],
+  );
+  await audit(d, adminId, "tag_product_set", "photo", photoId, { productId });
+}
+
+export async function removeTag(d: Db, adminId: string, kind: "person" | "product", tagId: string) {
+  const table = kind === "person" ? "social.people_tags" : "social.product_tags";
+  const [row] = await d.query<{ photo_id: string }>(`delete from ${table} where id = $1 returning photo_id`, [tagId]);
+  if (row) await audit(d, adminId, `tag_${kind}_removed`, "photo", row.photo_id);
+}
+
+/** Admin name search: every guest, with full names, for tagging. Admin-only route. */
+export async function searchGuestsForTagging(d: Db, q: string) {
+  const { nameKey } = await import("./names");
+  const k = nameKey(q);
+  if (!k) return [];
+  const [first, ...rest] = k.split(" ");
+  return d.query<{ id: string; label: string; full_name: string }>(
+    `select g.id, g.display_label as label, trim(p.first_name || ' ' || p.last_name) as full_name
+       from social.guests g join social.guest_private p on p.guest_id = g.id
+      where g.status = 'active'
+        and (g.first_key like $1 || '%' or p.last_key like $1 || '%' or lower(g.display_label) like $3 || '%')
+        and ($2 = '' or p.last_key like $2 || '%')
+      order by g.display_label limit 10`,
+    [first.replace(/[\\%_]/g, "\\$&"), rest.join("").replace(/[\\%_]/g, "\\$&"), k.replace(/[\\%_]/g, "\\$&")],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Products
+// ---------------------------------------------------------------------------
+
+const PRODUCT_URL = /^https:\/\/(www\.)?padre65\.com\/[^\s]*$/;
+
+export async function listProducts(d: Db) {
+  return d.query<{ id: string; name: string; url: string; active: boolean; tags: number }>(
+    `select pr.id, pr.name, pr.url, pr.active, (select count(*)::int from social.product_tags t where t.product_id = pr.id) as tags
+       from social.products pr order by pr.active desc, lower(pr.name)`,
+  );
+}
+
+export async function saveProduct(d: Db, adminId: string, p: { id: string; name: string; url: string; active: boolean }) {
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(p.id)) throw new HttpError(400, "bad_id", "ID: lower-case letters, numbers and dashes.");
+  if (!p.name.trim()) throw new HttpError(400, "no_name", "Give the product a name.");
+  if (!PRODUCT_URL.test(p.url)) throw new HttpError(400, "bad_url", "The link must be a padre65.com address starting https://");
+  await d.query(
+    `insert into social.products (id, name, url, active) values ($1, $2, $3, $4)
+     on conflict (id) do update set name = excluded.name, url = excluded.url, active = excluded.active, updated_at = now()`,
+    [p.id, p.name.trim().slice(0, 120), p.url, p.active],
+  );
+  await audit(d, adminId, "product_saved", "product", p.id);
+}

@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 import { localPath, localSignature, storageDriver } from "@/lib/social/storage";
 import { safeEqualStr } from "@/lib/social/secrets";
@@ -39,4 +40,23 @@ export async function GET(req: Request) {
     headers["Content-Disposition"] = `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
   }
   return new Response(new Uint8Array(body), { headers });
+}
+
+/** Development stand-in for an R2 signed PUT: same signature rules, same size check. */
+export async function PUT(req: Request) {
+  if (process.env.VERCEL || storageDriver() !== "local") return new Response("Not found", { status: 404 });
+  const q = new URL(req.url).searchParams;
+  const key = q.get("k") ?? "";
+  const exp = Number(q.get("e"));
+  const type = q.get("t") ?? "";
+  const bytes = q.get("b") ?? "";
+  const sig = q.get("s") ?? "";
+  if (!key.startsWith("staging/") || !Number.isFinite(exp) || exp < Date.now() / 1000) return new Response("Expired", { status: 403 });
+  if (!safeEqualStr(sig, localSignature("PUT", key, exp, `${type}\n${bytes}`))) return new Response("Forbidden", { status: 403 });
+  if ((req.headers.get("content-type") ?? "") !== type) return new Response("Wrong content type", { status: 403 });
+  const body = new Uint8Array(await req.arrayBuffer());
+  const file = localPath(key);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, body);
+  return new Response(null, { status: 200 });
 }

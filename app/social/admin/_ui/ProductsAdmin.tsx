@@ -1,0 +1,148 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import styles from "../../social.module.css";
+import { Loader } from "../../_ui/bits";
+import { api, ApiError } from "../../_ui/client";
+import admin from "../admin.module.css";
+
+type Product = { id: string; name: string; url: string; active: boolean; tags: number };
+const EMPTY = { id: "", name: "", url: "https://padre65.com/products/", active: true };
+
+/** Products are entered by hand; the link must be a padre65.com page. */
+export default function ProductsAdmin() {
+  const [list, setList] = useState<Product[] | null>(null);
+  const [form, setForm] = useState(EMPTY);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      setList((await api<{ products: Product[] }>("/social/api/admin/products")).products);
+    } catch (err) {
+      setNotice(err instanceof ApiError ? err.message : "Couldn’t load products.");
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; state is only set after the await
+    load();
+  }, [load]);
+
+  const save = async (p: typeof EMPTY) => {
+    setBusy(true);
+    setNotice("");
+    try {
+      await api("/social/api/admin/products", { body: p });
+      setForm(EMPTY);
+      setEditing(false);
+      setNotice("Saved.");
+      await load();
+    } catch (err) {
+      setNotice(err instanceof ApiError ? err.message : "Couldn’t save.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const slug = (name: string) =>
+    name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/\p{M}+/gu, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 64);
+
+  return (
+    <>
+      <h1 className={admin.h1}>Products</h1>
+      <p className={admin.sub}>Products you can tag in photos. Guests tap a product tag to open its page on padre65.com.</p>
+
+      <form
+        className={admin.panel}
+        onSubmit={(e) => {
+          e.preventDefault();
+          save({ ...form, id: form.id || slug(form.name) });
+        }}
+      >
+        <h2 className={styles.sectionTitle}>{editing ? "Edit product" : "Add a product"}</h2>
+        <div className={admin.grid2}>
+          <label className={styles.field}>
+            <span className={styles.label}>Name</span>
+            <input className={styles.input} style={{ minHeight: 40, fontSize: 15 }} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={120} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.label}>Link on padre65.com</span>
+            <input className={styles.input} style={{ minHeight: 40, fontSize: 15 }} type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required />
+          </label>
+        </div>
+        <label className={admin.small}>
+          <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Available for tagging
+        </label>
+        <div className={styles.row}>
+          <button className={`${styles.btn} ${styles.btnPrimary} ${admin.mini}`} disabled={busy}>
+            Save
+          </button>
+          {editing && (
+            <button
+              type="button"
+              className={`${styles.btn} ${admin.mini}`}
+              onClick={() => {
+                setForm(EMPTY);
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </button>
+          )}
+          {notice && <span className={admin.small} role="status">{notice}</span>}
+        </div>
+      </form>
+
+      {!list && <Loader label="Loading products" />}
+      {list && list.length > 0 && (
+        <div className={admin.tableWrap}>
+          <table className={admin.table}>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Link</th>
+                <th>Tagged in</th>
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.name}</td>
+                  <td>
+                    <a className={styles.linkBtn} style={{ minHeight: 0 }} href={p.url} target="_blank" rel="noopener noreferrer">
+                      {p.url.replace(/^https:\/\/(www\.)?/, "")}
+                    </a>
+                  </td>
+                  <td className={admin.mono}>{p.tags}</td>
+                  <td>{p.active ? <span className={`${admin.badge} ${admin.badgeOk}`}>available</span> : <span className={admin.badge}>hidden</span>}</td>
+                  <td>
+                    <button
+                      className={`${styles.btn} ${admin.mini}`}
+                      onClick={() => {
+                        setForm({ id: p.id, name: p.name, url: p.url, active: p.active });
+                        setEditing(true);
+                      }}
+                    >
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

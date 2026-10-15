@@ -10,8 +10,11 @@ import admin from "../admin.module.css";
 
 /** Only sections that work are listed; the rest arrive as they are built. */
 const NAV = [
+  { href: "/social/admin/photos", label: "Photos" },
+  { href: "/social/admin/upload", label: "Upload" },
   { href: "/social/admin/guests", label: "Guests" },
   { href: "/social/admin/requests", label: "Requests" },
+  { href: "/social/admin/products", label: "Products" },
 ];
 
 export default function AdminShell({ name, children }: { name: string; children: React.ReactNode }) {

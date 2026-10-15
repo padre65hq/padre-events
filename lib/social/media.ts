@@ -67,13 +67,13 @@ const PREVIEW_EDGE = 2048;
 export async function buildDerivatives(input: Uint8Array): Promise<Built> {
   const kind = sniff(input);
   if (!kind) throw new MediaError("unsupported_type", "Not a JPEG, PNG, WebP or HEIC image.");
-  if (kind === "heic") {
-    throw new MediaError("heic_unsupported", "HEIC conversion is not available on this server yet.");
-  }
   if (input.byteLength > LIMITS.maxBytes) throw new MediaError("too_large", "File is larger than the limit.");
 
   const { default: sharp } = await import("sharp");
-  const base = () => sharp(input, { limitInputPixels: LIMITS.maxPixels, failOn: "error", animated: false });
+  const base =
+    kind === "heic"
+      ? await heicSource(input, sharp)
+      : () => sharp(input, { limitInputPixels: LIMITS.maxPixels, failOn: "error", animated: false });
 
   let meta;
   try {
@@ -115,6 +115,39 @@ export async function buildDerivatives(input: Uint8Array): Promise<Built> {
     if (err instanceof MediaError) throw err;
     throw new MediaError("decode_failed", "The image could not be processed.");
   }
+}
+
+/**
+ * HEIC: decoded with libheif compiled to WebAssembly (heic-decode, pinned to
+ * libheif-js 1.19.8), which applies the file's own rotation. The size is read
+ * from the header first, so an oversized image is refused before any pixels
+ * are decoded. Pixels come out as plain RGBA: the wide-gamut (Display P3)
+ * profile iPhones attach is not carried over, so previews can look slightly
+ * less saturated than the original. The original file itself is untouched.
+ */
+async function heicSource(input: Uint8Array, sharp: (typeof import("sharp"))["default"]) {
+  const { default: decode } = await import("heic-decode");
+  let images;
+  try {
+    images = await decode.all({ buffer: input });
+  } catch {
+    throw new MediaError("malformed", "The HEIC file could not be read.");
+  }
+  const primary = images[0];
+  let pixels;
+  try {
+    if (!primary) throw new MediaError("malformed", "The HEIC file has no image in it.");
+    if (primary.width * primary.height > LIMITS.maxPixels) throw new MediaError("bad_dimensions", "Image is too large.");
+    pixels = await primary.decode();
+  } catch (err) {
+    if (err instanceof MediaError) throw err;
+    throw new MediaError("decode_failed", "The HEIC file could not be decoded.");
+  } finally {
+    // The decoder lives in WebAssembly memory, which is not garbage-collected.
+    images.dispose();
+  }
+  const raw = Buffer.from(pixels.data.buffer, pixels.data.byteOffset, pixels.data.byteLength);
+  return () => sharp(raw, { raw: { width: primary.width, height: primary.height, channels: 4 }, limitInputPixels: LIMITS.maxPixels });
 }
 
 /**

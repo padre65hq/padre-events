@@ -40,7 +40,7 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Loaded only on the server; PGlite (local database) ships WebAssembly.
-  serverExternalPackages: ["@electric-sql/pglite", "sharp", "postgres"],
+  serverExternalPackages: ["@electric-sql/pglite", "sharp", "postgres", "heic-decode", "libheif-js"],
   reactStrictMode: true,
 
   images: {

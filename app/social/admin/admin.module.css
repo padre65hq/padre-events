@@ -27,8 +27,22 @@
 .nav {
   display: flex;
   gap: 2px;
-  flex-wrap: wrap;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav a {
+  flex: none;
+}
+
+/* On a phone the menu takes its own row and scrolls sideways. */
+@media (max-width: 640px) {
+  .bar .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
 }
 
 .nav a {
@@ -222,4 +236,164 @@
 
 .nowrap {
   white-space: nowrap;
+}
+
+.drop {
+  cursor: pointer;
+  justify-items: center;
+  text-align: center;
+  padding: 40px 16px;
+  border-style: dashed;
+}
+
+.dropActive {
+  border-color: var(--s-text);
+  background: var(--s-raised);
+}
+
+.progress {
+  height: 6px;
+  background: var(--s-line);
+  width: 100%;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--s-text);
+  transition: width 0.2s linear;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.photoCard {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: 12px;
+}
+
+.photoThumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--s-surface);
+  overflow: hidden;
+}
+
+.photoThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoCheck {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+}
+
+.rankInput {
+  width: 70px;
+  min-height: 30px;
+  background: var(--s-surface);
+  color: var(--s-text);
+  border: 1px solid var(--s-field);
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 960px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.canvas {
+  position: relative;
+  background: #0b0a09;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.pin i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--s-text);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.pinProduct i {
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: var(--s-bg);
+  box-shadow: 0 0 0 2px var(--s-text);
+}
+
+.pinNew i {
+  background: var(--s-accent);
+  animation: none;
+}
+
+.pin span {
+  background: rgba(18, 16, 14, 0.88);
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.options {
+  border: 1px solid var(--s-field);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.options button:hover,
+.options button:focus-visible {
+  background: var(--s-text);
+  color: var(--s-bg);
 }
