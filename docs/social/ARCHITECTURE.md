@@ -203,7 +203,13 @@ services · ⬜ not started.
   This reverses the brief's separate test project, so test rows are flagged
   and cleared before launch. Region eu-west-1 (Ireland). Migrations 0001–0002
   applied; RLS on everywhere, no policies, no API-role grants (verified)
-- ⬜ Pin Vercel functions to Dublin (`dub1`), next to the database, before launch
+- ✅ Deployed to events.padre65.com/social on 15 Oct. Kiez, pop-up and
+  model-search pages verified byte-identical before and after
+- ⬜ Function region: Social routes declare `preferredRegion = "dub1"`, but on
+  the Hobby plan Vercel runs every function in one project-wide region
+  (currently Washington, `iad1`), so each database query crosses the Atlantic.
+  Fix: set the project's function region to Dublin, which also moves the
+  event APIs (left until after the 17 Oct event), or move to Pro
 - ✅ **2b, admin sign-in:** invite link (48 h, single use, token removed from
   the address bar), then the admin's own password (12+ characters), the
   authenticator QR and a first code. After that: password, code, 12-hour
