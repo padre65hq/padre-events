@@ -81,10 +81,10 @@ The design is per-admin accounts (`social.admins`) with a scrypt password, then
 a TOTP code from an authenticator app. The secret is stored AES-GCM-encrypted.
 Sessions last 12 hours, and a 5-minute "pending" session covers the gap between
 the two steps. No admin password is hard-coded. The local demo admin's random
-password is generated at seed time.
-
-*Status: the schema and session layer exist. The admin sign-in screens and
-TOTP enrolment are stage 2b (below).*
+password is never set by anyone but the admin: each account starts from a
+one-time invite link (48 hours) where the admin chooses a password and scans
+the QR code. `scripts/social-admin-invite.mjs` creates or re-invites an admin;
+an admin can also re-invite the other from inside the console API.
 
 ### Media
 
@@ -196,16 +196,35 @@ services · ⬜ not started.
   per-thumbnail placeholders and retry
 - ✅ Private media through signed URLs. Unauthenticated gallery and download
   return 401, and a tampered media signature returns 403
-- 🟡 R2 driver, written against R2's S3 API (`aws4fetch`). Not run against a
-  real bucket yet, which needs the owner's account
-- 🟡 Supabase driver. Not run against a real project yet, for the same reason
-- ⬜ **2b, admin sign-in:** password, TOTP enrolment by QR, a script to create
-  each admin
+- ✅ R2: both buckets created by the owner and checked with their own keys
+  (upload, signed read, unsigned read refused, CORS, each key confined to its
+  own bucket)
+- ✅ Supabase: one **production** project, by the owner's decision on 15 Oct.
+  This reverses the brief's separate test project, so test rows are flagged
+  and cleared before launch. Region eu-west-1 (Ireland). Migrations 0001–0002
+  applied; RLS on everywhere, no policies, no API-role grants (verified)
+- ⬜ Pin Vercel functions to Dublin (`dub1`), next to the database, before launch
+- ✅ **2b, admin sign-in:** invite link (48 h, single use, token removed from
+  the address bar), then the admin's own password (12+ characters), the
+  authenticator QR and a first code. After that: password, code, 12-hour
+  session. TOTP matches the RFC 6238 test vectors, replayed codes are refused,
+  and the half-signed-in session can't reach admin APIs
 
 ### Stage 3
-- ⬜ Admin centre: Photos, Upload queue, Guests (CSV import with mapping,
-  preview, duplicate resolution and commit; code generation, export and reset;
-  suspend; revoke), Requests, Products, Activity, Analytics, Settings, audit
+- ✅ Guests: list, search, filters. CSV import with column mapping and a
+  per-row preview (new / same guest_id / same email / same name / error);
+  each row's choice is explicit and the commit is re-checked on the server.
+  Blank cells never erase data, confirmed emails are never overwritten, and
+  imports never touch codes. Export in the template's shape, with guest_id
+- ✅ Codes: create for guests who have none, or reset (signs them out and
+  clears any lockout). Shown once, downloaded as CSV with leading zeros kept;
+  the audit log records counts only
+- ✅ Suspend / reactivate, sign out everywhere, clear lockout, edit names,
+  email and label override (labels are checked and can never be an email)
+- ✅ Requests: possible duplicates shown, approve as new or link to an
+  existing guest, reject, admin notes, code shown once
+- ⬜ Admin centre: Photos, Upload queue, Products, Activity, Analytics,
+  Settings
 - ⬜ Admin tagging editor (positioned person and product tags)
 - ⬜ Uploads: signed direct-to-R2 PUT, bounded concurrency, progress, cancel,
   retry, idempotent finalise, re-validation, server-side derivatives with a

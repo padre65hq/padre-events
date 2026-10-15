@@ -4,6 +4,9 @@ import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireGuest } from "@/lib/social/session";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 /**
  * "Is this your email?" Records that the guest saw the address and confirmed,
  * corrected or added it. No message is sent; email_verified stays false.

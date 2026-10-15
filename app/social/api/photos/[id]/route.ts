@@ -3,6 +3,9 @@ import { photoDetail } from "@/lib/social/gallery";
 import { handler, json } from "@/lib/social/http";
 import { requireGuest } from "@/lib/social/session";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 type Ctx = { params: Promise<{ id: string }> };
 
 export const GET = handler(async (req: Request, ctx: Ctx) => {

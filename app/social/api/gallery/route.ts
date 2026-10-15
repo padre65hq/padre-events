@@ -3,6 +3,9 @@ import { galleryPage, taggedCount } from "@/lib/social/gallery";
 import { handler, json } from "@/lib/social/http";
 import { requireGuest } from "@/lib/social/session";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 export const GET = handler(async (req: Request) => {
   const g = await requireGuest();
   const url = new URL(req.url);

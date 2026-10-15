@@ -3,6 +3,9 @@ import localFont from "next/font/local";
 
 import styles from "./social.module.css";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 /**
  * Sanchez is the slab the event pages already self-host (public/popup/fonts)
  * as their stand-in for Superclarendon. No Superclarendon webfont file or

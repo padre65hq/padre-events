@@ -4,6 +4,9 @@ import { handler, HttpError, json } from "@/lib/social/http";
 import { requireGuest } from "@/lib/social/session";
 import { reserve } from "@/lib/social/throttle";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 /** Mention / filter suggestions for signed-in guests: labels and ids only. */
 export const GET = handler(async (req: Request) => {
   const g = await requireGuest();

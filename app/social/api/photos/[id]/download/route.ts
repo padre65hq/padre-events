@@ -6,6 +6,9 @@ import { handler, HttpError } from "@/lib/social/http";
 import { requireGuest } from "@/lib/social/session";
 import { storage } from "@/lib/social/storage";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 type Ctx = { params: Promise<{ id: string }> };
 
 /**

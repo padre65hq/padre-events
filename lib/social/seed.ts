@@ -7,7 +7,8 @@ import type { Db } from "./db";
 import { lastKey, relabelAll } from "./guests";
 import { storePhotoMedia } from "./media";
 import { nameKey } from "./names";
-import { hashPassword, makeCodeVerifier, newGuestCode, randomId } from "./secrets";
+import { createInvite } from "./admin-auth";
+import { makeCodeVerifier, newGuestCode, randomId } from "./secrets";
 
 /**
  * Local demonstration data. Fictional guests only — chosen to exercise the
@@ -18,7 +19,7 @@ import { hashPassword, makeCodeVerifier, newGuestCode, randomId } from "./secret
  * derivative pipeline. They are a stand-in for the owner's test folder and are
  * only ever written to the local store.
  *
- * Codes and the local admin password are written once to
+ * Codes and the local admin invite link are written once to
  * .social-data/seed-credentials.txt (git-ignored) and never logged.
  */
 
@@ -106,14 +107,15 @@ export async function seed(d: Db) {
     lines.push(`${labels.get(ids[i])!.padEnd(14)} ${codes[i]}   (${who}${g.email ? "" : ", no email"}${g.test ? ", test account" : ""})`);
   });
 
-  // Admin
-  const adminId = randomId();
-  const password = randomId().replace(/-/g, "").slice(0, 20);
-  await d.query(
-    `insert into social.admins (id, email, display_name, password_hash) values ($1, $2, $3, $4)`,
-    [adminId, "admin@localhost", "Local admin", await hashPassword(password)],
+  // Admin: invited exactly as a real admin is, so the setup flow is exercised.
+  const { adminId, path: invitePath } = await createInvite(d, "admin@localhost", "Local admin", null);
+  lines.push(
+    "",
+    "Local admin: open this link once (valid 48 hours) to choose a password and",
+    "scan the two-factor QR code into an authenticator app:",
+    `  http://localhost:3000${invitePath}`,
+    "Then sign in at http://localhost:3000/social/admin with admin@localhost.",
   );
-  lines.push("", "Local admin (two-factor is set up on first sign-in):", `  admin@localhost  ${password}`);
 
   // Products
   await d.query(
@@ -127,7 +129,8 @@ export async function seed(d: Db) {
     const file = IMAGES[i % IMAGES.length];
     let bytes = cache.get(file);
     if (!bytes) {
-      bytes = new Uint8Array(await readFile(path.join(process.cwd(), file)));
+      // Local-only demo data: keep the bundler from tracing the whole project.
+      bytes = new Uint8Array(await readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), file)));
       cache.set(file, bytes);
     }
     const id = randomId();

@@ -6,6 +6,9 @@ import { taggedCount } from "@/lib/social/gallery";
 import { clientIp, handler, json, readJson } from "@/lib/social/http";
 import { currentGuest } from "@/lib/social/session";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 export const POST = handler(async (req: Request) => {
   const body = await readJson(req, z.object({ guestId: z.string().max(40), code: z.string().max(8) }), 512);
   const d = await db();

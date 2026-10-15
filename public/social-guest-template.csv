@@ -1,0 +1,4 @@
+guest_id,first_name,last_name,email,contact_note,display_label_override
+,Alex,Example,alex@example.com,Met at the door,
+,Sam,Sample,,No email on file,
+,Sam,Sample,sam.other@example.com,Same name as the row above - needs a label,Sam S (Leeds)

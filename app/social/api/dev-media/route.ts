@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 import { localPath, localSignature, storageDriver } from "@/lib/social/storage";
 import { safeEqualStr } from "@/lib/social/secrets";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 /**
  * Development stand-in for R2 signed URLs. Refuses to serve anything unless
  * the local storage driver is in use, so it is inert in production.

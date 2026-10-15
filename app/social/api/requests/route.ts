@@ -8,6 +8,9 @@ import { tidyName } from "@/lib/social/names";
 import { hashIp, randomId } from "@/lib/social/secrets";
 import { reserve } from "@/lib/social/throttle";
 
+// Run next to the database (Supabase, eu-west-1).
+export const preferredRegion = "dub1";
+
 /**
  * "Request a profile". Creates a pending request and returns a reference.
  * Grants nothing: an admin approves it and contacts the person with a code.

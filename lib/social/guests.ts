@@ -56,6 +56,7 @@ export async function findForLogin(d: Db, query: string): Promise<{ id: string; 
   return d.query(
     `select g.id, g.display_label as label
        from social.guests g join social.guest_private p on p.guest_id = g.id
+       join social.code_verifiers v on v.guest_id = g.id -- no code yet: nothing to sign in with
       where g.status = 'active'
         and g.first_key like $1 || '%'
         and ($2 = '' or p.last_key like $2 || '%')
