@@ -137,6 +137,9 @@ export default function GuestsAdmin() {
           <option value="conflict">Identical names</option>
           <option value="suspended">Suspended</option>
         </select>
+        <Link className={`${styles.btn} ${styles.btnPrimary}`} href="/social/admin/guests/import?source=kiez">
+          Sync from Kiez RSVPs
+        </Link>
         <Link className={styles.btn} href="/social/admin/guests/import">
           Import CSV
         </Link>

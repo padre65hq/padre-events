@@ -4,6 +4,9 @@ import ImportGuests from "../../../_ui/ImportGuests";
 
 export const metadata: Metadata = { title: "Import guests" };
 
-export default function ImportPage() {
-  return <ImportGuests />;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function ImportPage({ searchParams }: Props) {
+  const source = (await searchParams).source === "kiez" ? "kiez" : "csv";
+  return <ImportGuests key={source} source={source} />;
 }

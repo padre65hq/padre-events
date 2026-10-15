@@ -3,7 +3,8 @@ import "server-only";
 import type { Db } from "./db";
 import { lastKey, relabelAll } from "./guests";
 import { HttpError } from "./http";
-import { analyse, type Existing, type Mapping, parseCsv } from "./import";
+import { analyse, type Analysed, analysePeople, type Existing, kiezPeople, type Mapping, parseCsv } from "./import";
+import { readGuestSheet } from "./kiez-source";
 import { nameKey, tidyName } from "./names";
 import { makeCodeVerifier, newGuestCode, randomId } from "./secrets";
 import { audit } from "./session";
@@ -46,11 +47,18 @@ export async function listGuests(d: Db): Promise<GuestRow[]> {
 }
 
 async function existingForImport(d: Db): Promise<Existing[]> {
-  const rows = await d.query<{ id: string; first_name: string; last_name: string; email: string | null; email_ack_at: Date | null }>(
-    `select g.id, p.first_name, p.last_name, p.email, p.email_ack_at
+  const rows = await d.query<{ id: string; first_name: string; last_name: string; email: string | null; email_ack_at: Date | null; source_key: string | null }>(
+    `select g.id, p.first_name, p.last_name, p.email, p.email_ack_at, p.source_key
        from social.guests g join social.guest_private p on p.guest_id = g.id`,
   );
-  return rows.map((r) => ({ id: r.id, firstName: r.first_name, lastName: r.last_name, email: r.email, emailAcknowledged: Boolean(r.email_ack_at) }));
+  return rows.map((r) => ({
+    id: r.id,
+    firstName: r.first_name,
+    lastName: r.last_name,
+    email: r.email,
+    emailAcknowledged: Boolean(r.email_ack_at),
+    sourceKey: r.source_key,
+  }));
 }
 
 function rowsOf(text: string) {
@@ -84,8 +92,35 @@ export async function commitImport(
   decisions: Record<string, string>,
 ) {
   const { rows } = rowsOf(text);
-  const analysed = analyse(rows, mapping, await existingForImport(d));
-  const counts = { created: 0, updated: 0, skipped: 0, emailKept: 0 };
+  return applyImport(d, adminId, filename, analyse(rows, mapping, await existingForImport(d)), decisions);
+}
+
+/**
+ * Sync from the Kiez RSVPs sheet: the RSVPs and their plus-ones. Safe to run
+ * again whenever the sheet changes — people are matched by their source row,
+ * so a refresh adds new names and corrects changed ones without duplicates.
+ * Nobody is removed when they disappear from the sheet.
+ */
+export async function previewKiez(d: Db) {
+  const { rows, tab } = await readGuestSheet();
+  const analysed = analysePeople(kiezPeople(rows), await existingForImport(d));
+  return { tab, rows: analysed };
+}
+
+export async function commitKiez(d: Db, adminId: string, decisions: Record<string, string>) {
+  const { rows, tab } = await readGuestSheet();
+  return applyImport(d, adminId, `Google Sheet: ${tab}`, analysePeople(kiezPeople(rows), await existingForImport(d)), decisions);
+}
+
+/**
+ * Writes an analysed import. Decisions are keyed by each row's `key` (its
+ * source key, or its row number for a CSV) and must be one the preview
+ * offered. A row with a source key records it, so the next sync finds the
+ * same person; an existing contact note is kept for synced rows.
+ */
+async function applyImport(d: Db, adminId: string, label: string, analysed: Analysed[], decisions: Record<string, string>) {
+  const filename = label;
+  const counts = { created: 0, updated: 0, skipped: 0, unchanged: 0, emailKept: 0 };
 
   return d.tx(async (t) => {
     const batchId = randomId();
@@ -97,10 +132,11 @@ export async function commitImport(
     const touched = new Set<string>();
 
     for (const r of analysed) {
-      const action = decisions[String(r.row)] ?? r.defaultAction;
+      const action = decisions[r.key] ?? r.defaultAction;
       if (!r.allowed.includes(action)) throw new HttpError(400, "bad_decision", `Row ${r.row}: that choice isn’t available.`);
       if (action === "skip") {
-        counts.skipped++;
+        if (r.kind === "unchanged") counts.unchanged++;
+        else counts.skipped++;
         continue;
       }
       if (action === "create") {
@@ -108,9 +144,9 @@ export async function commitImport(
         await t.query(`insert into social.guests (id, display_label, first_key) values ($1, $2, $3)`, [id, r.firstName, nameKey(r.firstName)]);
         await t.query(
           `insert into social.guest_private (guest_id, first_name, last_name, last_key, email, contact_note,
-             display_label_override, source_import_id, source_row)
-           values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-          [id, r.firstName, r.lastName, lastKey(r.lastName), r.email, r.contactNote, r.labelOverride, batchId, r.row],
+             display_label_override, source_import_id, source_row, source_key)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [id, r.firstName, r.lastName, lastKey(r.lastName), r.email, r.contactNote, r.labelOverride, batchId, r.row, r.sourceKey ?? null],
         );
         counts.created++;
         continue;
@@ -130,11 +166,12 @@ export async function commitImport(
            first_name = $2, last_name = case when $3 = '' then last_name else $3 end,
            last_key = case when $3 = '' then last_key else $4 end,
            email = case when $5 then email else $6 end,
-           contact_note = coalesce($7, contact_note),
+           contact_note = case when $11::text is not null then coalesce(contact_note, $7) else coalesce($7, contact_note) end,
            display_label_override = coalesce($8, display_label_override),
-           source_import_id = $9, source_row = $10
+           source_import_id = $9, source_row = $10,
+           source_key = coalesce(source_key, $11)
          where guest_id = $1`,
-        [targetId, r.firstName, r.lastName, lastKey(r.lastName), keepEmail, r.email, r.contactNote, r.labelOverride, batchId, r.row],
+        [targetId, r.firstName, r.lastName, lastKey(r.lastName), keepEmail, r.email, r.contactNote, r.labelOverride, batchId, r.row, r.sourceKey ?? null],
       );
       await t.query(`update social.guests set first_key = $2, updated_at = now() where id = $1`, [targetId, nameKey(r.firstName)]);
       counts.updated++;
