@@ -34,7 +34,9 @@ const csp = [
   // Google is only ever contacted server-side, so the browser needs nothing
   // beyond same-origin.
   `connect-src 'self'${r2Origin}`,
-  "upgrade-insecure-requests",
+  // Production only: the local dev server is plain http, and upgrading its
+  // own redirects to https breaks them. The live header is unchanged.
+  ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const nextConfig: NextConfig = {

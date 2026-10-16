@@ -185,6 +185,7 @@ export async function photoDetail(d: Db, guestId: string, photoId: string, tab: 
     comments: row.comments,
     liked: row.liked,
     download: { bytes: original.bytes, type: original.content_type },
+    previewBytes: preview.bytes,
     tags: { people, products },
     snap: snap.id,
     tab,

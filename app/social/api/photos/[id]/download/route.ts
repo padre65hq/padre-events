@@ -27,9 +27,15 @@ export const GET = handler(async (_req: Request, ctx: Ctx) => {
     [id],
   );
   if (!row) throw new HttpError(404, "not_found", "This photo is not available.");
-  await d.query(`insert into social.download_events (photo_id, guest_id) values ($1, $2)`, [id, g.guestId]);
+  // A background fetch for the share sheet isn't a download until the guest
+  // actually shares or saves it; that's recorded separately.
+  if (new URL(_req.url).searchParams.get("prefetch") !== "1") {
+    await d.query(`insert into social.download_events (photo_id, guest_id) values ($1, $2)`, [id, g.guestId]);
+  }
   const ext = row.object_key.split(".").pop();
   const name = row.original_filename?.replace(/[\/:*?"<>|\u0000-\u001f]+/g, "_") || `padre65-${id.slice(0, 8)}.${ext}`;
   const url = await (await storage()).signedGet(row.object_key, { downloadName: name, contentType: row.content_type });
-  return NextResponse.redirect(new URL(url, _req.url), { status: 302, headers: { "Cache-Control": "no-store" } });
+  // Local storage gives a same-site path: keep it relative, so the browser
+  // doesn't see a different host (and a cross-site fetch) during development.
+  return new NextResponse(null, { status: 302, headers: { Location: url, "Cache-Control": "no-store" } });
 });

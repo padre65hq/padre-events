@@ -6,17 +6,22 @@ import styles from "../social.module.css";
 import { api } from "./client";
 
 /**
- * "Save & Share": hands the photo to the phone's share sheet, where the guest
- * picks Instagram (then Story), Save Image, Messages and so on.
+ * "Save & Share": hands the full-quality original to the phone's share sheet,
+ * where the guest picks Instagram (then Story), Save Image, Messages and so on.
  *
  * A web page can't open Instagram's Story editor with a photo already in it;
  * only installed apps can. The share sheet is the closest a website gets.
  * Where there is no share sheet (most computers), the button downloads the
- * full-quality original instead.
+ * original instead.
  *
- * The JPEG is fetched in advance on phones (unless data saver is on), because
- * iPhone only allows the share sheet straight after a tap, not after a wait.
+ * iPhone only opens the share sheet straight after a tap, not after a long
+ * wait, so originals up to 8 MB are fetched in the background beforehand
+ * (unless data saver is on). A larger one is fetched on the first tap; if the
+ * phone has timed out by then, the button asks for one more tap.
  */
+
+const PREFETCH_MAX = 8 * 1024 * 1024;
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 
 function canShareFiles() {
   try {
@@ -35,20 +40,30 @@ function ShareIcon() {
   );
 }
 
-export default function ShareButton({ photoId }: { photoId: string }) {
+export default function ShareButton({ photoId, original }: { photoId: string; original: { bytes: number; type: string } }) {
   const [sheet, setSheet] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const file = useRef<File | null>(null);
+  const loading = useRef<Promise<File> | null>(null);
 
-  const fileUrl = `/social/api/photos/${photoId}/share-file`;
+  const download = `/social/api/photos/${photoId}/download`;
 
-  const fetchFile = async () => {
-    if (file.current) return file.current;
-    const res = await fetch(fileUrl, { credentials: "same-origin" });
-    if (!res.ok) throw new Error("fetch");
-    file.current = new File([await res.blob()], `padre65-${photoId.slice(0, 8)}.jpg`, { type: "image/jpeg" });
-    return file.current;
+  const fetchFile = () => {
+    if (file.current) return Promise.resolve(file.current);
+    loading.current ??= (async () => {
+      // Follows the redirect to private storage; nothing is recorded until it's shared.
+      const res = await fetch(`${download}?prefetch=1`, { credentials: "same-origin" });
+      if (!res.ok) throw new Error("fetch");
+      const blob = await res.blob();
+      const type = blob.type || original.type;
+      file.current = new File([blob], `padre65-${photoId.slice(0, 8)}.${EXT[type] ?? "jpg"}`, { type });
+      return file.current;
+    })().catch((err) => {
+      loading.current = null;
+      throw err;
+    });
+    return loading.current;
   };
 
   useEffect(() => {
@@ -56,11 +71,9 @@ export default function ShareButton({ photoId }: { photoId: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the device's capabilities once, after mount
     setSheet(ok);
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (ok && !saveData) fetchFile().catch(() => {});
+    if (ok && !saveData && original.bytes <= PREFETCH_MAX) fetchFile().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photoId]);
-
-  const record = (action: "instagram" | "save") => api(`/social/api/photos/${photoId}/share`, { body: { action } }).catch(() => {});
 
   const share = async () => {
     setNote("");
@@ -72,7 +85,8 @@ export default function ShareButton({ photoId }: { photoId: string }) {
         setBusy(false);
       }
       await navigator.share({ files: [f] });
-      record("instagram");
+      // Shared or saved: counts as a full-quality download.
+      api(`/social/api/photos/${photoId}/share`, { body: { action: "save" } }).catch(() => {});
     } catch (err) {
       setBusy(false);
       const name = (err as Error).name;
@@ -85,10 +99,10 @@ export default function ShareButton({ photoId }: { photoId: string }) {
     }
   };
 
-  const download = () => {
-    // Computers: the full-quality original, which records itself as a download.
+  const save = () => {
+    // Computers: a normal download of the original, which records itself.
     const a = document.createElement("a");
-    a.href = `/social/api/photos/${photoId}/download`;
+    a.href = download;
     a.download = "";
     document.body.appendChild(a);
     a.click();
@@ -97,9 +111,9 @@ export default function ShareButton({ photoId }: { photoId: string }) {
 
   return (
     <>
-      <button className={`${styles.btn} ${styles.btnPrimary} ${styles.shareBtn}`} onClick={sheet ? share : download} disabled={busy}>
+      <button className={`${styles.btn} ${styles.btnPrimary} ${styles.shareBtn}`} onClick={sheet ? share : save} disabled={busy}>
         <ShareIcon />
-        Save &amp; Share
+        {busy ? "Preparing…" : "Save & Share"}
       </button>
       {note && (
         <p className={styles.hint} role="status" style={{ flexBasis: "100%", textAlign: "right" }}>

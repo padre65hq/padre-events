@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "../social.module.css";
 import { CommentIcon, HeartIcon, Loader } from "./bits";
-import { api, ApiError, count, session } from "./client";
+import { api, ApiError, bytes, count, session } from "./client";
 import Comments from "./Comments";
 import { FOCUS_KEY } from "./Gallery";
 import Header from "./Header";
@@ -24,6 +24,7 @@ type Detail = {
   comments: number;
   liked: boolean;
   download: { bytes: number; type: string };
+  previewBytes: number;
   tags: { people: Tag[]; products: (Tag & { name: string; url: string })[] };
   snap: string;
   tab: "yours" | "all";
@@ -257,6 +258,8 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
               </div>
             </div>
 
+            <p className={styles.previewNote}>Preview image · {bytes(d.previewBytes)}. Save &amp; Share for full quality.</p>
+
             <div className={styles.navRow}>
               <button className={styles.btn} onClick={() => go(d.prev)} disabled={!d.prev}>
                 ← Previous
@@ -276,7 +279,7 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
                 <span aria-hidden="true">{count(comments)}</span>
               </a>
               <span className={styles.actionsSpacer} />
-              <ShareButton photoId={d.id} />
+              <ShareButton photoId={d.id} original={d.download} />
             </div>
 
             {showTags && allTags.length > 0 && (
