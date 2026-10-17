@@ -20,7 +20,7 @@
 /* The card is drawn at 640px wide and keeps those proportions at every
    width: --u is one design pixel, which shrinks with the screen below 672px.
    The smallest type has a floor so it stays legible on a phone. */
-:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c;--u:min(1px, calc((100vw - 32px) / 640))}
+:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c;--logo:#972c2b;--u:min(1px, calc((100vw - 32px) / 640))}
 *{box-sizing:border-box}
 html{background:var(--night)}
 body{
@@ -72,11 +72,11 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
 .locked{
   display:flex;align-items:center;gap:calc(16 * var(--u));width:100%;
   padding:max(10px, calc(16 * var(--u))) max(14px, calc(22 * var(--u)));border-radius:40px;
-  background:var(--wine);color:var(--bone);cursor:pointer;
+  background:var(--logo);color:var(--bone);cursor:pointer;
   font-size:max(10px, calc(12 * var(--u)));letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
   transition:background .2s ease;
 }
-.locked:hover{background:var(--brick)}
+.locked:hover{background:var(--wine)}
 .locked svg{flex:none;width:max(11px, calc(14 * var(--u)));height:max(11px, calc(14 * var(--u)))}
 .locked .go{margin-left:auto}
 
