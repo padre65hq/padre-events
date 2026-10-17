@@ -46,9 +46,11 @@ Card") of the Club design canvas. Same deployment as events: a host rule in
 path on that host redirects to events.padre65.com. Its fonts and images live
 in `public/club/` (it cannot borrow `/popup/…`, which that redirect sends
 cross-origin). Also reachable at events.padre65.com/club. Its Event photos
-button asks `/event/api/status`: until an admin switches photos live it opens a
-"Coming soon" popup (Daniel's words), after that it goes to /event. A small
-Admin link goes to /event/admin. Everything else on it is published copy.
+button asks `/event/api/status`: until an admin switches photos live it turns
+the card over to "Coming soon" (back-of-card wording is Daniel's), after that it
+goes to /event. No admin link on the page — /event and /event/admin are reached
+by direct link. The word list is its centre three lines only, at Daniel's
+request. Everything else on it is published copy.
 
 **The photos app (Padre65 Social) lives at club.padre65.com/event** — code in
 `app/event/` since 17 Oct 2026 (it was `app/social/` at /social).
