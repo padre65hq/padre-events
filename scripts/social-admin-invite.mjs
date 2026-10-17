@@ -13,7 +13,8 @@ import postgres from "postgres";
 
 const [name, emailRaw] = process.argv.slice(2);
 const url = process.env.SOCIAL_MIGRATE_URL || process.env.SOCIAL_DATABASE_URL;
-const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://events.padre65.com").replace(/\/$/, "");
+// The photos app lives on the club domain; old events links redirect there.
+const site = "https://club.padre65.com";
 if (!name || !emailRaw || !url) {
   console.error('Usage: SOCIAL_DATABASE_URL=... node scripts/social-admin-invite.mjs "Name" email');
   process.exit(1);
@@ -36,7 +37,7 @@ try {
     await t`insert into social.audit_log (admin_id, action, target_kind, target_id, detail)
             values (null, 'admin_invited', 'admin', ${admin.id}, ${sql.json({ email, via: "script" })})`;
   });
-  console.log(`${name} <${email}>: ${site}/social/admin/setup?t=${token}`);
+  console.log(`${name} <${email}>: ${site}/event/admin/setup?t=${token}`);
 } catch (err) {
   console.error("Failed:", err.message);
   process.exitCode = 1;

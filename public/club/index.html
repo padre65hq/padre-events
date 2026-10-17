@@ -11,11 +11,15 @@
 <link rel="preload" href="/club/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* club.padre65.com — one screen. Built from board 17 ("Night Card") of the
-   Padre65 Club canvas. Every word on it is already published by Padre65. */
+   Padre65 Club canvas. Every word on it is already published by Padre65,
+   apart from "Coming soon", which Daniel supplied. */
 @font-face{font-family:"Superclarendon";src:url("/club/fonts/superclarendon-lt.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url("/club/fonts/CormorantGaramond-VariableItalic.woff2") format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
 
-:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c}
+/* The card is drawn at 640px wide and keeps those proportions at every
+   width: --u is one design pixel, which shrinks with the screen below 672px.
+   The smallest type has a floor so it stays legible on a phone. */
+:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c;--u:min(1px, calc((100vw - 32px) / 640))}
 *{box-sizing:border-box}
 html{background:var(--night)}
 body{
@@ -33,52 +37,65 @@ body{
     padding:20px 16px calc(20px + env(safe-area-inset-bottom));gap:20px;
   }
 }
-a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+a,button{color:inherit;text-decoration:none;font:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 
 .links{display:flex;justify-content:flex-end;gap:28px;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
 .links a:hover{opacity:.75}
 
 main{display:flex;align-items:center;justify-content:center}
 .card{
-  width:100%;max-width:640px;
-  padding:64px 60px;
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;
+  width:calc(640 * var(--u));
+  padding:calc(64 * var(--u)) calc(60 * var(--u));
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:calc(26 * var(--u));
   background:var(--bone);color:var(--wine);
-  box-shadow:0 40px 80px rgba(0,0,0,.5);
+  box-shadow:0 calc(40 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,.5);
 }
-.mark{display:flex;flex-direction:column;align-items:center;gap:22px;margin:0;font-weight:400}
-.mark img{display:block;width:380px;max-width:100%;height:auto}
-.mark span{font-size:13px;letter-spacing:.5em;text-transform:uppercase;color:var(--brick);padding-left:.5em}
-.line{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px}
+.mark{display:flex;flex-direction:column;align-items:center;gap:calc(22 * var(--u));margin:0;font-weight:400}
+.mark img{display:block;width:calc(380 * var(--u));height:auto}
+.mark span{font-size:max(9px, calc(13 * var(--u)));letter-spacing:.5em;text-transform:uppercase;color:var(--brick);padding-left:.5em}
+.line{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:calc(24 * var(--u))}
 
 .locked{
-  display:flex;align-items:center;gap:16px;width:100%;
-  padding:16px 22px;border-radius:40px;
-  background:var(--wine);color:var(--bone);
-  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  display:flex;align-items:center;gap:calc(16 * var(--u));width:100%;
+  padding:max(10px, calc(16 * var(--u))) max(14px, calc(22 * var(--u)));border-radius:40px;
+  background:var(--wine);color:var(--bone);cursor:pointer;
+  font-size:max(10px, calc(12 * var(--u)));letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
   transition:background .2s ease;
 }
 .locked:hover{background:var(--brick)}
-.locked svg{flex:none}
-.locked .what{opacity:.65;letter-spacing:.08em;text-transform:none;font-size:14px}
-.locked .go{margin-left:auto;white-space:nowrap}
+.locked svg{flex:none;width:max(11px, calc(14 * var(--u)));height:max(11px, calc(14 * var(--u)))}
+.locked .go{margin-left:auto}
 
 .words{margin:0;text-align:center;font-size:10px;line-height:1.8;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.foot{display:flex;flex-direction:column;gap:14px}
+.admin{align-self:flex-end;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4}
+.admin:hover{opacity:.8}
 
 @media (max-width:800px){
   .links{justify-content:center;gap:24px;font-size:11px}
-  .card{padding:44px 24px;gap:22px}
-  .mark{gap:16px}
-  .mark img{width:240px}
-  .mark span{font-size:12px}
-  .line{font-size:21px}
-  .locked{flex-wrap:wrap;justify-content:center;gap:6px 12px;padding:14px 18px;font-size:11px;letter-spacing:.18em;text-align:center}
-  .locked .what{font-size:13px}
-  .locked .go{margin-left:0;flex-basis:100%}
   .words{font-size:9px;line-height:1.7;letter-spacing:.12em}
+  .admin{align-self:center}
 }
-@media (prefers-reduced-motion:reduce){.locked{transition:none}}
+
+/* Coming soon */
+.soon{
+  border:0;padding:0;
+  width:calc(440 * var(--u));max-width:none;
+  background:var(--bone);color:var(--wine);text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,.5);
+}
+.soon-in{padding:calc(56 * var(--u)) calc(48 * var(--u))}
+.soon::backdrop{background:rgba(18,16,14,.7)}
+.soon h2{margin:0;font-weight:400;font-size:calc(34 * var(--u));line-height:1}
+.soon .lock{display:block;margin:0 auto calc(22 * var(--u));width:calc(22 * var(--u));height:calc(22 * var(--u))}
+.soon .close{
+  position:absolute;top:calc(10 * var(--u));right:calc(14 * var(--u));
+  background:none;border:0;cursor:pointer;font-size:calc(26 * var(--u));line-height:1;padding:6px;color:var(--wine)
+}
+.soon[open]{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.locked{transition:none}.soon[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -97,15 +114,46 @@ main{display:flex;align-items:center;justify-content:center}
         <span>Club</span>
       </h1>
       <p class="line">A reflection of how we choose to live</p>
-      <a class="locked" href="https://events.padre65.com/social">
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      <a class="locked" id="js-photos" href="/event">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
         <span>Event photos</span>
-        <span class="what">Padre65 × Kiez</span>
         <span class="go">Sign in →</span>
       </a>
     </div>
   </main>
 
-  <p class="words">Family Friends Emotions Highs Lows Love Heart Romance Adrenaline Energy Sport Passion Adventure Responsibility Wonder Nature Failure Success Music Dance Colours Discovery Unknown Journey Growth Curiosity Freedom Risk Courage Discipline Loyalty Integrity Culture God Heritage Identity Purpose Memories Connection Presence Gratefulness Chaos Faith Religion Intention Legacy Roots Community Exploration Pain Ritual Depth Perspective Instinct Grit Style Hunger Struggle Resilience Obsession Rawness Authenticity Sentience Consciousness Vibe</p>
+  <div class="foot">
+    <p class="words">Family Friends Emotions Highs Lows Love Heart Romance Adrenaline Energy Sport Passion Adventure Responsibility Wonder Nature Failure Success Music Dance Colours Discovery Unknown Journey Growth Curiosity Freedom Risk Courage Discipline Loyalty Integrity Culture God Heritage Identity Purpose Memories Connection Presence Gratefulness Chaos Faith Religion Intention Legacy Roots Community Exploration Pain Ritual Depth Perspective Instinct Grit Style Hunger Struggle Resilience Obsession Rawness Authenticity Sentience Consciousness Vibe</p>
+    <a class="admin" href="/event/admin">Admin</a>
+  </div>
+
+  <dialog class="soon" id="js-soon" aria-labelledby="js-soon-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <div class="soon-in">
+    <svg class="lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    <h2 id="js-soon-title">Coming soon</h2>
+    </div>
+  </dialog>
+
+<script>
+/* Until an admin switches the photos live, the button opens "Coming soon"
+   instead of the sign-in. Anything uncertain (offline, an error) counts as
+   not live, so nobody is sent to an empty gallery. */
+(function () {
+  var btn = document.getElementById("js-photos");
+  var dlg = document.getElementById("js-soon");
+  var live = false;
+  fetch("/event/api/status", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { live = !!(d && d.photosLive); })
+    .catch(function () {});
+  btn.addEventListener("click", function (e) {
+    if (live || typeof dlg.showModal !== "function") return;
+    e.preventDefault();
+    dlg.showModal();
+  });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+})();
+</script>
 </body>
 </html>

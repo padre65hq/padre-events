@@ -11,13 +11,13 @@ import { hashToken, newSessionToken, randomId } from "./secrets";
  * its hash, its expiry and whether it has been revoked. Signing out, an admin
  * revoke, a code reset and a suspension all end a session immediately.
  *
- * Cookies are scoped to /social, so nothing else on events.padre65.com ever
+ * Cookies are scoped to /event, so nothing else on club.padre65.com ever
  * receives them.
  */
 
 export const GUEST_COOKIE = "p65_social";
 export const ADMIN_COOKIE = "p65_social_admin";
-const COOKIE_PATH = "/social";
+const COOKIE_PATH = "/event";
 
 export const GUEST_DAYS = 30;
 const ADMIN_HOURS = 12;

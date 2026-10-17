@@ -11,7 +11,7 @@ import type { NextConfig } from "next";
  */
 
 /**
- * /social reads private photos straight from Cloudflare R2 with signed URLs
+ * /event (the photos app) reads private photos straight from Cloudflare R2 with signed URLs
  * (and uploads to it), so the R2 S3 endpoint for this account — and nothing
  * wider — is added to img-src and connect-src when R2 is configured.
  */
@@ -73,19 +73,29 @@ const nextConfig: NextConfig = {
    */
   /**
    * club.padre65.com is this same deployment answering on a second domain.
-   * It serves one page, public/club/index.html, at its root. Any other path
-   * on that host goes to the same path on events.padre65.com, so the club
-   * domain never becomes a second copy of the events site (and /social,
-   * whose sign-in checks the origin, only ever runs on events).
+   * It serves the club page (public/club/index.html) at its root and the
+   * photos app (app/event) at /event. Any other path on that host goes to
+   * the same path on events.padre65.com, so the club domain never becomes a
+   * second copy of the events site.
+   *
+   * The photos app answers on the club domain only: its old address,
+   * events.padre65.com/social, and events.padre65.com/event both forward
+   * there, so its cookies and its origin check only ever see one host.
    */
   async redirects() {
+    const club = [{ type: "host" as const, value: "club.padre65.com" }];
+    const events = [{ type: "host" as const, value: "events.padre65.com" }];
     return [
       {
-        source: "/:path((?!club/|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
-        has: [{ type: "host", value: "club.padre65.com" }],
+        source: "/:path((?!club/|event(?:/|$)|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
+        has: club,
         destination: "https://events.padre65.com/:path",
         permanent: false,
       },
+      { source: "/social", has: events, destination: "https://club.padre65.com/event", permanent: false },
+      { source: "/social/:path*", has: events, destination: "https://club.padre65.com/event/:path*", permanent: false },
+      { source: "/event", has: events, destination: "https://club.padre65.com/event", permanent: false },
+      { source: "/event/:path*", has: events, destination: "https://club.padre65.com/event/:path*", permanent: false },
     ];
   },
 
@@ -137,14 +147,14 @@ const nextConfig: NextConfig = {
       },
       {
         // Padre65 Social: every response is private to the signed-in guest.
-        source: "/social/:path*",
+        source: "/event/:path*",
         headers: [
           { key: "Cache-Control", value: "no-store, private, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       {
-        source: "/social",
+        source: "/event",
         headers: [
           { key: "Cache-Control", value: "no-store, private, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

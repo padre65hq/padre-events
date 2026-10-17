@@ -19,13 +19,13 @@ public/model-search/        the model search page + its fonts and images
 lib/popup-types.ts
 ```
 
-## Padre65 Social — /social
+## Padre65 Social — club.padre65.com/event (was /social)
 
 Private photo gallery for invited guests (brief: Padre65 Social v1.0, 15 Oct
 2026). Read `docs/social/ARCHITECTURE.md` first: decisions, implementation
 checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
 
-- Code: `app/social/` (pages, `_ui/`, `api/`), `lib/social/`, migrations in
+- Code: `app/event/` (pages, `_ui/`, `api/`), `lib/social/`, migrations in
   `db/social/migrations/`. Not "Kiez" anywhere in its name or copy.
 - Browser never touches the database: route handlers check the session, then
   query the `social` schema (RLS on, no policies, API roles revoked).
@@ -45,8 +45,16 @@ Card") of the Club design canvas. Same deployment as events: a host rule in
 `next.config.ts` serves it at the root of club.padre65.com, and every other
 path on that host redirects to events.padre65.com. Its fonts and images live
 in `public/club/` (it cannot borrow `/popup/…`, which that redirect sends
-cross-origin). Also reachable at events.padre65.com/club. The locked link goes
-to events.padre65.com/social. Every word on it is already published copy.
+cross-origin). Also reachable at events.padre65.com/club. Its Event photos
+button asks `/event/api/status`: until an admin switches photos live it opens a
+"Coming soon" popup (Daniel's words), after that it goes to /event. A small
+Admin link goes to /event/admin. Everything else on it is published copy.
+
+**The photos app (Padre65 Social) lives at club.padre65.com/event** — code in
+`app/event/` since 17 Oct 2026 (it was `app/social/` at /social).
+events.padre65.com/social and /event redirect there, so cookies (Path=/event)
+and the origin check only ever see the club host. Locally it is
+localhost:3000/event.
 
 ## The Kiez page
 

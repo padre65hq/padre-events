@@ -114,7 +114,7 @@ export async function seed(d: Db) {
     "Local admin: open this link once (valid 48 hours) to choose a password and",
     "scan the two-factor QR code into an authenticator app:",
     `  http://localhost:3000${invitePath}`,
-    "Then sign in at http://localhost:3000/social/admin with admin@localhost.",
+    "Then sign in at http://localhost:3000/event/admin with admin@localhost.",
   );
 
   // Products

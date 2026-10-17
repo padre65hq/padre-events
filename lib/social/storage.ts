@@ -165,13 +165,13 @@ function local(): Storage {
       const q = new URLSearchParams({ k: key, e: String(expiresAt) });
       if (name) q.set("n", name);
       q.set("s", localSignature("GET", key, expiresAt, name));
-      return `/social/api/dev-media?${q}`;
+      return `/event/api/dev-media?${q}`;
     },
     async signedPut(key, contentType, bytes) {
       const exp = Math.floor(Date.now() / 1000) + 900;
       const q = new URLSearchParams({ k: key, e: String(exp), t: contentType, b: String(bytes) });
       q.set("s", localSignature("PUT", key, exp, `${contentType}\n${bytes}`));
-      return `/social/api/dev-media?${q}`;
+      return `/event/api/dev-media?${q}`;
     },
     origin: () => null,
   };

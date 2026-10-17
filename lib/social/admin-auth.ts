@@ -44,7 +44,7 @@ export async function createInvite(d: Db, email: string, name: string, byAdmin: 
       [randomId(), adminId, hash, INVITE_HOURS],
     );
     await audit(t, byAdmin, "admin_invited", "admin", adminId, { email: addr });
-    return { adminId, path: `/social/admin/setup?t=${token}` };
+    return { adminId, path: `/event/admin/setup?t=${token}` };
   });
 }
 
