@@ -2,7 +2,7 @@ import "server-only";
 
 import { db, type Db } from "./db";
 import { HttpError } from "./http";
-import { audit, currentAdmin, requireGuest, type GuestSession } from "./session";
+import { audit, currentAdmin, currentGuest, requireGuest, type GuestSession } from "./session";
 
 /**
  * The "photos coming soon" switch. Until an admin turns it on, guests can sign
@@ -31,15 +31,38 @@ export async function setPhotosLive(d: Db, adminId: string, live: boolean) {
   });
 }
 
-/** True when this browser may see photos: they are live, or it is signed in as an admin. */
-export async function canSeePhotos(): Promise<boolean> {
-  if (await photosLive(await db())) return true;
-  return Boolean(await currentAdmin());
+/**
+ * A guest profile whose email belongs to an active admin (Daniel's and
+ * Santiago's own guest profiles) sees the photos before they go live, without
+ * needing an admin session in the same browser.
+ */
+async function isAdminsGuestProfile(d: Db, guestId: string): Promise<boolean> {
+  const [row] = await d.query<{ ok: boolean }>(
+    `select exists (
+       select 1 from social.guest_private p
+         join social.admins a on lower(a.email) = lower(p.email) and a.disabled_at is null
+        where p.guest_id = $1 and p.email is not null
+     ) as ok`,
+    [guestId],
+  );
+  return Boolean(row?.ok);
+}
+
+/**
+ * True when this browser may see photos: they are live, it is signed in as an
+ * admin, or the signed-in guest is an admin's own guest profile.
+ */
+export async function canSeePhotos(guestId?: string): Promise<boolean> {
+  const d = await db();
+  if (await photosLive(d)) return true;
+  if (await currentAdmin()) return true;
+  const id = guestId ?? (await currentGuest())?.guestId;
+  return id ? isAdminsGuestProfile(d, id) : false;
 }
 
 /** requireGuest, plus the coming-soon gate. Use on every route that shows or adds photos. */
 export async function requirePhotoGuest(): Promise<GuestSession> {
   const g = await requireGuest();
-  if (!(await canSeePhotos())) throw new HttpError(403, "photos_not_live", "Photos aren’t available yet.");
+  if (!(await canSeePhotos(g.guestId))) throw new HttpError(403, "photos_not_live", "Photos aren’t available yet.");
   return g;
 }

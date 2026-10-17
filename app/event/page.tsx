@@ -12,7 +12,7 @@ export default async function SocialHome({ searchParams }: Props) {
   if (!guest) return <SignIn />;
   if (guest.needsEmailAck) return <SignIn emailOnly />;
 
-  if (!(await canSeePhotos())) return <ComingSoon label={guest.label} />;
+  if (!(await canSeePhotos(guest.guestId))) return <ComingSoon label={guest.label} />;
 
   const sp = await searchParams;
   const tab = sp.tab === "yours" ? "yours" : "all";
