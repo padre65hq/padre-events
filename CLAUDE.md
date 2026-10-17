@@ -38,6 +38,16 @@ checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
 - Tests: `npm run social:test`. Schema to Supabase: `npm run social:migrate`.
 - Vercel team is on Hobby (non-commercial terms) — raised with Daniel, not changed.
 
+## Padre65 Club — club.padre65.com
+
+`public/club/index.html` — one static page, built from board 17 ("Night
+Card") of the Club design canvas. Same deployment as events: a host rule in
+`next.config.ts` serves it at the root of club.padre65.com, and every other
+path on that host redirects to events.padre65.com. Its fonts and images live
+in `public/club/` (it cannot borrow `/popup/…`, which that redirect sends
+cross-origin). Also reachable at events.padre65.com/club. The locked link goes
+to events.padre65.com/social. Every word on it is already published copy.
+
 ## The Kiez page
 
 `public/kiez/index.html` — same pattern as model search: one file, `CONFIG` at

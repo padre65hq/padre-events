@@ -71,9 +71,30 @@ const nextConfig: NextConfig = {
    * paths of its own. It also borrows /popup/fonts and six of
    * /popup/images — same origin, so nothing is duplicated.
    */
+  /**
+   * club.padre65.com is this same deployment answering on a second domain.
+   * It serves one page, public/club/index.html, at its root. Any other path
+   * on that host goes to the same path on events.padre65.com, so the club
+   * domain never becomes a second copy of the events site (and /social,
+   * whose sign-in checks the origin, only ever runs on events).
+   */
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!club/|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
+        has: [{ type: "host", value: "club.padre65.com" }],
+        destination: "https://events.padre65.com/:path",
+        permanent: false,
+      },
+    ];
+  },
+
   async rewrites() {
     return {
       beforeFiles: [
+        // Must come before the root rule below, which would otherwise win.
+        { source: "/", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/index.html" },
+        { source: "/club", destination: "/club/index.html" },
         { source: "/", destination: "/kiez/index.html" },
         { source: "/kiez", destination: "/kiez/index.html" },
         { source: "/popup", destination: "/popup/index.html" },

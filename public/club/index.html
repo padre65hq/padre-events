@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Padre65 Club</title>
+<meta name="description" content="A reflection of how we choose to live">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<link rel="preload" href="/club/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* club.padre65.com — one screen. Built from board 17 ("Night Card") of the
+   Padre65 Club canvas. Every word on it is already published by Padre65. */
+@font-face{font-family:"Superclarendon";src:url("/club/fonts/superclarendon-lt.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("/club/fonts/CormorantGaramond-VariableItalic.woff2") format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
+
+:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{
+  margin:0;min-height:100vh;min-height:100svh;
+  color:var(--bone);font-family:Superclarendon,Georgia,serif;
+  background:var(--night) image-set(url("/club/images/night-1600.webp") type("image/webp"),url("/club/images/night-1600.jpg") type("image/jpeg")) center/cover no-repeat fixed;
+  display:grid;grid-template-rows:auto 1fr auto;
+  padding:40px 64px;gap:28px;
+  -webkit-font-smoothing:antialiased;
+}
+@media (max-width:800px){
+  body{
+    background-image:image-set(url("/club/images/night-800.webp") type("image/webp"),url("/club/images/night-800.jpg") type("image/jpeg"));
+    background-attachment:scroll;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));gap:20px;
+  }
+}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+.links{display:flex;justify-content:flex-end;gap:28px;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.links a:hover{opacity:.75}
+
+main{display:flex;align-items:center;justify-content:center}
+.card{
+  width:100%;max-width:640px;
+  padding:64px 60px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;
+  background:var(--bone);color:var(--wine);
+  box-shadow:0 40px 80px rgba(0,0,0,.5);
+}
+.mark{display:flex;flex-direction:column;align-items:center;gap:22px;margin:0;font-weight:400}
+.mark img{display:block;width:380px;max-width:100%;height:auto}
+.mark span{font-size:13px;letter-spacing:.5em;text-transform:uppercase;color:var(--brick);padding-left:.5em}
+.line{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px}
+
+.locked{
+  display:flex;align-items:center;gap:16px;width:100%;
+  padding:16px 22px;border-radius:40px;
+  background:var(--wine);color:var(--bone);
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  transition:background .2s ease;
+}
+.locked:hover{background:var(--brick)}
+.locked svg{flex:none}
+.locked .what{opacity:.65;letter-spacing:.08em;text-transform:none;font-size:14px}
+.locked .go{margin-left:auto;white-space:nowrap}
+
+.words{margin:0;text-align:center;font-size:10px;line-height:1.8;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+
+@media (max-width:800px){
+  .links{justify-content:center;gap:24px;font-size:11px}
+  .card{padding:44px 24px;gap:22px}
+  .mark{gap:16px}
+  .mark img{width:240px}
+  .mark span{font-size:12px}
+  .line{font-size:21px}
+  .locked{flex-wrap:wrap;justify-content:center;gap:6px 12px;padding:14px 18px;font-size:11px;letter-spacing:.18em;text-align:center}
+  .locked .what{font-size:13px}
+  .locked .go{margin-left:0;flex-basis:100%}
+  .words{font-size:9px;line-height:1.7;letter-spacing:.12em}
+}
+@media (prefers-reduced-motion:reduce){.locked{transition:none}}
+</style>
+</head>
+<body>
+  <nav class="links" aria-label="Padre65">
+    <a href="https://padre65.com">padre65.com</a>
+    <a href="https://www.instagram.com/_padre65/" rel="noopener">Instagram</a>
+  </nav>
+
+  <main>
+    <div class="card">
+      <h1 class="mark">
+        <picture>
+          <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
+          <img src="/club/images/padre-logo-red.png" alt="Padre" width="800" height="160">
+        </picture>
+        <span>Club</span>
+      </h1>
+      <p class="line">A reflection of how we choose to live</p>
+      <a class="locked" href="https://events.padre65.com/social">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        <span>Event photos</span>
+        <span class="what">Padre65 × Kiez</span>
+        <span class="go">Sign in →</span>
+      </a>
+    </div>
+  </main>
+
+  <p class="words">Family Friends Emotions Highs Lows Love Heart Romance Adrenaline Energy Sport Passion Adventure Responsibility Wonder Nature Failure Success Music Dance Colours Discovery Unknown Journey Growth Curiosity Freedom Risk Courage Discipline Loyalty Integrity Culture God Heritage Identity Purpose Memories Connection Presence Gratefulness Chaos Faith Religion Intention Legacy Roots Community Exploration Pain Ritual Depth Perspective Instinct Grit Style Hunger Struggle Resilience Obsession Rawness Authenticity Sentience Consciousness Vibe</p>
+</body>
+</html>
