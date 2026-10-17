@@ -144,6 +144,21 @@ history. The gallery takes a **snapshot** of the ordered IDs per guest and tab,
 reuses it across pages for up to 6 hours, and drops photos that have since been
 withdrawn. A reload starts a fresh snapshot.
 
+### Photos coming soon (17 Oct 2026)
+
+Guests can sign in before the photos are ready. Until an admin presses
+**Make photos live** (Admin → Photos), a signed-in guest sees a coming-soon
+screen, and the gallery, photo, comment, upload, my-uploads and notification
+routes return 403 `photos_not_live` (`lib/social/photos-live.ts`,
+`requirePhotoGuest`). A browser that also holds an admin session always gets
+the gallery. The switch is the `photos_live` row in `social.settings`
+(migration `0006_photos_live.sql` seeds it as false); a missing row also means
+"not live". Each change is written to the audit log. The coming-soon wording
+in `app/social/_ui/ComingSoon.tsx` is a **COPY NEEDED** placeholder.
+`GET /social/api/status` is public and read-only: `{"photosLive": boolean}`,
+no-store, any origin. The club page uses it to choose between its own
+coming-soon popup and sign-in.
+
 ## Changes to the existing site
 
 - `next.config.ts`:

@@ -7,6 +7,7 @@ import styles from "../../social.module.css";
 import { Loader } from "../../_ui/bits";
 import { api, ApiError, bytes, when } from "../../_ui/client";
 import admin from "../admin.module.css";
+import PhotosLiveToggle from "./PhotosLiveToggle";
 
 type Filter = "drafts" | "published" | "failed" | "all";
 type Photo = {
@@ -123,6 +124,8 @@ export default function PhotosAdmin({ initialFilter }: { initialFilter: Filter }
         photos in order before guest activity starts to move them (1 is first). Storage used: {bytes(storageBytes)} of the 10 GB free
         allowance.
       </p>
+
+      <PhotosLiveToggle />
 
       <div className={admin.toolbar}>
         <nav className={admin.nav} aria-label="Filter photos" style={{ flex: "none" }}>

@@ -32,6 +32,10 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     if (res.status === 401 && data.error === "signed_out" && typeof window !== "undefined") {
       window.location.assign("/social");
     }
+    // Photos switched back to coming soon while this page was open.
+    if (res.status === 403 && data.error === "photos_not_live" && typeof window !== "undefined") {
+      window.location.assign("/social");
+    }
     throw new ApiError(res.status, data.error ?? "error", data.message ?? "Something went wrong. Try again.");
   }
   return data as T;

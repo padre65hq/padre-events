@@ -2,7 +2,7 @@ import { db } from "@/lib/social/db";
 import { assertVisible } from "@/lib/social/gallery";
 import { handler } from "@/lib/social/http";
 import { shareJpeg } from "@/lib/social/media";
-import { requireGuest } from "@/lib/social/session";
+import { requirePhotoGuest } from "@/lib/social/photos-live";
 
 // Run next to the database (Supabase, eu-west-1).
 export const preferredRegion = "dub1";
@@ -16,7 +16,7 @@ type Ctx = { params: Promise<{ id: string }> };
  * only for published photos.
  */
 export const GET = handler(async (req: Request, ctx: Ctx) => {
-  await requireGuest();
+  await requirePhotoGuest();
   const { id } = await ctx.params;
   const d = await db();
   await assertVisible(d, id);

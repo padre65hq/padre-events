@@ -8,7 +8,8 @@ import { api, session } from "./client";
 import Mark from "./Mark";
 import Notifications from "./Notifications";
 
-export default function Header({ label }: { label: string }) {
+/** `minimal`: name and sign-out only, for the coming-soon screen (no upload, no notifications). */
+export default function Header({ label, minimal = false }: { label: string; minimal?: boolean }) {
   const [busy, setBusy] = useState(false);
 
   const signOut = async () => {
@@ -33,14 +34,18 @@ export default function Header({ label }: { label: string }) {
         <button className={styles.iconBtn} onClick={signOut} disabled={busy}>
           Sign out
         </button>
-        <Link className={`${styles.iconBtn} ${styles.uploadBtn}`} href="/social/upload" aria-label="Upload photos">
-          <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
-            <path d="M12 19V7m0 0-5 5m5-5 5 5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M5 4h14" strokeLinecap="round" />
-          </svg>
-          <span className={styles.uploadLabel}>Upload</span>
-        </Link>
-        <Notifications />
+        {!minimal && (
+          <>
+            <Link className={`${styles.iconBtn} ${styles.uploadBtn}`} href="/social/upload" aria-label="Upload photos">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M12 19V7m0 0-5 5m5-5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M5 4h14" strokeLinecap="round" />
+              </svg>
+              <span className={styles.uploadLabel}>Upload</span>
+            </Link>
+            <Notifications />
+          </>
+        )}
       </div>
     </header>
   );

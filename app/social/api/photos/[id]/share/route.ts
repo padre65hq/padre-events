@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/social/db";
 import { assertVisible } from "@/lib/social/gallery";
 import { handler, json, readJson } from "@/lib/social/http";
-import { requireGuest } from "@/lib/social/session";
+import { requirePhotoGuest } from "@/lib/social/photos-live";
 
 // Run next to the database (Supabase, eu-west-1).
 export const preferredRegion = "dub1";
@@ -17,7 +17,7 @@ type Ctx = { params: Promise<{ id: string }> };
  *   save       "Save image" was used                          → download_events
  */
 export const POST = handler(async (req: Request, ctx: Ctx) => {
-  const g = await requireGuest();
+  const g = await requirePhotoGuest();
   const { id } = await ctx.params;
   const { action } = await readJson(req, z.object({ action: z.enum(["instagram", "save"]) }), 256);
   const d = await db();

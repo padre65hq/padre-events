@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
-import { requireGuest } from "@/lib/social/session";
+import { requirePhotoGuest } from "@/lib/social/photos-live";
 import { cancel, finalise } from "@/lib/social/uploads";
 
 // Run next to the database (Supabase, eu-west-1).
@@ -13,7 +13,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 /** Guest upload, step 3 (check and process) or abandon. Own uploads only. */
 export const POST = handler(async (req: Request, ctx: Ctx) => {
-  const g = await requireGuest();
+  const g = await requirePhotoGuest();
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HttpError(404, "not_found");
   const { action } = await readJson(req, z.object({ action: z.enum(["finalise", "cancel"]) }), 256);

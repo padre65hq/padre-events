@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/social/db";
 import { handler, json, readJson } from "@/lib/social/http";
-import { requireGuest } from "@/lib/social/session";
+import { requirePhotoGuest } from "@/lib/social/photos-live";
 import { authorise, GUEST_BATCH } from "@/lib/social/uploads";
 
 // Run next to the database (Supabase, eu-west-1).
@@ -23,7 +23,7 @@ const Files = z.object({
 
 /** Guest upload, step 1. Same pipeline as admins; the photo waits for approval. */
 export const POST = handler(async (req: Request) => {
-  const g = await requireGuest();
+  const g = await requirePhotoGuest();
   const { files } = await readJson(req, Files, 20_000);
   return json({ uploads: await authorise(await db(), { kind: "guest", id: g.guestId }, files) });
 });

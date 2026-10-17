@@ -1,5 +1,7 @@
+import { canSeePhotos } from "@/lib/social/photos-live";
 import { currentGuest } from "@/lib/social/session";
 
+import ComingSoon from "./_ui/ComingSoon";
 import Gallery from "./_ui/Gallery";
 import SignIn from "./_ui/SignIn";
 
@@ -9,6 +11,8 @@ export default async function SocialHome({ searchParams }: Props) {
   const guest = await currentGuest();
   if (!guest) return <SignIn />;
   if (guest.needsEmailAck) return <SignIn emailOnly />;
+
+  if (!(await canSeePhotos())) return <ComingSoon label={guest.label} />;
 
   const sp = await searchParams;
   const tab = sp.tab === "yours" ? "yours" : "all";
