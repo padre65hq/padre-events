@@ -92,14 +92,15 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
   transition:opacity .2s ease;
 }
 .turn:hover,.turn:focus-visible{opacity:1}
+.turn:focus,.turn:focus-visible{outline:none}
 .turn svg{width:max(18px, calc(24 * var(--u)));height:max(18px, calc(24 * var(--u)))}
 .back{position:relative}
 
-.words{margin:0;text-align:center;font-size:10px;line-height:1.8;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.words{margin:0 auto;max-width:1100px;text-align:center;font-size:8px;line-height:1.7;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
 
 @media (max-width:800px){
   .links{justify-content:center;gap:24px;font-size:11px}
-  .words{font-size:9px;line-height:1.7;letter-spacing:.12em}
+  .words{font-size:7px;line-height:1.6;letter-spacing:.1em}
 }
 @media (prefers-reduced-motion:reduce){
   .card,.locked,.turn{transition:none}
@@ -141,9 +142,7 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
     </div>
   </main>
 
-  <!-- The centre three lines of the published "65 · Terms and Conditions"
-       word list, laid out as they are on padre65.com. -->
-  <p class="words">Courage Discipline Loyalty Integrity Culture<br>God<br>Heritage Identity Purpose Memories Connection</p>
+  <p class="words">Family Friends Emotions Highs Lows Love Heart Romance Adrenaline Energy Sport Passion Adventure Responsibility Wonder Nature Failure Success Music Dance Colours Discovery Unknown Journey Growth Curiosity Freedom Risk Courage Discipline Loyalty Integrity Culture God Heritage Identity Purpose Memories Connection Presence Gratefulness Chaos Faith Religion Intention Legacy Roots Community Exploration Pain Ritual Depth Perspective Instinct Grit Style Hunger Struggle Resilience Obsession Rawness Authenticity Sentience Consciousness Vibe</p>
 
 <script>
 /* Until an admin switches the photos live, Sign in turns the card over to

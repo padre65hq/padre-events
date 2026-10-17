@@ -49,7 +49,7 @@ cross-origin). Also reachable at events.padre65.com/club. Its Event photos
 button asks `/event/api/status`: until an admin switches photos live it turns
 the card over to "Coming soon" (back-of-card wording is Daniel's), after that it
 goes to /event. No admin link on the page — /event and /event/admin are reached
-by direct link. The word list is its centre three lines only, at Daniel's
+by direct link. The full word list is set small (8px, 7px on phones) at Daniel's
 request. Everything else on it is published copy.
 
 **The photos app (Padre65 Social) lives at club.padre65.com/event** — code in
