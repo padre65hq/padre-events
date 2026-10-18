@@ -5,117 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Padre65 Club</title>
 <meta name="description" content="A reflection of how we choose to live">
-<meta name="theme-color" content="#12100e">
+<meta name="theme-color" content="#c9c2b8">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preload" href="/club/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* club.padre65.com — one screen. Built from board 17 ("Night Card") of the
-   Padre65 Club canvas. Every word on it is already published by Padre65,
-   apart from the back of the card ("Coming soon" and the line under it),
-   which Daniel supplied. */
+/* club.padre65.com — one screen. Layout from Daniel's "Padre-Club.html"
+   (17 Oct 2026): the event photo blurred behind a vellum glass card, nav and
+   word list set as a quiet maroon whisper. Every word on it is already
+   published by Padre65, apart from the back of the card ("Coming soon" and
+   the line under it), which Daniel supplied. */
 @font-face{font-family:"Superclarendon";src:url("/club/fonts/superclarendon-lt.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url("/club/fonts/CormorantGaramond-VariableItalic.woff2") format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
 
-/* The card is drawn at 640px wide and keeps those proportions at every
-   width: --u is one design pixel, which shrinks with the screen below 672px.
-   The smallest type has a floor so it stays legible on a phone. */
-:root{--night:#12100e;--bone:#f4f1ea;--wine:#631c1c;--brick:#a02c2c;--logo:#972c2b;--u:min(1px, calc((100vw - 32px) / 640))}
-*{box-sizing:border-box}
-html{background:var(--night)}
-body{
-  margin:0;min-height:100vh;min-height:100svh;
-  color:var(--bone);font-family:Superclarendon,Georgia,serif;
-  background:var(--night) image-set(url("/club/images/night-1600.webp") type("image/webp"),url("/club/images/night-1600.jpg") type("image/jpeg")) center/cover no-repeat fixed;
-  display:grid;grid-template-rows:auto 1fr auto;
-  padding:40px 64px;gap:28px;
-  -webkit-font-smoothing:antialiased;
+:root{
+  /* ---- STAGE ---- */
+  --stage-blur:12px;--stage-brightness:.96;--stage-saturate:.92;--vignette:.30;--grain:.12;
+  /* ---- GLASS ---- */
+  --vellum:244,241,234;--glass-alpha:.66;--glass-blur:26px;
+  /* ---- WHISPER: nav links and the word list ---- */
+  --whisper:rgba(99,28,28,.62);--whisper-size:7px;--whisper-tracking:.18em;
+  --ink:#12100e;--red:#a02c2c;--maroon:#631c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#c9c2b8;color:var(--ink);font-family:Superclarendon,Georgia,serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a,button{color:inherit;text-decoration:none;font:inherit}
+
+.bg{
+  position:fixed;inset:-4%;z-index:-1;
+  background:#c9c2b8 image-set(url("/club/images/stage-1600.webp") type("image/webp"),url("/club/images/stage-1600.jpg") type("image/jpeg")) center/cover no-repeat;
+  filter:blur(var(--stage-blur)) brightness(var(--stage-brightness)) saturate(var(--stage-saturate));
 }
 @media (max-width:800px){
-  body{
-    background-image:image-set(url("/club/images/night-800.webp") type("image/webp"),url("/club/images/night-800.jpg") type("image/jpeg"));
-    background-attachment:scroll;
-    padding:20px 16px calc(20px + env(safe-area-inset-bottom));gap:20px;
-  }
+  .bg{background-image:image-set(url("/club/images/stage-800.webp") type("image/webp"),url("/club/images/stage-800.jpg") type("image/jpeg"))}
 }
-a,button{color:inherit;text-decoration:none;font:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-
-.links{display:flex;justify-content:flex-end;gap:28px;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
-.links a:hover{opacity:.75}
-
-main{display:flex;align-items:center;justify-content:center;perspective:1800px}
-
-/* The card has two faces stacked in one grid cell, so the back is always
-   exactly the front's size. Flipping turns the whole card over. */
-.card{
-  display:grid;width:calc(640 * var(--u));
-  transform-style:preserve-3d;
-  transition:transform .8s cubic-bezier(.3,.1,.2,1);
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 62% at 50% 48%,rgba(60,40,30,0) 0%,rgba(60,40,30,var(--vignette)) 100%)}
+.grain{
+  position:fixed;inset:0;z-index:10;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:220px 220px;
 }
-.card.flipped{transform:rotateY(180deg)}
+
+/* Phone first: a three-row stage, the middle row centres the card. */
+.page{
+  min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+}
+nav{display:flex;justify-content:flex-end;gap:18px;margin-right:-2px}
+nav a{color:var(--whisper);font-size:var(--whisper-size);letter-spacing:var(--whisper-tracking);text-transform:uppercase;line-height:1;padding:4px 0}
+nav a:hover{color:var(--maroon)}
+
+main{align-self:center;justify-self:center;width:min(400px,100%);padding:12px 0;perspective:1600px}
+
+/* Two faces in one grid cell, so the back is always the front's size. The
+   flip is done in two flat halves (turn to edge, swap face, turn back) rather
+   than with backface-visibility, because the glass blur does not survive a
+   3D-preserved card in every browser. */
+.card{display:grid;transition:transform .35s cubic-bezier(.4,0,.6,1)}
 .face{
-  grid-area:1/1;
-  padding:calc(64 * var(--u)) calc(60 * var(--u));
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(26 * var(--u));
-  background:var(--bone);color:var(--wine);
-  box-shadow:0 calc(40 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,.5);
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  grid-area:1/1;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:34px 26px 26px;
+  background:rgba(var(--vellum),var(--glass-alpha));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  border:1px solid rgba(255,255,255,.55);border-radius:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(30,20,15,.2);
 }
-.back{transform:rotateY(180deg)}
+.face[hidden]{display:flex;visibility:hidden}
+@supports not (backdrop-filter:blur(1px)){.face{background:rgba(var(--vellum),.94)}}
 
-.mark{display:flex;flex-direction:column;align-items:center;gap:calc(22 * var(--u));margin:0;font-weight:400}
-.mark img{display:block;width:calc(380 * var(--u));height:auto}
-.mark span{font-size:max(9px, calc(13 * var(--u)));letter-spacing:.5em;text-transform:uppercase;color:var(--brick);padding-left:.5em}
-.line{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:calc(24 * var(--u))}
+.mark{display:flex;flex-direction:column;align-items:center;font-weight:400}
+.mark img{display:block;width:min(236px,70vw);height:auto}
+.mark span{display:block;margin-top:12px;color:var(--red);font-size:11px;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase}
+.line{margin-top:16px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;line-height:1.25;color:var(--maroon)}
 
-.locked{
-  display:flex;align-items:center;gap:calc(16 * var(--u));width:100%;
-  padding:max(10px, calc(16 * var(--u))) max(14px, calc(22 * var(--u)));border-radius:40px;
-  background:var(--logo);color:var(--bone);cursor:pointer;
-  font-size:max(10px, calc(12 * var(--u)));letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
-  transition:background .2s ease;
+/* Sign in sits inside the card, as a pill of the same glass. */
+.gate{
+  display:flex;align-items:center;gap:12px;width:100%;margin-top:24px;
+  padding:0 18px;height:42px;border-radius:999px;color:#2a1d1a;
+  border:1px solid rgba(255,255,255,.6);background:rgba(var(--vellum),.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(30,20,15,.14);
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
+  transition:background .2s,border-color .2s;
 }
-.locked:hover{background:var(--wine)}
-.locked svg{flex:none;width:max(11px, calc(14 * var(--u)));height:max(11px, calc(14 * var(--u)))}
-.locked .go{margin-left:auto}
+.gate:hover{background:rgba(var(--vellum),.85);border-color:rgba(255,255,255,.9)}
+.gate:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
+.gate svg{width:13px;height:13px;flex:none}
+.gate .event{display:none;font-size:12px;letter-spacing:.08em;text-transform:none;opacity:.7}
+.gate .go{margin-left:auto}
 
 /* Back of the card */
-.back h2{margin:0;font-weight:400;font-size:calc(48 * var(--u));line-height:1}
-.back .lock{display:block;width:max(14px, calc(22 * var(--u)));height:max(14px, calc(22 * var(--u)));color:var(--brick)}
-.back .line{max-width:calc(420 * var(--u))}
+.back .lock{width:18px;height:18px;color:var(--red)}
+.back h2{margin-top:14px;font-weight:400;font-size:30px;line-height:1;color:var(--maroon)}
+.back .line{max-width:280px}
 .turn{
-  position:absolute;left:calc(26 * var(--u));bottom:calc(22 * var(--u));
-  display:flex;align-items:center;justify-content:center;
-  width:max(36px, calc(44 * var(--u)));height:max(36px, calc(44 * var(--u)));
-  background:none;border:0;padding:0;cursor:pointer;color:var(--wine);opacity:.45;
-  transition:opacity .2s ease;
+  position:absolute;left:14px;bottom:12px;
+  display:flex;align-items:center;justify-content:center;width:36px;height:36px;
+  background:none;border:0;cursor:pointer;color:var(--maroon);opacity:.4;transition:opacity .2s;
 }
-.turn:hover,.turn:focus-visible{opacity:1}
-.turn:focus,.turn:focus-visible{outline:none}
-.turn svg{width:max(18px, calc(24 * var(--u)));height:max(18px, calc(24 * var(--u)))}
-.back{position:relative}
+.turn:hover,.turn:focus-visible{opacity:.85}
+.turn:focus{outline:none}
+.turn svg{width:18px;height:18px}
 
-.words{margin:0 auto;max-width:1100px;text-align:center;font-size:8px;line-height:1.7;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+footer{max-width:1100px;margin:0 auto;text-align:center;color:var(--whisper);font-size:var(--whisper-size);line-height:1.7;letter-spacing:var(--whisper-tracking);text-transform:uppercase}
+footer span{white-space:nowrap;margin:0 .25em}
 
-@media (max-width:800px){
-  .links{justify-content:center;gap:24px;font-size:11px}
-  .words{font-size:7px;line-height:1.6;letter-spacing:.1em}
+@media (min-width:640px){
+  .page{padding:28px 40px 24px}
+  nav{gap:22px;margin-right:-12px}
+  main{padding:24px 0}
+  .face{padding:40px 36px 30px}
+  .line{font-size:20px}
+  .gate{height:46px;padding:0 22px}
+  .gate .event{display:inline}
+  .back h2{font-size:34px}
 }
-@media (prefers-reduced-motion:reduce){
-  .card,.locked,.turn{transition:none}
-}
+@media (prefers-reduced-motion:reduce){.card,.gate,.turn{transition:none}}
 </style>
 </head>
 <body>
-  <nav class="links" aria-label="Padre65">
+<div class="bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+  <nav aria-label="Padre65">
     <a href="https://padre65.com">padre65.com</a>
     <a href="https://www.instagram.com/_padre65/" rel="noopener">Instagram</a>
   </nav>
 
   <main>
     <div class="card" id="js-card">
-      <div class="face front" id="js-front">
+      <section class="face front" id="js-front">
         <h1 class="mark">
           <picture>
             <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
@@ -124,25 +145,29 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
           <span>Club</span>
         </h1>
         <p class="line">A reflection of how we choose to live</p>
-        <a class="locked" id="js-photos" href="/event">
+        <a class="gate" id="js-photos" href="/event">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
           <span>Event photos</span>
+          <span class="event">Padre65 × Kiez</span>
           <span class="go">Sign in →</span>
         </a>
-      </div>
+      </section>
 
-      <div class="face back" id="js-back" aria-hidden="true" inert>
+      <section class="face back" id="js-back" hidden aria-hidden="true" inert>
         <svg class="lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-        <h2 id="js-soon">Coming soon</h2>
+        <h2>Coming soon</h2>
         <p class="line">We’ll send you a message when the event pictures are ready.</p>
         <button class="turn" id="js-turn" type="button" aria-label="Back">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
         </button>
-      </div>
+      </section>
     </div>
   </main>
 
-  <p class="words">Family Friends Emotions Highs Lows Love Heart Romance Adrenaline Energy Sport Passion Adventure Responsibility Wonder Nature Failure Success Music Dance Colours Discovery Unknown Journey Growth Curiosity Freedom Risk Courage Discipline Loyalty Integrity Culture God Heritage Identity Purpose Memories Connection Presence Gratefulness Chaos Faith Religion Intention Legacy Roots Community Exploration Pain Ritual Depth Perspective Instinct Grit Style Hunger Struggle Resilience Obsession Rawness Authenticity Sentience Consciousness Vibe</p>
+  <footer>
+    <span>Family</span> <span>Friends</span> <span>Emotions</span> <span>Highs</span> <span>Lows</span> <span>Love</span> <span>Heart</span> <span>Romance</span> <span>Adrenaline</span> <span>Energy</span> <span>Sport</span> <span>Passion</span> <span>Adventure</span> <span>Responsibility</span> <span>Wonder</span> <span>Nature</span> <span>Failure</span> <span>Success</span> <span>Music</span> <span>Dance</span> <span>Colours</span> <span>Discovery</span> <span>Unknown</span> <span>Journey</span> <span>Growth</span> <span>Curiosity</span> <span>Freedom</span> <span>Risk</span> <span>Courage</span> <span>Discipline</span> <span>Loyalty</span> <span>Integrity</span> <span>Culture</span> <span>God</span> <span>Heritage</span> <span>Identity</span> <span>Purpose</span> <span>Memories</span> <span>Connection</span> <span>Presence</span> <span>Gratefulness</span> <span>Chaos</span> <span>Faith</span> <span>Religion</span> <span>Intention</span> <span>Legacy</span> <span>Roots</span> <span>Community</span> <span>Exploration</span> <span>Pain</span> <span>Ritual</span> <span>Depth</span> <span>Perspective</span> <span>Instinct</span> <span>Grit</span> <span>Style</span> <span>Hunger</span> <span>Struggle</span> <span>Resilience</span> <span>Obsession</span> <span>Rawness</span> <span>Authenticity</span> <span>Sentience</span> <span>Consciousness</span> <span>Vibe</span>
+  </footer>
+</div>
 
 <script>
 /* Until an admin switches the photos live, Sign in turns the card over to
@@ -155,21 +180,43 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
   var back = document.getElementById("js-back");
   var btn = document.getElementById("js-photos");
   var turn = document.getElementById("js-turn");
-  var live = false;
+  var live = false, busy = false;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   fetch("/event/api/status", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) { live = !!(d && d.photosLive); })
     .catch(function () {});
 
-  function show(face) {
-    var flipped = face === back;
-    card.classList.toggle("flipped", flipped);
+  function swap(face) {
     [front, back].forEach(function (f) {
       var hidden = f !== face;
+      f.hidden = hidden;
       f.toggleAttribute("inert", hidden);
       f.setAttribute("aria-hidden", hidden ? "true" : "false");
     });
-    (flipped ? turn : btn).focus({ preventScroll: true });
+    (face === back ? turn : btn).focus({ preventScroll: true });
+  }
+
+  // Turn to the edge, change face at 90°, turn the rest of the way.
+  function show(face) {
+    if (busy || !face.hidden) return;
+    if (still) return swap(face);
+    busy = true;
+    var dir = face === back ? 1 : -1;
+    card.style.transform = "rotateY(" + 90 * dir + "deg)";
+    card.addEventListener("transitionend", function half() {
+      card.removeEventListener("transitionend", half);
+      swap(face);
+      card.style.transition = "none";
+      card.style.transform = "rotateY(" + -90 * dir + "deg)";
+      card.offsetWidth;
+      card.style.transition = "";
+      card.style.transform = "";
+      card.addEventListener("transitionend", function done() {
+        card.removeEventListener("transitionend", done);
+        busy = false;
+      });
+    });
   }
 
   btn.addEventListener("click", function (e) {
@@ -179,7 +226,7 @@ main{display:flex;align-items:center;justify-content:center;perspective:1800px}
   });
   turn.addEventListener("click", function () { show(front); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && card.classList.contains("flipped")) show(front);
+    if (e.key === "Escape" && front.hidden) show(front);
   });
 })();
 </script>
