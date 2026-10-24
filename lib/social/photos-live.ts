@@ -32,9 +32,11 @@ export async function setPhotosLive(d: Db, adminId: string, live: boolean) {
 }
 
 /**
- * A guest profile whose email belongs to an active admin (Daniel's and
- * Santiago's own guest profiles) sees the photos before they go live, without
- * needing an admin session in the same browser.
+ * Guest profiles that see the photos before they go live, without needing an
+ * admin session in the same browser: any profile whose email belongs to an
+ * active admin, plus the guest IDs listed in the `early_access_guest_ids`
+ * setting (a JSON array). The list is what keeps Daniel's and Santiago's own
+ * profiles in when an admin email changes.
  */
 async function isAdminsGuestProfile(d: Db, guestId: string): Promise<boolean> {
   const [row] = await d.query<{ ok: boolean }>(
@@ -42,6 +44,9 @@ async function isAdminsGuestProfile(d: Db, guestId: string): Promise<boolean> {
        select 1 from social.guest_private p
          join social.admins a on lower(a.email) = lower(p.email) and a.disabled_at is null
         where p.guest_id = $1 and p.email is not null
+     ) or exists (
+       select 1 from social.settings s
+        where s.key = 'early_access_guest_ids' and jsonb_typeof(s.value) = 'array' and s.value ? $1::text
      ) as ok`,
     [guestId],
   );
