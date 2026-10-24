@@ -1215,6 +1215,24 @@
   user-select: none;
 }
 
+.tagDotEdit {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  z-index: 1;
+}
+
+/* A finger-sized grab area around the small dot. */
+.tagDotEdit::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.tagDotEdit:active {
+  cursor: grabbing;
+}
+
 .tagBoxDragging {
   cursor: grabbing;
   border-color: var(--s-accent);

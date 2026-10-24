@@ -14,7 +14,8 @@ import styles from "../social.module.css";
  * a ◆ in the box, slab type, and they link to the product page.
  *
  * With `onMove`, boxes can be dragged (mouse, touch or pen); the new offset is
- * reported when the drag ends.
+ * reported when the drag ends. With `onMoveDot`, the dot (the anchor) can be
+ * dragged too; its label box stays where it is on the photo.
  */
 
 export type OverlayTag = {
@@ -29,21 +30,31 @@ export type OverlayTag = {
 };
 
 const clampBox = (v: number) => Math.min(0.97, Math.max(0.03, v));
+const clampDot = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function TagOverlay({
   tags,
   onMove,
+  onMoveDot,
   linkProducts = true,
 }: {
   tags: OverlayTag[];
   onMove?: (t: OverlayTag, dx: number, dy: number) => void;
+  onMoveDot?: (t: OverlayTag, x: number, y: number) => void;
   linkProducts?: boolean;
 }) {
   const layer = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ key: string; bx: number; by: number } | null>(null);
+  const [dotDrag, setDotDrag] = useState<{ key: string; x: number; y: number } | null>(null);
 
   const boxOf = (t: OverlayTag) =>
     drag?.key === t.key ? { bx: drag.bx, by: drag.by } : { bx: clampBox(t.x + t.dx), by: clampBox(t.y + t.dy) };
+  const dotOf = (t: OverlayTag) => (dotDrag?.key === t.key ? { x: dotDrag.x, y: dotDrag.y } : { x: t.x, y: t.y });
+
+  const at = (e: React.PointerEvent) => {
+    const r = layer.current!.getBoundingClientRect();
+    return { x: clampDot((e.clientX - r.left) / r.width), y: clampDot((e.clientY - r.top) / r.height) };
+  };
 
   const pointer = (e: React.PointerEvent) => {
     const r = layer.current!.getBoundingClientRect();
@@ -55,16 +66,39 @@ export default function TagOverlay({
       <svg className={styles.tagLines} viewBox="0 0 100 100" preserveAspectRatio="none">
         {tags.map((t) => {
           const { bx, by } = boxOf(t);
-          return <line key={t.key} x1={t.x * 100} y1={t.y * 100} x2={bx * 100} y2={by * 100} vectorEffect="non-scaling-stroke" />;
+          const { x, y } = dotOf(t);
+          return <line key={t.key} x1={x * 100} y1={y * 100} x2={bx * 100} y2={by * 100} vectorEffect="non-scaling-stroke" />;
         })}
       </svg>
-      {tags.map((t) => (
-        <span
-          key={`dot-${t.key}`}
-          className={`${styles.tagDot2} ${t.kind === "product" ? styles.tagDotProduct : ""}`}
-          style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
-        />
-      ))}
+      {tags.map((t) => {
+        const { x, y } = dotOf(t);
+        const cls = `${styles.tagDot2} ${t.kind === "product" ? styles.tagDotProduct : ""} ${onMoveDot ? styles.tagDotEdit : ""}`;
+        const style = { left: `${x * 100}%`, top: `${y * 100}%` };
+        if (!onMoveDot) return <span key={`dot-${t.key}`} className={cls} style={style} />;
+        return (
+          <span
+            key={`dot-${t.key}`}
+            className={cls}
+            style={style}
+            title="Drag to move this tag"
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              (e.target as HTMLElement).setPointerCapture(e.pointerId);
+              setDotDrag({ key: t.key, ...at(e) });
+            }}
+            onPointerMove={(e) => dotDrag?.key === t.key && setDotDrag({ key: t.key, ...at(e) })}
+            onPointerUp={(e) => {
+              if (dotDrag?.key !== t.key) return;
+              const p = at(e);
+              setDotDrag(null);
+              onMoveDot(t, p.x, p.y);
+            }}
+            onPointerCancel={() => setDotDrag(null)}
+          />
+        );
+      })}
       {tags.map((t) => {
         const { bx, by } = boxOf(t);
         const cls = `${styles.tagBox} ${t.kind === "product" ? styles.tagBoxProduct : ""} ${drag?.key === t.key ? styles.tagBoxDragging : ""}`;

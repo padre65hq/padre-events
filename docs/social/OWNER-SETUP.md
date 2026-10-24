@@ -32,7 +32,7 @@ which stays on this PC and is never committed or uploaded.
     ```json
     [
       {
-        "AllowedOrigins": ["https://events.padre65.com", "http://localhost:3000"],
+        "AllowedOrigins": ["https://club.padre65.com", "https://events.padre65.com", "http://localhost:3000"],
         "AllowedMethods": ["GET", "PUT", "HEAD"],
         "AllowedHeaders": ["content-type"],
         "ExposeHeaders": ["ETag"],

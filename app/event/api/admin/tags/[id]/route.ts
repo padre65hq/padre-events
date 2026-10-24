@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { removeTag, setLabelOffset } from "@/lib/social/admin-photos";
+import { moveTagDot, removeTag, setLabelOffset } from "@/lib/social/admin-photos";
 import { db } from "@/lib/social/db";
 import { assertSameOrigin, handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireAdmin } from "@/lib/social/session";
@@ -20,16 +20,25 @@ export const DELETE = handler(async (req: Request, ctx: Ctx) => {
   return json({ ok: true });
 });
 
-/** Moves the tag's label box: {kind, dx, dy} as fractions of the photo. */
+/**
+ * Moves the tag's label box, {kind, dx, dy}, or its dot, {kind, x, y}.
+ * Both as fractions of the photo.
+ */
 export const POST = handler(async (req: Request, ctx: Ctx) => {
   const admin = await requireAdmin();
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HttpError(404, "not_found");
+  const kind = z.enum(["person", "product"]);
   const body = await readJson(
     req,
-    z.object({ kind: z.enum(["person", "product"]), dx: z.number().min(-1).max(1), dy: z.number().min(-1).max(1) }),
+    z.union([
+      z.object({ kind, dx: z.number().min(-1).max(1), dy: z.number().min(-1).max(1) }),
+      z.object({ kind, x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+    ]),
     256,
   );
-  await setLabelOffset(await db(), admin.adminId, body.kind, id, body.dx, body.dy);
+  const d = await db();
+  if ("x" in body) await moveTagDot(d, admin.adminId, body.kind, id, body.x, body.y);
+  else await setLabelOffset(d, admin.adminId, body.kind, id, body.dx, body.dy);
   return json({ ok: true });
 });

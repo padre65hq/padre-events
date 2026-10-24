@@ -43,9 +43,11 @@ export default function PhotoEditor({ id }: { id: string }) {
   const [q, setQ] = useState("");
   const [guests, setGuests] = useState<Guest[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [pq, setPq] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const search = useRef<HTMLInputElement>(null);
+  const productSearch = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -96,8 +98,9 @@ export default function PhotoEditor({ id }: { id: string }) {
     const r = e.currentTarget.getBoundingClientRect();
     setPoint({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
     setQ("");
+    setPq("");
     setGuests([]);
-    requestAnimationFrame(() => search.current?.focus());
+    requestAnimationFrame(() => (kind === "product" ? productSearch : search).current?.focus());
   };
 
   const tag = (body: Record<string, unknown>) =>
@@ -131,6 +134,19 @@ export default function PhotoEditor({ id }: { id: string }) {
 
   const nudge = (t: OverlayTag, ddx: number, ddy: number) => moveLabel(t, t.dx + ddx, t.dy + ddy);
 
+  /** Moves a tag's dot; its label box stays put on the photo. */
+  const moveDot = (t: OverlayTag, x: number, y: number) => {
+    const shift = <T extends { id: string; x: number; y: number; dx: number; dy: number }>(x0: T): T =>
+      x0.id === t.key ? { ...x0, x, y, dx: x0.x + x0.dx - x, dy: x0.y + x0.dy - y } : x0;
+    setP((cur) => (cur ? { ...cur, people: cur.people.map(shift), products: cur.products.map(shift) } : cur));
+    act(() => api(`/event/api/admin/tags/${t.key}`, { body: { kind: t.kind, x, y } }));
+  };
+
+  // Product search: every word typed must appear in the name (accents and case ignored).
+  const fold = (v: string) => v.toLowerCase().normalize("NFKD").replace(/\p{M}+/gu, "");
+  const words = fold(pq).split(/[^a-z0-9*]+/).filter(Boolean);
+  const productMatches = products.filter((pr) => words.every((w) => fold(pr.name).includes(w)));
+
   if (error) return <p className={styles.error}>{error}</p>;
   if (!p) return <Loader label="Loading photo" large />;
 
@@ -163,7 +179,7 @@ export default function PhotoEditor({ id }: { id: string }) {
           <div className={admin.canvas} onClick={place} role="presentation" style={{ aspectRatio: `${p.width} / ${p.height}`, maxWidth: `calc(80svh * ${p.width / p.height})` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
             {p.preview && <img src={p.preview} alt={p.original_filename ?? "Photo"} width={p.width} height={p.height} draggable={false} />}
-            <TagOverlay tags={overlay} onMove={moveLabel} linkProducts={false} />
+            <TagOverlay tags={overlay} onMove={moveLabel} onMoveDot={moveDot} linkProducts={false} />
             {point && (
               <span className={`${admin.pin} ${admin.pinNew}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}>
                 <i />
@@ -171,7 +187,7 @@ export default function PhotoEditor({ id }: { id: string }) {
             )}
           </div>
           <p className={admin.small} style={{ marginTop: 8 }}>
-            Click on someone to tag them. Drag a label to move it.{" "}
+            Click on someone to tag them. Drag a dot to move the tag, or a label to move just the label.{" "}
             <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} onClick={() => setPoint({ x: 0.5, y: 0.5 })}>
               Or place a tag in the middle
             </button>
@@ -185,7 +201,13 @@ export default function PhotoEditor({ id }: { id: string }) {
                 <button className={`${styles.btn} ${admin.mini} ${kind === "person" ? styles.btnPrimary : ""}`} onClick={() => setKind("person")}>
                   Person
                 </button>
-                <button className={`${styles.btn} ${admin.mini} ${kind === "product" ? styles.btnPrimary : ""}`} onClick={() => setKind("product")}>
+                <button
+                  className={`${styles.btn} ${admin.mini} ${kind === "product" ? styles.btnPrimary : ""}`}
+                  onClick={() => {
+                    setKind("product");
+                    requestAnimationFrame(() => productSearch.current?.focus());
+                  }}
+                >
                   Product
                 </button>
                 <button className={`${styles.btn} ${admin.mini}`} onClick={() => setPoint(null)}>
@@ -215,13 +237,28 @@ export default function PhotoEditor({ id }: { id: string }) {
                   )}
                 </>
               ) : products.length ? (
-                <div className={admin.options}>
-                  {products.map((pr) => (
-                    <button key={pr.id} disabled={busy} onClick={() => tag({ kind: "product", productId: pr.id })}>
-                      {pr.name}
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <input
+                    ref={productSearch}
+                    className={styles.input}
+                    style={{ minHeight: 40, fontSize: 15 }}
+                    placeholder="Search products"
+                    value={pq}
+                    onChange={(e) => setPq(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && productMatches.length === 1) tag({ kind: "product", productId: productMatches[0].id });
+                    }}
+                    aria-label="Search products"
+                  />
+                  <div className={admin.options}>
+                    {productMatches.map((pr) => (
+                      <button key={pr.id} disabled={busy} onClick={() => tag({ kind: "product", productId: pr.id })}>
+                        {pr.name}
+                      </button>
+                    ))}
+                    {productMatches.length === 0 && <p className={admin.small} style={{ padding: 8 }}>No product matches “{pq.trim()}”.</p>}
+                  </div>
+                </>
               ) : (
                 <p className={admin.small}>
                   No products yet. <Link className={styles.linkBtn} href="/event/admin/products">Add products</Link>

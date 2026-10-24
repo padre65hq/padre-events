@@ -10,7 +10,7 @@ import admin from "../admin.module.css";
 type Product = { id: string; name: string; url: string; active: boolean; tags: number };
 const EMPTY = { id: "", name: "", url: "https://padre65.com/products/", active: true };
 
-/** Products are entered by hand; the link must be a padre65.com page. */
+/** Products come from padre65.com (Import) or are entered by hand; the link must be a padre65.com page. */
 export default function ProductsAdmin() {
   const [list, setList] = useState<Product[] | null>(null);
   const [form, setForm] = useState(EMPTY);
@@ -60,6 +60,30 @@ export default function ProductsAdmin() {
     <>
       <h1 className={admin.h1}>Products</h1>
       <p className={admin.sub}>Products you can tag in photos. Guests tap a product tag to open its page on padre65.com.</p>
+
+      <div className={admin.toolbar}>
+        <button
+          className={`${styles.btn} ${admin.mini}`}
+          disabled={busy}
+          title="Adds any product on padre65.com that isn’t listed here yet. Products already here are left as they are."
+          onClick={async () => {
+            setBusy(true);
+            setNotice("");
+            try {
+              const r = await api<{ added: number; seen: number }>("/event/api/admin/products/import", { body: {} });
+              setNotice(r.added ? `${r.added} new product(s) added from padre65.com.` : "Already up to date with padre65.com.");
+              await load();
+            } catch (err) {
+              setNotice(err instanceof ApiError ? err.message : "Couldn’t import.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Import new products from padre65.com
+        </button>
+        {busy && <Loader label="Working" />}
+      </div>
 
       <form
         className={admin.panel}

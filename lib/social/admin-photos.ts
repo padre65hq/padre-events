@@ -239,6 +239,25 @@ export async function setLabelOffset(d: Db, adminId: string, kind: "person" | "p
   await audit(d, adminId, `tag_${kind}_label_moved`, "photo", t.photo_id);
 }
 
+/**
+ * Moves a tag's dot (what it points at). The label box stays where it was on
+ * the photo, so only its offset from the dot changes.
+ */
+export async function moveTagDot(d: Db, adminId: string, kind: "person" | "product", tagId: string, x: number, y: number) {
+  const table = kind === "person" ? "social.people_tags" : "social.product_tags";
+  const [t] = await d.query<{ photo_id: string; x: number; y: number; dx: number; dy: number }>(
+    `select photo_id, x, y, label_dx as dx, label_dy as dy from ${table} where id = $1`,
+    [tagId],
+  );
+  if (!t) throw new HttpError(404, "not_found", "Tag not found.");
+  const nx = clamp(x);
+  const ny = clamp(y);
+  const bx = Math.min(0.97, Math.max(0.03, t.x + t.dx));
+  const by = Math.min(0.97, Math.max(0.03, t.y + t.dy));
+  await d.query(`update ${table} set x = $2, y = $3, label_dx = $4, label_dy = $5 where id = $1`, [tagId, nx, ny, bx - nx, by - ny]);
+  await audit(d, adminId, `tag_${kind}_moved`, "photo", t.photo_id);
+}
+
 export async function removeTag(d: Db, adminId: string, kind: "person" | "product", tagId: string) {
   const table = kind === "person" ? "social.people_tags" : "social.product_tags";
   const [row] = await d.query<{ photo_id: string }>(`delete from ${table} where id = $1 returning photo_id`, [tagId]);
@@ -285,4 +304,35 @@ export async function saveProduct(d: Db, adminId: string, p: { id: string; name:
     [p.id, p.name.trim().slice(0, 120), p.url, p.active],
   );
   await audit(d, adminId, "product_saved", "product", p.id);
+}
+
+/**
+ * Adds every product published on padre65.com (Shopify's public
+ * /products.json). A product already listed here, by ID or by link, is left
+ * exactly as it is, so names and "hidden" choices made here survive a re-run.
+ */
+export async function importShopProducts(d: Db, adminId: string) {
+  type ShopProduct = { handle: string; title: string; images?: { src: string }[] };
+  const items: ShopProduct[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const res = await fetch(`https://padre65.com/products.json?limit=250&page=${page}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new HttpError(502, "shop_unavailable", "Couldn’t reach padre65.com. Try again in a minute.");
+    const batch = ((await res.json()) as { products?: ShopProduct[] }).products ?? [];
+    items.push(...batch);
+    if (batch.length < 250) break;
+  }
+  let added = 0;
+  for (const p of items) {
+    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(p.handle) || !p.title?.trim()) continue;
+    const url = `https://padre65.com/products/${p.handle}`;
+    const rows = await d.query(
+      `insert into social.products (id, name, url, thumbnail_url, active)
+       select $1, $2, $3::text, $4, true where not exists (select 1 from social.products where url = $3::text)
+       on conflict (id) do nothing returning id`,
+      [p.handle, p.title.trim().slice(0, 120), url, p.images?.[0]?.src ?? null],
+    );
+    added += rows.length;
+  }
+  await audit(d, adminId, "products_imported", "product", null, { added, seen: items.length });
+  return { added, seen: items.length };
 }
