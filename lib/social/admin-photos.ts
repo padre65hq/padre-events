@@ -9,13 +9,35 @@ import { storage } from "./storage";
 
 export type PhotoFilter = "drafts" | "published" | "failed" | "all";
 
+const FILTER_WHERE: Record<PhotoFilter, string> = {
+  drafts: `p.status in ('pending_review', 'unpublished', 'rejected') and p.processing = 'ready'`,
+  published: `p.status = 'published'`,
+  failed: `p.processing = 'failed' or p.status = 'uploading'`,
+  all: `p.status <> 'deleted'`,
+};
+const LIST_ORDER = `p.editorial_rank asc nulls last, p.created_at desc, p.id`;
+
+/**
+ * The photos either side of this one in the admin list (same filter, same
+ * order), for Previous / Next in the editor.
+ */
+export async function photoNeighbours(d: Db, photoId: string, filter: PhotoFilter) {
+  const [row] = await d.query<{ prev: string | null; next: string | null; pos: number; total: number }>(
+    `select prev, next, pos::int, total::int from (
+       select p.id,
+              lag(p.id) over (order by ${LIST_ORDER}) as prev,
+              lead(p.id) over (order by ${LIST_ORDER}) as next,
+              row_number() over (order by ${LIST_ORDER}) as pos,
+              count(*) over () as total
+         from social.photos p where ${FILTER_WHERE[filter]}
+     ) x where id = $1`,
+    [photoId],
+  );
+  return row ?? { prev: null, next: null, pos: 0, total: 0 };
+}
+
 export async function listPhotos(d: Db, filter: PhotoFilter) {
-  const where = {
-    drafts: `p.status in ('pending_review', 'unpublished', 'rejected') and p.processing = 'ready'`,
-    published: `p.status = 'published'`,
-    failed: `p.processing = 'failed' or p.status = 'uploading'`,
-    all: `p.status <> 'deleted'`,
-  }[filter];
+  const where = FILTER_WHERE[filter];
   const rows = await d.query<{
     id: string;
     status: string;
@@ -52,7 +74,7 @@ export async function listPhotos(d: Db, filter: PhotoFilter) {
        left join social.upload_jobs j on j.photo_id = p.id
        left join social.ranking_scores s on s.photo_id = p.id
       where ${where}
-      order by p.editorial_rank asc nulls last, p.created_at desc
+      order by ${LIST_ORDER}
       limit 2000`,
   );
   const s = await storage();

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "../../social.module.css";
@@ -26,6 +27,7 @@ type Photo = {
   reject_reason: string | null;
   people: PersonTag[];
   products: ProductTag[];
+  nav: { prev: string | null; next: string | null; pos: number; total: number };
 };
 type Guest = { id: string; label: string; full_name: string };
 type Product = { id: string; name: string; url: string; active: boolean };
@@ -35,7 +37,8 @@ type Product = { id: string; name: string; url: string; active: boolean };
  * fractions of the photo, so they line up at any screen size. Keyboard users
  * can place a tag in the centre and adjust later by tagging again.
  */
-export default function PhotoEditor({ id }: { id: string }) {
+export default function PhotoEditor({ id, filter = "all" }: { id: string; filter?: string }) {
+  const router = useRouter();
   const [p, setP] = useState<Photo | null>(null);
   const [error, setError] = useState("");
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
@@ -51,12 +54,12 @@ export default function PhotoEditor({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     try {
-      setP(await api<Photo>(`/event/api/admin/photos/${id}`));
+      setP(await api<Photo>(`/event/api/admin/photos/${id}?filter=${filter}`));
       setError("");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn’t load this photo.");
     }
-  }, [id]);
+  }, [id, filter]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; state is only set after the await
@@ -165,6 +168,23 @@ export default function PhotoEditor({ id }: { id: string }) {
   const words = fold(pq).split(/[^a-z0-9*]+/).filter(Boolean);
   const productMatches = products.filter((pr) => words.every((w) => fold(pr.name).includes(w)));
 
+  const href = (photo: string) => `/event/admin/photos/${photo}?filter=${filter}`;
+  const prevId = p?.nav.prev ?? null;
+  const nextId = p?.nav.next ?? null;
+
+  // ← and → step through the photos, unless you are typing or placing a tag.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (point || e.altKey || e.ctrlKey || e.metaKey) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable]")) return;
+      const to = e.key === "ArrowLeft" ? prevId : e.key === "ArrowRight" ? nextId : null;
+      if (to) router.push(`/event/admin/photos/${to}?filter=${filter}`);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [point, prevId, nextId, filter, router]);
+
   if (error) return <p className={styles.error}>{error}</p>;
   if (!p) return <Loader label="Loading photo" large />;
 
@@ -174,9 +194,14 @@ export default function PhotoEditor({ id }: { id: string }) {
   return (
     <>
       <div className={admin.toolbar}>
-        <Link className={styles.iconBtn} href="/event/admin/photos">
+        <Link className={styles.iconBtn} href={`/event/admin/photos?filter=${filter}`}>
           ← Photos
         </Link>
+        {p.nav.total > 0 && (
+          <span className={admin.small}>
+            {p.nav.pos} of {p.nav.total}
+          </span>
+        )}
         <span className={admin.small} style={{ wordBreak: "break-all" }}>
           {p.original_filename}
         </span>
@@ -198,6 +223,16 @@ export default function PhotoEditor({ id }: { id: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
             {p.preview && <img src={p.preview} alt={p.original_filename ?? "Photo"} width={p.width} height={p.height} draggable={false} />}
             <TagOverlay tags={overlay} onMove={moveLabel} onMoveDot={moveDot} linkProducts={false} />
+            {prevId && (
+              <Link className={`${admin.step} ${admin.stepPrev}`} href={href(prevId)} aria-label="Previous photo" title="Previous photo (←)" onClick={(e) => e.stopPropagation()}>
+                ‹
+              </Link>
+            )}
+            {nextId && (
+              <Link className={`${admin.step} ${admin.stepNext}`} href={href(nextId)} aria-label="Next photo" title="Next photo (→)" onClick={(e) => e.stopPropagation()}>
+                ›
+              </Link>
+            )}
             {point && (
               <span className={`${admin.pin} ${admin.pinNew}`} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}>
                 <i />

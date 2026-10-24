@@ -215,7 +215,7 @@ export default function PhotosAdmin({ initialFilter }: { initialFilter: Filter }
           {photos.map((p) => (
             <li key={p.id} className={admin.photoCard}>
               <div className={admin.photoThumb}>
-                <Link href={`/event/admin/photos/${p.id}`} aria-label={`Edit ${p.original_filename ?? "photo"}`}>
+                <Link href={`/event/admin/photos/${p.id}?filter=${filter}`} aria-label={`Edit ${p.original_filename ?? "photo"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
                   {p.thumb ? <img src={p.thumb} alt="" loading="lazy" /> : <span className={styles.thumbState}>{p.processing === "failed" ? "Failed" : "No preview"}</span>}
                 </Link>

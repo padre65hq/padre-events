@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { deletePhoto, photoForEditing, publish, reject, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
+import { deletePhoto, photoForEditing, photoNeighbours, type PhotoFilter, publish, reject, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireAdmin } from "@/lib/social/session";
@@ -18,9 +18,14 @@ async function photoId(ctx: Ctx) {
   return id;
 }
 
-export const GET = handler(async (_req: Request, ctx: Ctx) => {
+/** The photo, plus the ones either side of it in the admin list (`?filter=`, default all). */
+export const GET = handler(async (req: Request, ctx: Ctx) => {
   await requireAdmin();
-  return json(await photoForEditing(await db(), await photoId(ctx)));
+  const id = await photoId(ctx);
+  const f = new URL(req.url).searchParams.get("filter");
+  const filter: PhotoFilter = f === "drafts" || f === "published" || f === "failed" ? f : "all";
+  const d = await db();
+  return json({ ...(await photoForEditing(d, id)), nav: await photoNeighbours(d, id, filter) });
 });
 
 const Body = z.discriminatedUnion("action", [
