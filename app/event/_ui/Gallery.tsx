@@ -39,7 +39,20 @@ function isReload() {
 
 let reloadHandled = false;
 
-export default function Gallery({ tab, page, first, label }: { tab: "yours" | "all"; page: number; first: boolean; label: string }) {
+export default function Gallery({
+  tab,
+  page,
+  first,
+  label,
+  hasTagged = true,
+}: {
+  tab: "yours" | "all";
+  page: number;
+  first: boolean;
+  label: string;
+  /** False hides the "Your photos" tab: nobody has tagged this guest yet. */
+  hasTagged?: boolean;
+}) {
   const [data, setData] = useState<Page | null>(null);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -106,9 +119,11 @@ export default function Gallery({ tab, page, first, label }: { tab: "yours" | "a
     <>
       <Header label={label} />
       <nav className={styles.tabs} aria-label="Photos">
-        <Link className={styles.tab} href={href("yours")} aria-current={tab === "yours" ? "page" : undefined}>
-          Your photos
-        </Link>
+        {hasTagged && (
+          <Link className={styles.tab} href={href("yours")} aria-current={tab === "yours" ? "page" : undefined}>
+            Your photos
+          </Link>
+        )}
         <Link className={styles.tab} href={href("all")} aria-current={tab === "all" ? "page" : undefined}>
           All photos
         </Link>
