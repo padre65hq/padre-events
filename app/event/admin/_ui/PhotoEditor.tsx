@@ -54,7 +54,10 @@ export default function PhotoEditor({ id, filter = "all" }: { id: string; filter
 
   const load = useCallback(async () => {
     try {
-      setP(await api<Photo>(`/event/api/admin/photos/${id}?filter=${filter}`));
+      const fresh = await api<Photo>(`/event/api/admin/photos/${id}?filter=${filter}`);
+      // Publishing takes a photo out of the Drafts list; keep the neighbours it
+      // had there, so Next still goes on to the next draft.
+      setP((cur) => (fresh.nav.pos === 0 && cur?.id === fresh.id ? { ...fresh, nav: cur.nav } : fresh));
       setError("");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn’t load this photo.");
@@ -416,6 +419,11 @@ export default function PhotoEditor({ id, filter = "all" }: { id: string; filter
               >
                 Publish
               </button>
+            )}
+            {p.status === "published" && nextId && (
+              <Link className={`${styles.btn} ${styles.btnPrimary}`} href={href(nextId)}>
+                Next photo →
+              </Link>
             )}
             {!canPublish && p.status !== "published" && <p className={admin.small}>Tag someone, or tick “No people or products to tag”, to publish.</p>}
             {p.kind === "guest" && (p.status === "pending_review" || p.status === "unpublished") && (
