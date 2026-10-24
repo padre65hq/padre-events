@@ -8,7 +8,7 @@ import { lastKey, relabelAll } from "./guests";
 import { storePhotoMedia } from "./media";
 import { nameKey } from "./names";
 import { createInvite } from "./admin-auth";
-import { makeCodeVerifier, newGuestCode, randomId } from "./secrets";
+import { makeCodeVerifier, newGuestCode, randomId, seal } from "./secrets";
 
 /**
  * Local demonstration data. Fictional guests only — chosen to exercise the
@@ -90,9 +90,10 @@ export async function seed(d: Db) {
       `insert into social.guest_private (guest_id, first_name, last_name, last_key, email) values ($1, $2, $3, $4, $5)`,
       [id, g.first, g.last, lastKey(g.last), g.email ?? null],
     );
-    await d.query(`insert into social.code_verifiers (guest_id, verifier) values ($1, $2)`, [
+    await d.query(`insert into social.code_verifiers (guest_id, verifier, code_sealed) values ($1, $2, $3)`, [
       id,
       await makeCodeVerifier(id, code),
+      seal(code, "guest-code"),
     ]);
   }
   await relabelAll(d);

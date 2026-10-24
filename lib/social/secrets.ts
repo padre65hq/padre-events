@@ -149,19 +149,20 @@ export function hashIp(ip: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Symmetric encryption for TOTP secrets at rest (AES-256-GCM).
+// Symmetric encryption at rest (AES-256-GCM): TOTP secrets and guest codes,
+// each under its own derived key.
 // ---------------------------------------------------------------------------
 
-export function seal(plain: string): string {
+export function seal(plain: string, purpose = "totp-seal"): string {
   const iv = randomBytes(12);
-  const c = createCipheriv("aes-256-gcm", subkey("totp-seal"), iv);
+  const c = createCipheriv("aes-256-gcm", subkey(purpose), iv);
   const body = Buffer.concat([c.update(plain, "utf8"), c.final()]);
   return [iv, c.getAuthTag(), body].map((b) => b.toString("base64url")).join(".");
 }
 
-export function unseal(sealed: string): string {
+export function unseal(sealed: string, purpose = "totp-seal"): string {
   const [iv, tag, body] = sealed.split(".").map((s) => Buffer.from(s, "base64url"));
-  const d = createDecipheriv("aes-256-gcm", subkey("totp-seal"), iv);
+  const d = createDecipheriv("aes-256-gcm", subkey(purpose), iv);
   d.setAuthTag(tag);
   return Buffer.concat([d.update(body), d.final()]).toString("utf8");
 }

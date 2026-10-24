@@ -6,7 +6,7 @@ import { HttpError } from "./http";
 import { analyse, type Analysed, analysePeople, type Existing, kiezPeople, type Mapping, parseCsv } from "./import";
 import { readGuestSheet } from "./kiez-source";
 import { nameKey, tidyName } from "./names";
-import { makeCodeVerifier, newGuestCode, randomId } from "./secrets";
+import { makeCodeVerifier, newGuestCode, randomId, seal, unseal } from "./secrets";
 import { audit } from "./session";
 
 export const MAX_CSV_BYTES = 1_000_000;
@@ -25,6 +25,8 @@ export type GuestRow = {
   label_conflict: boolean;
   is_test: boolean;
   has_code: boolean;
+  /** The current code, for admins. Null when there is none, or it was issued before codes were kept. */
+  code: string | null;
   code_issued_at: string | null;
   last_login_at: string | null;
   sessions: number;
@@ -32,10 +34,10 @@ export type GuestRow = {
 };
 
 export async function listGuests(d: Db): Promise<GuestRow[]> {
-  return d.query<GuestRow>(
+  const rows = await d.query<GuestRow & { code_sealed: string | null }>(
     `select g.id, g.display_label as label, p.first_name, p.last_name, p.email, p.email_ack_at, p.email_ack_source,
             p.contact_note, p.display_label_override, g.status, g.label_conflict, g.is_test,
-            (v.guest_id is not null) as has_code, v.issued_at as code_issued_at, p.last_login_at,
+            (v.guest_id is not null) as has_code, v.code_sealed, v.issued_at as code_issued_at, p.last_login_at,
             (select count(*)::int from social.sessions s where s.guest_id = g.id and s.revoked_at is null
                and s.expires_at > now() and s.code_version = v.version) as sessions,
             (select count(*)::int from social.people_tags t where t.guest_id = g.id) as tagged
@@ -44,6 +46,18 @@ export async function listGuests(d: Db): Promise<GuestRow[]> {
        left join social.code_verifiers v on v.guest_id = g.id
       order by lower(p.first_name), lower(p.last_name), g.created_at`,
   );
+  return rows.map(({ code_sealed, ...g }) => ({ ...g, code: openCode(code_sealed) }));
+}
+
+const CODE_KEY = "guest-code";
+
+function openCode(sealed: string | null): string | null {
+  if (!sealed) return null;
+  try {
+    return unseal(sealed, CODE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 async function existingForImport(d: Db): Promise<Existing[]> {
@@ -213,10 +227,10 @@ export async function issueCodes(d: Db, adminId: string, guestIds: string[], mod
   await d.tx(async (t) => {
     for (const g of issued) {
       await t.query(
-        `insert into social.code_verifiers (guest_id, verifier, version, issued_at, issued_by) values ($1, $2, 1, now(), $3)
-         on conflict (guest_id) do update set verifier = excluded.verifier, version = social.code_verifiers.version + 1,
-           issued_at = now(), issued_by = excluded.issued_by`,
-        [g.id, g.verifier, adminId],
+        `insert into social.code_verifiers (guest_id, verifier, code_sealed, version, issued_at, issued_by) values ($1, $2, $3, 1, now(), $4)
+         on conflict (guest_id) do update set verifier = excluded.verifier, code_sealed = excluded.code_sealed,
+           version = social.code_verifiers.version + 1, issued_at = now(), issued_by = excluded.issued_by`,
+        [g.id, g.verifier, seal(g.code, CODE_KEY), adminId],
       );
       if (mode === "reset") {
         await t.query(`update social.sessions set revoked_at = now() where guest_id = $1 and revoked_at is null`, [g.id]);

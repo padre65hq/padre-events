@@ -23,6 +23,7 @@ type Guest = {
   label_conflict: boolean;
   is_test: boolean;
   has_code: boolean;
+  code: string | null;
   code_issued_at: string | null;
   last_login_at: string | null;
   sessions: number;
@@ -238,7 +239,19 @@ export default function GuestsAdmin() {
                       {g.email ?? <span className={admin.small}>none</span>}{" "}
                       {g.email_ack_at && <span className={`${admin.badge} ${admin.badgeOk}`} title={`Guest ${g.email_ack_source} it ${when(g.email_ack_at)}. Not verified.`}>confirmed by guest</span>}
                     </td>
-                    <td className={admin.nowrap}>{g.has_code ? <span className={admin.small}>issued {g.code_issued_at ? when(g.code_issued_at) : ""}</span> : <span className={`${admin.badge} ${admin.badgeWarn}`}>none</span>}</td>
+                    <td className={admin.nowrap}>{g.code ? (
+                        <>
+                          <span className={admin.mono} style={{ fontSize: 16, letterSpacing: "0.12em" }}>{g.code}</span>
+                          <br />
+                          <span className={admin.small}>issued {g.code_issued_at ? when(g.code_issued_at) : ""}</span>
+                        </>
+                      ) : g.has_code ? (
+                        <span className={admin.small} title="Issued before codes were kept. Reset it to get one you can see here.">
+                          issued {g.code_issued_at ? when(g.code_issued_at) : ""} · reset to view
+                        </span>
+                      ) : (
+                        <span className={`${admin.badge} ${admin.badgeWarn}`}>none</span>
+                      )}</td>
                     <td className={`${admin.small} ${admin.nowrap}`}>
                       {g.last_login_at ? when(g.last_login_at) : "never"}
                       {g.sessions > 0 && ` · ${g.sessions} active`}
