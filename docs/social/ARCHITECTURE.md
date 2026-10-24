@@ -53,7 +53,9 @@ delete `.social-data/`.
 - Codes are 4 random digits from `crypto.randomInt`, with leading zeros kept.
   The verifier is `scrypt(N=2^15, r=8)` over `HMAC(pepper, guestId‖code)`. A code
   only works with the guest it was issued to, and the database alone can't be
-  brute-forced without the pepper. Plaintext codes are never stored.
+  brute-forced without the pepper. Since 24 Oct 2026, by the owner's decision,
+  each code is also kept encrypted with `SOCIAL_SECRET_KEY` (`code_sealed`) so
+  admins can see it on the Guests screen; sign-in still checks the hash.
 - Throttling lives in `social.auth_throttle`. Each attempt is **reserved by
   one atomic upsert before the code is checked**, so parallel serverless
   instances can't race past the limit. The limits:
