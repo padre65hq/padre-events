@@ -154,15 +154,15 @@ async function heicSource(input: Uint8Array, sharp: (typeof import("sharp"))["de
  * Stores an original and its derivatives and records them. Used by the seed
  * and the official-photo importer now, and by the upload pipeline in stage 3.
  */
-export async function storePhotoMedia(d: Db, photoId: string, original: Uint8Array) {
+export async function storePhotoMedia(d: Db, photoId: string, original: Uint8Array, keyId = photoId) {
   const kind = sniff(original);
   if (!kind) throw new MediaError("unsupported_type", "Not a supported image.");
   const built = await buildDerivatives(original);
   const s = await storage();
   const variants = [
-    { v: "original", key: keys.original(photoId, EXT[kind]), bytes: original, type: MIME[kind], w: built.width, h: built.height },
-    { v: "preview", key: keys.preview(photoId, built.preview.ext), bytes: built.preview.bytes, type: built.preview.type, w: built.preview.width, h: built.preview.height },
-    { v: "thumb", key: keys.thumb(photoId, built.thumb.ext), bytes: built.thumb.bytes, type: built.thumb.type, w: built.thumb.width, h: built.thumb.height },
+    { v: "original", key: keys.original(keyId, EXT[kind]), bytes: original, type: MIME[kind], w: built.width, h: built.height },
+    { v: "preview", key: keys.preview(keyId, built.preview.ext), bytes: built.preview.bytes, type: built.preview.type, w: built.preview.width, h: built.preview.height },
+    { v: "thumb", key: keys.thumb(keyId, built.thumb.ext), bytes: built.thumb.bytes, type: built.thumb.type, w: built.thumb.width, h: built.thumb.height },
   ] as const;
   for (const x of variants) await s.put(x.key, x.bytes, x.type);
   for (const x of variants) {
@@ -179,6 +179,31 @@ export async function storePhotoMedia(d: Db, photoId: string, original: Uint8Arr
     [photoId, built.width, built.height],
   );
   return built;
+}
+
+/**
+ * The original turned a quarter turn (90 clockwise, -90 anticlockwise), for
+ * photos that arrive sideways. The file is re-encoded at high quality in its
+ * own format (HEIC becomes JPEG, which sharp can write), its EXIF rotation is
+ * applied first, and only the colour profile is kept: no camera metadata.
+ */
+export async function rotateOriginal(input: Uint8Array, degrees: 90 | -90): Promise<Uint8Array> {
+  const kind = sniff(input);
+  if (!kind) throw new MediaError("unsupported_type", "Not a supported image.");
+  const { default: sharp } = await import("sharp");
+  // HEIC pixels arrive already upright from libheif; others apply EXIF first.
+  const turned = (
+    kind === "heic"
+      ? (await heicSource(input, sharp))()
+      : sharp(input, { limitInputPixels: LIMITS.maxPixels, failOn: "error", animated: false }).keepIccProfile().autoOrient()
+  ).rotate(degrees);
+  const out =
+    kind === "png"
+      ? turned.png()
+      : kind === "webp"
+        ? turned.webp({ quality: 95 })
+        : turned.jpeg({ quality: 95, mozjpeg: true, chromaSubsampling: "4:4:4" });
+  return new Uint8Array(await out.toBuffer());
 }
 
 /**

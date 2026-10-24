@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { deletePhoto, photoForEditing, photoNeighbours, type PhotoFilter, publish, reject, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
+import { deletePhoto, photoForEditing, photoNeighbours, type PhotoFilter, publish, reject, rotatePhoto, setNoTags, setRank, unpublish } from "@/lib/social/admin-photos";
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireAdmin } from "@/lib/social/session";
@@ -36,6 +36,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reject"), reason: z.string().trim().max(300).optional() }),
   z.object({ action: z.literal("rank"), rank: z.number().int().nullable() }),
   z.object({ action: z.literal("no_tags"), value: z.boolean() }),
+  z.object({ action: z.literal("rotate"), degrees: z.union([z.literal(90), z.literal(-90)]) }),
 ]);
 
 export const POST = handler(async (req: Request, ctx: Ctx) => {
@@ -61,6 +62,9 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
       break;
     case "no_tags":
       await setNoTags(d, admin.adminId, id, body.value);
+      break;
+    case "rotate":
+      await rotatePhoto(d, admin.adminId, id, body.degrees);
       break;
     case "retry": {
       const [job] = await d.query<{ id: string }>(`select id from social.upload_jobs where photo_id = $1`, [id]);

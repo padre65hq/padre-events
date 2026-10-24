@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Db } from "./db";
 import { HttpError } from "./http";
+import { rotateOriginal, storePhotoMedia } from "./media";
 import { notifyTagged, notifyUploadDecision } from "./notify";
 import { randomId } from "./secrets";
 import { audit } from "./session";
@@ -132,6 +133,45 @@ export async function reject(d: Db, adminId: string, photoId: string, reason: st
 export async function unpublish(d: Db, adminId: string, photoId: string) {
   await d.query(`update social.photos set status = 'unpublished', updated_at = now() where id = $1 and status = 'published'`, [photoId]);
   await audit(d, adminId, "photo_unpublished", "photo", photoId);
+}
+
+/**
+ * Turns a photo a quarter turn (90 = clockwise, -90 = anticlockwise): the
+ * original is rotated and re-encoded, the preview and thumbnail are rebuilt
+ * under new names (so no browser shows a cached sideways copy), and every tag
+ * is turned with the picture so it still points at the same person.
+ */
+export async function rotatePhoto(d: Db, adminId: string, photoId: string, degrees: 90 | -90) {
+  const [orig] = await d.query<{ object_key: string }>(
+    `select v.object_key from social.media_variants v join social.photos p on p.id = v.photo_id
+      where v.photo_id = $1 and v.variant = 'original' and p.processing = 'ready' and p.status <> 'deleted'`,
+    [photoId],
+  );
+  if (!orig) throw new HttpError(409, "not_ready", "This photo hasn’t finished processing.");
+  const s = await storage();
+  const old = await d.query<{ object_key: string }>(`select object_key from social.media_variants where photo_id = $1`, [photoId]);
+  const rotated = await rotateOriginal(await s.get(orig.object_key), degrees);
+  await storePhotoMedia(d, photoId, rotated, `${photoId}-${randomId().slice(0, 8)}`);
+  const cw = degrees === 90;
+  await d.tx(async (t) => {
+    // The share JPEG was made from the old preview; it is remade on next use.
+    await t.query(`delete from social.media_variants where photo_id = $1 and variant = 'share'`, [photoId]);
+    for (const table of ["social.people_tags", "social.product_tags"]) {
+      await t.query(
+        cw
+          ? `update ${table} set x = 1 - y, y = x, label_dx = -label_dy, label_dy = label_dx where photo_id = $1`
+          : `update ${table} set x = y, y = 1 - x, label_dx = label_dy, label_dy = -label_dx where photo_id = $1`,
+        [photoId],
+      );
+    }
+    await audit(t, adminId, "photo_rotated", "photo", photoId, { degrees });
+  });
+  const current = new Set(
+    (await d.query<{ object_key: string }>(`select object_key from social.media_variants where photo_id = $1`, [photoId])).map((r) => r.object_key),
+  );
+  for (const { object_key } of old) {
+    if (!current.has(object_key)) await s.remove(object_key).catch(() => {});
+  }
 }
 
 /** Deletes every stored version of the photo and its row; the audit entry stays. */

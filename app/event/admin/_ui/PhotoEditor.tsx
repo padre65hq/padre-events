@@ -239,6 +239,25 @@ export default function PhotoEditor({ id, filter = "all" }: { id: string; filter
               </span>
             )}
           </div>
+          <div className={admin.toolbar} style={{ marginTop: 8, marginBottom: 0 }}>
+            <button
+              className={`${styles.btn} ${admin.mini}`}
+              disabled={busy || p.processing !== "ready"}
+              title="Turn the photo a quarter turn to the left. Tags turn with it."
+              onClick={() => act(() => api(`/event/api/admin/photos/${id}`, { body: { action: "rotate", degrees: -90 } }), "Rotated.")}
+            >
+              ↺ Rotate left
+            </button>
+            <button
+              className={`${styles.btn} ${admin.mini}`}
+              disabled={busy || p.processing !== "ready"}
+              title="Turn the photo a quarter turn to the right. Tags turn with it."
+              onClick={() => act(() => api(`/event/api/admin/photos/${id}`, { body: { action: "rotate", degrees: 90 } }), "Rotated.")}
+            >
+              Rotate right ↻
+            </button>
+            {busy && <Loader label="Saving" />}
+          </div>
           <p className={admin.small} style={{ marginTop: 8 }}>
             Click on someone to tag them. Drag a dot to move the tag, or a label to move just the label.{" "}
             <button className={styles.linkBtn} style={{ minHeight: 28, fontSize: 12 }} onClick={() => setPoint({ x: 0.5, y: 0.5 })}>
