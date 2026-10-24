@@ -17,6 +17,7 @@ export default function ProductsAdmin() {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [find, setFind] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -55,6 +56,11 @@ export default function ProductsAdmin() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 64);
+
+  // Every word typed must appear in the name (accents and case ignored).
+  const fold = (v: string) => v.toLowerCase().normalize("NFKD").replace(/\p{M}+/gu, "");
+  const words = fold(find).split(/[^a-z0-9*]+/).filter(Boolean);
+  const shown = (list ?? []).filter((p) => words.every((w) => fold(p.name).includes(w)));
 
   return (
     <>
@@ -126,6 +132,20 @@ export default function ProductsAdmin() {
         </div>
       </form>
 
+      {list && list.length > 0 && (
+        <div className={admin.toolbar}>
+          <input
+            className={`${styles.input} ${admin.search}`}
+            style={{ minHeight: 40, fontSize: 15 }}
+            type="search"
+            placeholder="Search products"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            aria-label="Search products"
+          />
+          <span className={admin.small}>{shown.length} of {list.length}</span>
+        </div>
+      )}
       {!list && <Loader label="Loading products" />}
       {list && list.length > 0 && (
         <div className={admin.tableWrap}>
@@ -140,7 +160,7 @@ export default function ProductsAdmin() {
               </tr>
             </thead>
             <tbody>
-              {list.map((p) => (
+              {shown.map((p) => (
                 <tr key={p.id}>
                   <td>{p.name}</td>
                   <td>

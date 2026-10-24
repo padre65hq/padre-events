@@ -405,3 +405,28 @@ export async function rejectRequest(d: Db, adminId: string, requestId: string, n
   if (!rows.length) throw new HttpError(409, "decided", "This request has already been decided.");
   await audit(d, adminId, "request_rejected", "request", requestId);
 }
+
+/**
+ * A new guest profile from the tagging screen: just a name, split into first
+ * name and surname at the first space. No email and no code yet; issue one
+ * from Guests when they need to sign in.
+ */
+export async function createGuestFromName(d: Db, adminId: string, fullName: string) {
+  const name = tidyName(fullName);
+  const [first, ...rest] = name.split(" ");
+  const last = rest.join(" ");
+  if (!nameKey(first)) throw new HttpError(400, "no_name", "Type their name first.");
+  if (first.length > 60 || last.length > 80) throw new HttpError(400, "too_long", "That name is too long.");
+  return d.tx(async (t) => {
+    const id = randomId();
+    await t.query(`insert into social.guests (id, display_label, first_key) values ($1, $2, $3)`, [id, first, nameKey(first)]);
+    await t.query(
+      `insert into social.guest_private (guest_id, first_name, last_name, last_key, contact_note) values ($1, $2, $3, $4, $5)`,
+      [id, first, last, lastKey(last), "Added while tagging a photo"],
+    );
+    await relabelAll(t);
+    await audit(t, adminId, "guest_created_from_tagging", "guest", id);
+    const [g] = await t.query<{ label: string }>(`select display_label as label from social.guests where id = $1`, [id]);
+    return { id, label: g.label, full_name: name };
+  });
+}

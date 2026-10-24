@@ -377,6 +377,16 @@
   align-content: start;
 }
 
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+}
+
 .options {
   border: 1px solid var(--s-field);
   max-height: 260px;

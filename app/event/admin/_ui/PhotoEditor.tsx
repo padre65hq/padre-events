@@ -100,8 +100,13 @@ export default function PhotoEditor({ id }: { id: string }) {
     setQ("");
     setPq("");
     setGuests([]);
-    requestAnimationFrame(() => (kind === "product" ? productSearch : search).current?.focus());
   };
+
+  // Whenever the new-tag panel opens or switches kind, the cursor goes to its search box.
+  const open = point !== null;
+  useEffect(() => {
+    if (open) (kind === "product" ? productSearch : search).current?.focus();
+  }, [open, kind, point]);
 
   const tag = (body: Record<string, unknown>) =>
     act(async () => {
@@ -110,6 +115,19 @@ export default function PhotoEditor({ id }: { id: string }) {
       setQ("");
       setGuests([]);
     });
+
+  /** Creates a profile from the typed name, then tags them here. */
+  const addPerson = (name: string) => {
+    const n = name.trim().replace(/\s+/g, " ");
+    if (!n || !confirm(`Create a new profile for “${n}” and tag them in this photo?`)) return;
+    act(async () => {
+      const g = await api<{ id: string }>("/event/api/admin/people", { body: { name: n } });
+      await api(`/event/api/admin/photos/${id}/tags`, { body: { kind: "person", guestId: g.id, x: point!.x, y: point!.y } });
+      setPoint(null);
+      setQ("");
+      setGuests([]);
+    }, `Added ${n} as a new profile and tagged them. Give them a code from Guests when they need to sign in.`);
+  };
 
   const overlay: OverlayTag[] = p
     ? [
@@ -203,10 +221,7 @@ export default function PhotoEditor({ id }: { id: string }) {
                 </button>
                 <button
                   className={`${styles.btn} ${admin.mini} ${kind === "product" ? styles.btnPrimary : ""}`}
-                  onClick={() => {
-                    setKind("product");
-                    requestAnimationFrame(() => productSearch.current?.focus());
-                  }}
+                  onClick={() => setKind("product")}
                 >
                   Product
                 </button>
@@ -216,15 +231,24 @@ export default function PhotoEditor({ id }: { id: string }) {
               </div>
               {kind === "person" ? (
                 <>
-                  <input
-                    ref={search}
-                    className={styles.input}
-                    style={{ minHeight: 40, fontSize: 15 }}
-                    placeholder="Type their name"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    aria-label="Search guests"
-                  />
+                  <form
+                    className={admin.searchRow}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (guests.length === 1) tag({ kind: "person", guestId: guests[0].id });
+                    }}
+                  >
+                    <input
+                      ref={search}
+                      className={styles.input}
+                      style={{ minHeight: 40, fontSize: 15 }}
+                      placeholder="Search people"
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      aria-label="Search people"
+                    />
+                    <button className={`${styles.btn} ${admin.mini}`}>Search</button>
+                  </form>
                   {q.trim() && (
                     <div className={admin.options}>
                       {guests.map((g) => (
@@ -232,24 +256,33 @@ export default function PhotoEditor({ id }: { id: string }) {
                           {g.full_name} <span className={admin.small}>· shown as {g.label}</span>
                         </button>
                       ))}
-                      {guests.length === 0 && <p className={admin.small} style={{ padding: 8 }}>No match. Are they on the Guests list?</p>}
+                      {guests.length === 0 && <p className={admin.small} style={{ padding: 8 }}>No one called that yet.</p>}
+                      <button disabled={busy} onClick={() => addPerson(q)}>
+                        + Add “{q.trim()}” as a new profile
+                      </button>
                     </div>
                   )}
                 </>
               ) : products.length ? (
                 <>
-                  <input
-                    ref={productSearch}
-                    className={styles.input}
-                    style={{ minHeight: 40, fontSize: 15 }}
-                    placeholder="Search products"
-                    value={pq}
-                    onChange={(e) => setPq(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && productMatches.length === 1) tag({ kind: "product", productId: productMatches[0].id });
+                  <form
+                    className={admin.searchRow}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (productMatches.length === 1) tag({ kind: "product", productId: productMatches[0].id });
                     }}
-                    aria-label="Search products"
-                  />
+                  >
+                    <input
+                      ref={productSearch}
+                      className={styles.input}
+                      style={{ minHeight: 40, fontSize: 15 }}
+                      placeholder="Search products"
+                      value={pq}
+                      onChange={(e) => setPq(e.target.value)}
+                      aria-label="Search products"
+                    />
+                    <button className={`${styles.btn} ${admin.mini}`}>Search</button>
+                  </form>
                   <div className={admin.options}>
                     {productMatches.map((pr) => (
                       <button key={pr.id} disabled={busy} onClick={() => tag({ kind: "product", productId: pr.id })}>
