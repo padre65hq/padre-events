@@ -9,6 +9,7 @@ import { storage } from "./storage";
 export type Tab = "yours" | "all";
 
 const SNAPSHOT_HOURS = 6;
+const SHOW_PRODUCT_TAGS = false;
 const VISIBLE = `p.status = 'published' and p.processing = 'ready'`;
 
 export async function pageSize(d: Db): Promise<number> {
@@ -169,11 +170,15 @@ export async function photoDetail(d: Db, guestId: string, photoId: string, tab: 
        join social.guests g on g.id = t.guest_id where t.photo_id = $1 order by t.x`,
     [photoId],
   );
-  const products = await d.query<{ id: string; name: string; url: string; x: number; y: number; dx: number; dy: number }>(
-    `select pr.id, pr.name, pr.url, t.x, t.y, t.label_dx as dx, t.label_dy as dy from social.product_tags t
-       join social.products pr on pr.id = t.product_id where t.photo_id = $1 and pr.active order by t.x`,
-    [photoId],
-  );
+  // Product tags are hidden from guests (Daniel, 24 Oct 2026). Admins still
+  // place them in the editor; set SHOW_PRODUCT_TAGS to true to show them again.
+  const products = SHOW_PRODUCT_TAGS
+    ? await d.query<{ id: string; name: string; url: string; x: number; y: number; dx: number; dy: number }>(
+        `select pr.id, pr.name, pr.url, t.x, t.y, t.label_dx as dx, t.label_dy as dy from social.product_tags t
+           join social.products pr on pr.id = t.product_id where t.photo_id = $1 and pr.active order by t.x`,
+        [photoId],
+      )
+    : [];
 
   const s = await storage();
   return {
