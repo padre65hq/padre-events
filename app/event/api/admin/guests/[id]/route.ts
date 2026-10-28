@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { clearGuestLock, editGuest, revokeGuestSessions, setGuestStatus } from "@/lib/social/admin-guests";
+import { clearGuestLock, editGuest, revokeGuestSessions, setCodeShared, setGuestStatus } from "@/lib/social/admin-guests";
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
 import { requireAdmin } from "@/lib/social/session";
@@ -17,6 +17,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("activate") }),
   z.object({ action: z.literal("revoke_sessions") }),
   z.object({ action: z.literal("clear_lock") }),
+  z.object({ action: z.literal("code_shared"), shared: z.boolean() }),
   z.object({
     action: z.literal("edit"),
     firstName: text(60).optional(),
@@ -45,6 +46,9 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
       break;
     case "clear_lock":
       await clearGuestLock(d, admin.adminId, id);
+      break;
+    case "code_shared":
+      await setCodeShared(d, admin.adminId, id, body.shared);
       break;
     case "edit":
       await editGuest(d, admin.adminId, id, {

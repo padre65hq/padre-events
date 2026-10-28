@@ -28,22 +28,44 @@ export type GuestRow = {
   /** The current code, for admins. Null when there is none, or it was issued before codes were kept. */
   code: string | null;
   code_issued_at: string | null;
+  /** When an admin marked the current code as sent to the guest. */
+  code_shared_at: string | null;
   last_login_at: string | null;
   sessions: number;
   tagged: number;
+  // Activity, all time.
+  logins: number;
+  likes: number;
+  comments: number;
+  views: number;
+  downloads: number;
+  shares: number;
+  uploads: number;
 };
 
 export async function listGuests(d: Db): Promise<GuestRow[]> {
   const rows = await d.query<GuestRow & { code_sealed: string | null }>(
     `select g.id, g.display_label as label, p.first_name, p.last_name, p.email, p.email_ack_at, p.email_ack_source,
             p.contact_note, p.display_label_override, g.status, g.label_conflict, g.is_test,
-            (v.guest_id is not null) as has_code, v.code_sealed, v.issued_at as code_issued_at, p.last_login_at,
+            (v.guest_id is not null) as has_code, v.code_sealed, v.issued_at as code_issued_at, v.shared_at as code_shared_at,
+            p.last_login_at,
             (select count(*)::int from social.sessions s where s.guest_id = g.id and s.revoked_at is null
                and s.expires_at > now() and s.code_version = v.version) as sessions,
-            (select count(*)::int from social.people_tags t where t.guest_id = g.id) as tagged
+            (select count(*)::int from social.people_tags t where t.guest_id = g.id) as tagged,
+            coalesce(a.logins, 0) as logins, coalesce(l.n, 0) as likes, coalesce(c.n, 0) as comments,
+            coalesce(qv.n, 0) as views, coalesce(dl.n, 0) as downloads, coalesce(sh.n, 0) as shares,
+            coalesce(up.n, 0) as uploads
        from social.guests g
        join social.guest_private p on p.guest_id = g.id
        left join social.code_verifiers v on v.guest_id = g.id
+       left join (select guest_id, count(*)::int as logins from social.auth_events where kind = 'code_ok' group by guest_id) a on a.guest_id = g.id
+       left join (select guest_id, count(*)::int as n from social.likes group by guest_id) l on l.guest_id = g.id
+       left join (select author_guest_id as guest_id, count(*)::int as n from social.comments where deleted_at is null group by author_guest_id) c on c.guest_id = g.id
+       left join (select guest_id, count(*)::int as n from social.qualified_views group by guest_id) qv on qv.guest_id = g.id
+       left join (select guest_id, count(*)::int as n from social.download_events where guest_id is not null group by guest_id) dl on dl.guest_id = g.id
+       left join (select guest_id, count(*)::int as n from social.share_intents group by guest_id) sh on sh.guest_id = g.id
+       left join (select uploader_guest_id as guest_id, count(*)::int as n from social.photos
+                   where uploader_guest_id is not null and status not in ('uploading', 'deleted') group by uploader_guest_id) up on up.guest_id = g.id
       order by lower(p.first_name), lower(p.last_name), g.created_at`,
   );
   return rows.map(({ code_sealed, ...g }) => ({ ...g, code: openCode(code_sealed) }));
@@ -229,6 +251,7 @@ export async function issueCodes(d: Db, adminId: string, guestIds: string[], mod
       await t.query(
         `insert into social.code_verifiers (guest_id, verifier, code_sealed, version, issued_at, issued_by) values ($1, $2, $3, 1, now(), $4)
          on conflict (guest_id) do update set verifier = excluded.verifier, code_sealed = excluded.code_sealed,
+           shared_at = null, shared_by = null,
            version = social.code_verifiers.version + 1, issued_at = now(), issued_by = excluded.issued_by`,
         [g.id, g.verifier, seal(g.code, CODE_KEY), adminId],
       );
@@ -245,6 +268,17 @@ export async function issueCodes(d: Db, adminId: string, guestIds: string[], mod
   });
 
   return issued.map((g) => ({ id: g.id, label: g.label, firstName: g.first_name, lastName: g.last_name, code: g.code }));
+}
+
+/** Marks (or unmarks) the guest's current code as sent to them. */
+export async function setCodeShared(d: Db, adminId: string, guestId: string, shared: boolean) {
+  const rows = await d.query(
+    `update social.code_verifiers set shared_at = case when $2 then now() end, shared_by = case when $2 then $3::uuid end
+      where guest_id = $1 returning guest_id`,
+    [guestId, shared, adminId],
+  );
+  if (!rows.length) throw new HttpError(409, "no_code", "This guest doesn’t have a code yet.");
+  await audit(d, adminId, shared ? "code_marked_shared" : "code_marked_not_shared", "guest", guestId);
 }
 
 export async function setGuestStatus(d: Db, adminId: string, guestId: string, status: "active" | "suspended") {

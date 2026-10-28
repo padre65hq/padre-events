@@ -25,10 +25,63 @@ type Guest = {
   has_code: boolean;
   code: string | null;
   code_issued_at: string | null;
+  code_shared_at: string | null;
   last_login_at: string | null;
   sessions: number;
   tagged: number;
+  logins: number;
+  likes: number;
+  comments: number;
+  views: number;
+  downloads: number;
+  shares: number;
+  uploads: number;
 };
+
+type SortKey =
+  | "label"
+  | "name"
+  | "email"
+  | "code"
+  | "last_login"
+  | "logins"
+  | "tagged"
+  | "likes"
+  | "comments"
+  | "views"
+  | "downloads"
+  | "shares"
+  | "uploads";
+
+/** What each sortable column sorts by. Text sorts A to Z first; numbers and dates biggest / newest first. */
+const SORT: Record<SortKey, { value: (g: Guest) => string | number; text?: boolean }> = {
+  label: { value: (g) => g.label, text: true },
+  name: { value: (g) => `${g.first_name} ${g.last_name}`, text: true },
+  email: { value: (g) => g.email ?? "", text: true },
+  // No code, then issued but not shared, then shared.
+  code: { value: (g) => (!g.has_code ? 0 : g.code_shared_at ? 2 : 1) },
+  last_login: { value: (g) => (g.last_login_at ? Date.parse(g.last_login_at) : 0) },
+  logins: { value: (g) => g.logins },
+  tagged: { value: (g) => g.tagged },
+  likes: { value: (g) => g.likes },
+  comments: { value: (g) => g.comments },
+  views: { value: (g) => g.views },
+  downloads: { value: (g) => g.downloads },
+  shares: { value: (g) => g.shares },
+  uploads: { value: (g) => g.uploads },
+};
+
+const ACTIVITY: [Exclude<SortKey, "label" | "name" | "email" | "code" | "last_login">, string, string][] = [
+  ["logins", "Sign-ins", "Times they signed in with their code"],
+  ["tagged", "Tagged", "Photos they are tagged in"],
+  ["likes", "Likes", "Photos they liked"],
+  ["comments", "Comments", "Comments they wrote"],
+  ["views", "Views", "Photos they looked at for at least 3 seconds"],
+  ["downloads", "Downloads", "Full-quality downloads"],
+  ["shares", "Shares", "Times they shared or saved a photo"],
+  ["uploads", "Uploads", "Photos they uploaded"],
+];
+const COLS = 6 + ACTIVITY.length + 1;
 
 const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase();
 
@@ -36,7 +89,8 @@ export default function GuestsAdmin() {
   const [guests, setGuests] = useState<Guest[] | null>(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "no_code" | "conflict" | "suspended">("all");
+  const [filter, setFilter] = useState<"all" | "no_code" | "not_shared" | "conflict" | "suspended">("all");
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "name", dir: 1 });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [codes, setCodes] = useState<IssuedCode[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -61,14 +115,35 @@ export default function GuestsAdmin() {
   const shown = useMemo(() => {
     if (!guests) return [];
     const t = fold(q.trim());
-    return guests.filter((g) => {
+    const list = guests.filter((g) => {
       if (filter === "no_code" && g.has_code) return false;
+      if (filter === "not_shared" && (!g.has_code || g.code_shared_at)) return false;
       if (filter === "conflict" && !g.label_conflict) return false;
       if (filter === "suspended" && g.status !== "suspended") return false;
       if (!t) return true;
       return fold(`${g.first_name} ${g.last_name} ${g.label} ${g.email ?? ""}`).includes(t);
     });
-  }, [guests, q, filter]);
+    const { value, text } = SORT[sort.key];
+    const byName = (a: Guest, b: Guest) => fold(`${a.first_name} ${a.last_name}`).localeCompare(fold(`${b.first_name} ${b.last_name}`));
+    return list.sort((a, b) => {
+      const x = value(a);
+      const y = value(b);
+      const c = text ? fold(String(x)).localeCompare(fold(String(y))) : (x as number) - (y as number);
+      return c * sort.dir || byName(a, b);
+    });
+  }, [guests, q, filter, sort]);
+
+  const sortBy = (key: SortKey) =>
+    setSort((cur) => (cur.key === key ? { key, dir: cur.dir === 1 ? -1 : 1 } : { key, dir: SORT[key].text ? 1 : -1 }));
+
+  const th = (key: SortKey, label: string, title?: string) => (
+    <th key={key} aria-sort={sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : undefined} title={title}>
+      <button type="button" className={admin.sortBtn} onClick={() => sortBy(key)}>
+        {label}
+        <span aria-hidden="true">{sort.key === key ? (sort.dir === 1 ? " ▲" : " ▼") : ""}</span>
+      </button>
+    </th>
+  );
 
   const act = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -99,6 +174,7 @@ export default function GuestsAdmin() {
     return {
       total: g.length,
       noCode: g.filter((x) => !x.has_code).length,
+      notShared: g.filter((x) => x.has_code && !x.code_shared_at).length,
       signedIn: g.filter((x) => x.last_login_at).length,
       conflict: g.filter((x) => x.label_conflict).length,
     };
@@ -119,6 +195,9 @@ export default function GuestsAdmin() {
           <strong>{counts.noCode}</strong> without a code
         </span>
         <span>
+          <strong>{counts.notShared}</strong> codes not shared yet
+        </span>
+        <span>
           <strong>{counts.signedIn}</strong> have signed in
         </span>
         {counts.conflict > 0 && (
@@ -135,6 +214,7 @@ export default function GuestsAdmin() {
         <select className={admin.select} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label="Filter">
           <option value="all">Everyone</option>
           <option value="no_code">Without a code</option>
+          <option value="not_shared">Code not shared yet</option>
           <option value="conflict">Identical names</option>
           <option value="suspended">Suspended</option>
         </select>
@@ -195,12 +275,12 @@ export default function GuestsAdmin() {
                     onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((g) => g.id)))}
                   />
                 </th>
-                <th>Shown as</th>
-                <th>Full name</th>
-                <th>Email</th>
-                <th>Code</th>
-                <th>Last sign-in</th>
-                <th>Tagged</th>
+                {th("label", "Shown as")}
+                {th("name", "Full name")}
+                {th("email", "Email")}
+                {th("code", "Code", "Sorts by: no code, not shared yet, shared")}
+                {th("last_login", "Last sign-in")}
+                {ACTIVITY.map(([k, label, title]) => th(k, label, title))}
                 <th>Actions</th>
               </tr>
             </thead>
@@ -251,12 +331,42 @@ export default function GuestsAdmin() {
                         </span>
                       ) : (
                         <span className={`${admin.badge} ${admin.badgeWarn}`}>none</span>
-                      )}</td>
+                      )}
+                      {g.has_code && (
+                        <div style={{ marginTop: 6 }}>
+                          {g.code_shared_at ? (
+                            <>
+                              <span className={`${admin.badge} ${admin.badgeOk}`}>shared {when(g.code_shared_at)}</span>{" "}
+                              <button
+                                className={styles.linkBtn}
+                                style={{ minHeight: 24, fontSize: 12 }}
+                                disabled={busy}
+                                onClick={() => guestAction(g.id, { action: "code_shared", shared: false }, "Marked as not shared.")}
+                              >
+                                Undo
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className={`${styles.btn} ${admin.mini}`}
+                              disabled={busy}
+                              onClick={() => guestAction(g.id, { action: "code_shared", shared: true }, `Marked ${g.first_name}’s code as shared.`)}
+                            >
+                              Code shared
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </td>
                     <td className={`${admin.small} ${admin.nowrap}`}>
                       {g.last_login_at ? when(g.last_login_at) : "never"}
                       {g.sessions > 0 && ` · ${g.sessions} active`}
                     </td>
-                    <td className={admin.mono}>{g.tagged}</td>
+                    {ACTIVITY.map(([k]) => (
+                      <td key={k} className={admin.mono}>
+                        {g[k]}
+                      </td>
+                    ))}
                     <td>
                       <div className={admin.rowActions}>
                         <button className={`${styles.btn} ${admin.mini}`} onClick={() => setEditing(g.id)}>
@@ -289,7 +399,7 @@ export default function GuestsAdmin() {
               )}
               {shown.length === 0 && (
                 <tr>
-                  <td colSpan={8} className={admin.small}>
+                  <td colSpan={COLS} className={admin.small}>
                     No guests match.
                   </td>
                 </tr>
@@ -320,7 +430,7 @@ function EditRow({ g, onCancel, onSave }: { g: Guest; onCancel: () => void; onSa
   );
   return (
     <tr>
-      <td colSpan={8}>
+      <td colSpan={COLS}>
         <form
           className={admin.panel}
           style={{ marginBottom: 0 }}
