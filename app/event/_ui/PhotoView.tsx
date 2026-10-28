@@ -63,6 +63,12 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
   const [comments, setComments] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
+  const focusComment = () => {
+    const box = document.querySelector<HTMLTextAreaElement>("#comments textarea");
+    box?.scrollIntoView({ behavior: "smooth", block: "center" });
+    box?.focus({ preventScroll: true });
+  };
+
   // No state is set before the first await, so this can run from an effect.
   const load = useCallback(async () => {
     const s = snap ?? session.get(`p65s:snap:${tab}`);
@@ -270,7 +276,12 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
             </div>
 
             <div className={`${styles.actions} ${styles.actionsLarge}`}>
-              <button className={styles.metaBtn} aria-pressed={liked} onClick={toggleLike} aria-label={liked ? `Unlike. ${likes} likes` : `Like. ${likes} likes`}>
+              <button
+                className={`${styles.metaBtn} ${liked ? "" : styles.likeHint}`}
+                aria-pressed={liked}
+                onClick={toggleLike}
+                aria-label={liked ? `Unlike. ${likes} likes` : `Like. ${likes} likes`}
+              >
                 <HeartIcon filled={liked} />
                 <span aria-hidden="true">{count(likes)}</span>
               </button>
@@ -281,6 +292,21 @@ export default function PhotoView({ id, tab, snap, label, me }: { id: string; ta
               <span className={styles.actionsSpacer} />
               <ShareButton photoId={d.id} original={d.download} />
             </div>
+
+            {/* A quiet nudge to like and comment; it goes once they have liked and someone has commented. */}
+            {(!liked || comments === 0) && (
+              <p className={styles.nudge}>
+                {!liked && (
+                  <button type="button" onClick={toggleLike}>
+                    Like it
+                  </button>
+                )}
+                {!liked && <span aria-hidden="true"> · </span>}
+                <button type="button" onClick={focusComment}>
+                  {comments === 0 ? "Be the first to comment" : "Add a comment"}
+                </button>
+              </p>
+            )}
 
             {showTags && allTags.length > 0 && (
               <section className={styles.section} aria-label="Tagged in this photo">
