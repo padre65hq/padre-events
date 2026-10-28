@@ -96,7 +96,10 @@
 
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Equal columns for however many tabs there are: one ("All photos" for a
+     guest nobody has tagged yet) fills the bar. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   margin: 12px var(--s-gutter) 0;
   border: 1px solid var(--s-line);
 }
