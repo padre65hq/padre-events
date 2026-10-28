@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preload" href="/club/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* club.padre65.com — one screen. Layout from Daniel's "Padre-Club.html"
+/* club.padre65.com — the card fills the first screen; About, event photos,
+   next events and the collection follow below it. Layout from Daniel's "Padre-Club.html"
    (17 Oct 2026): the event photo blurred behind a vellum glass card, nav and
    word list set as a quiet maroon whisper. Every word on it is already
    published by Padre65, apart from the back of the card ("Coming soon" and
@@ -123,6 +124,66 @@ footer span{white-space:nowrap;margin:0 .25em}
   .back h2{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){.card,.gate,.turn{transition:none}}
+
+/* ---- Below the card: the rest of the club page ---- */
+.cue{display:block;margin:6px auto 0;width:28px;height:28px;color:var(--whisper);opacity:.8}
+.cue svg{width:100%;height:100%}
+.cue:hover{color:var(--maroon)}
+.more{width:min(1040px,100%);margin:0 auto;padding:0 16px 40px;display:grid;gap:16px}
+.panel{
+  padding:30px 22px;border-radius:6px;
+  background:rgba(var(--vellum),.72);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(30,20,15,.14);
+}
+@supports not (backdrop-filter:blur(1px)){.panel{background:rgba(var(--vellum),.95)}}
+.panel h2{font-weight:400;font-size:11px;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:var(--red);text-align:center}
+.prose{max-width:620px;margin:20px auto 0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;line-height:1.45;color:var(--maroon);text-align:center}
+.prose p+p{margin-top:14px}
+
+.photos{display:grid;overflow:hidden;padding:0;min-height:260px;color:#f4f1ea;isolation:isolate}
+.photos>*{grid-area:1/1}
+.photos picture{display:block;min-height:100%}
+.photos picture img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.9)}
+.photos .in{position:relative;align-self:end;padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.photos h2{color:#f4f1ea;text-align:left;padding-left:0}
+.photos .name{font-size:24px;line-height:1.1}
+.photos .go{margin-top:10px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase}
+.photos:hover .go,.photos:focus-visible .go{text-decoration:underline;text-underline-offset:4px}
+.photos:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
+
+.events{list-style:none;margin:20px auto 0;max-width:620px;display:grid}
+.events li{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(99,28,28,.18)}
+.events time{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);white-space:nowrap}
+.events strong{font-weight:400;font-size:18px}
+.events span{grid-column:2;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17px;color:var(--maroon)}
+.events a{grid-column:2;font-size:14px;margin-top:4px}
+
+.drop{list-style:none;margin:22px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.drop a{display:block}
+.drop .shot{aspect-ratio:2/3;background:#fff;border-radius:4px;overflow:hidden}
+.drop img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s}
+.drop a:hover img{transform:scale(1.04)}
+.drop p{margin-top:8px;font-size:12px;line-height:1.35;text-align:center}
+.shop{display:table;margin:22px auto 0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+.contact{text-align:center;font-size:12px;line-height:1.8}
+.contact a:hover{color:var(--maroon)}
+.endnote{padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+
+@media (min-width:640px){
+  .more{padding:0 40px 56px;gap:20px}
+  .panel{padding:44px 48px}
+  .prose{font-size:21px}
+  .photos{padding:0;min-height:360px}
+  .photos .in{padding:36px 44px}
+  .photos .name{font-size:32px}
+  .drop{grid-template-columns:repeat(3,1fr);gap:18px}
+}
+@media (min-width:960px){.drop{grid-template-columns:repeat(6,1fr)}}
+@media (prefers-reduced-motion:reduce){.drop img{transition:none}}
 </style>
 </head>
 <body>
@@ -164,12 +225,128 @@ footer span{white-space:nowrap;margin:0 .25em}
     </div>
   </main>
 
+  <a class="cue" href="#about" aria-label="About">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+  </a>
+</div>
+
+<div class="more">
+  <section class="panel" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div class="prose">
+      <p>The name Padre has duel roots. Meaning both ‘Father’ in Italian and ‘Awesome’ in Mexican slang (¡Qué Padre!) it reflects both our dual heritage and the inspiration behind the brand.</p>
+      <p>Like our fathers, we believe in a life lived on our own terms filled with exploration and discovery, inspiration and curiosity. Authentic experiences which can never be forgotten.</p>
+      <p>Padre is a reflection of the life we choose to live. The life we will be proud to look back on and excited to recount to successive generations.</p>
+      <p>Our clothing is a reflection of these values and this heritage. The pieces themselves emphasise quality, taste and class, but symbolise much more.</p>
+    </div>
+  </section>
+
+  <a class="panel photos" id="js-photos-tile" href="/event">
+    <picture aria-hidden="true">
+      <source media="(max-width:800px)" srcset="/club/images/night-800.webp" type="image/webp">
+      <source srcset="/club/images/night-1600.webp" type="image/webp">
+      <img src="/club/images/night-1600.jpg" alt="" loading="lazy">
+    </picture>
+    <div class="in">
+      <h2>Event photos</h2>
+      <span class="name">Padre65 × Kiez</span>
+      <span class="go">Sign in →</span>
+    </div>
+  </a>
+
+  <!-- Filled from CONFIG.events; the whole panel stays hidden while that list has nothing upcoming. -->
+  <section class="panel" id="js-events" aria-labelledby="events-h" hidden>
+    <h2 id="events-h">Next events</h2>
+    <ul class="events" id="js-event-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="drop-h">
+    <h2 id="drop-h"></h2>
+    <ul class="drop" id="js-drop"></ul>
+    <a class="shop" id="js-shop" href="https://padre65.com">Shop</a>
+  </section>
+
+  <section class="panel contact" aria-label="Contact">
+    <p><a href="mailto:info@padre65.com">info@padre65.com</a> · <a href="https://www.instagram.com/_padre65/" rel="noopener">@_padre65</a></p>
+    <p>Grand Union Studios, 332 Ladbroke Grove, London, W10 5AD</p>
+  </section>
+</div>
+
+<div class="endnote">
   <footer>
     <span>Family</span> <span>Friends</span> <span>Emotions</span> <span>Highs</span> <span>Lows</span> <span>Love</span> <span>Heart</span> <span>Romance</span> <span>Adrenaline</span> <span>Energy</span> <span>Sport</span> <span>Passion</span> <span>Adventure</span> <span>Responsibility</span> <span>Wonder</span> <span>Nature</span> <span>Failure</span> <span>Success</span> <span>Music</span> <span>Dance</span> <span>Colours</span> <span>Discovery</span> <span>Unknown</span> <span>Journey</span> <span>Growth</span> <span>Curiosity</span> <span>Freedom</span> <span>Risk</span> <span>Courage</span> <span>Discipline</span> <span>Loyalty</span> <span>Integrity</span> <span>Culture</span> <span>God</span> <span>Heritage</span> <span>Identity</span> <span>Purpose</span> <span>Memories</span> <span>Connection</span> <span>Presence</span> <span>Gratefulness</span> <span>Chaos</span> <span>Faith</span> <span>Religion</span> <span>Intention</span> <span>Legacy</span> <span>Roots</span> <span>Community</span> <span>Exploration</span> <span>Pain</span> <span>Ritual</span> <span>Depth</span> <span>Perspective</span> <span>Instinct</span> <span>Grit</span> <span>Style</span> <span>Hunger</span> <span>Struggle</span> <span>Resilience</span> <span>Obsession</span> <span>Rawness</span> <span>Authenticity</span> <span>Sentience</span> <span>Consciousness</span> <span>Vibe</span>
   </footer>
 </div>
 
 <script>
+/* Everything below the card that changes lives here.
+   events: the next ones, soonest first, each { date: "2026-11-21", title,
+   place, url } (place and url optional). Past dates drop off by themselves,
+   and the panel stays hidden while nothing is upcoming.
+   collection: products from padre65.com, each shown with its product shot
+   (its first image on the store), never a campaign frame. The shots are
+   copied to /club/images/shop/<handle>.webp, 500px wide, because the site's
+   CSP keeps images to this origin. */
+var CONFIG = {
+  events: [],
+  collection: {
+    title: "Summer '26",
+    url: "https://padre65.com/collections/summer-2026",
+    products: [
+      { handle: "club-hoodie-vintage-black", name: "Club Hoodie - Vintage Black" },
+      { handle: "club-tracksuit-vintage-olive", name: "Club Tracksuit - Vintage Olive" },
+      { handle: "club-long-sleeve-vintage-brown", name: "Club Long Sleeve - Vintage Brown" },
+      { handle: "club-shorts-vintage-white", name: "Club Shorts - Vintage White" },
+      { handle: "camo-patchwork-club-cap", name: "Camo Patchwork Club Cap" },
+      { handle: "famara-tee-vintage-olive", name: "Famara Tee - Vintage Olive" }
+    ]
+  }
+};
+
+(function () {
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  var today = new Date().toISOString().slice(0, 10);
+  var upcoming = CONFIG.events.filter(function (e) { return e.date >= today; });
+  if (upcoming.length) {
+    var list = document.getElementById("js-event-list");
+    upcoming.forEach(function (e) {
+      var li = el("li");
+      var t = el("time", "", new Date(e.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
+      t.dateTime = e.date;
+      li.appendChild(t);
+      li.appendChild(el("strong", "", e.title));
+      if (e.place) li.appendChild(el("span", "", e.place));
+      if (e.url) { var a = el("a", "", "→"); a.href = e.url; a.setAttribute("aria-label", e.title); li.appendChild(a); }
+      list.appendChild(li);
+    });
+    document.getElementById("js-events").hidden = false;
+  }
+
+  var c = CONFIG.collection;
+  document.getElementById("drop-h").textContent = c.title;
+  document.getElementById("js-shop").href = c.url;
+  var drop = document.getElementById("js-drop");
+  c.products.forEach(function (p) {
+    var li = el("li"), a = el("a"), shot = el("div", "shot"), img = el("img");
+    a.href = "https://padre65.com/products/" + p.handle;
+    img.src = "/club/images/shop/" + p.handle + ".webp";
+    img.alt = p.name;
+    img.loading = "lazy";
+    img.width = 500; img.height = 750;
+    shot.appendChild(img);
+    a.appendChild(shot);
+    a.appendChild(el("p", "", p.name));
+    li.appendChild(a);
+    drop.appendChild(li);
+  });
+})();
+
 /* Until an admin switches the photos live, Sign in turns the card over to
    "Coming soon" instead of opening the sign-in. Anything uncertain (offline,
    an error) counts as not live, so nobody is sent to an empty gallery.
@@ -225,6 +402,12 @@ footer span{white-space:nowrap;margin:0 .25em}
     show(back);
   });
   turn.addEventListener("click", function () { show(front); });
+  document.getElementById("js-photos-tile").addEventListener("click", function (e) {
+    if (live) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    setTimeout(function () { show(back); }, still ? 0 : 450);
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && front.hidden) show(front);
   });
