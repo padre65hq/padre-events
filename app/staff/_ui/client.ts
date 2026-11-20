@@ -36,7 +36,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   connection.report(true);
   const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string } & Record<string, unknown>;
   if (!res.ok) {
-    if (res.status === 401 && data.error === "signed_out") window.location.assign("/staff/login");
+    if (res.status === 401 && data.error === "signed_out") window.location.assign("/staff");
     throw new ApiError(res.status, data.error ?? "error", data.message ?? "Something went wrong. Try again.", data);
   }
   return data as T;

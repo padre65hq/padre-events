@@ -192,7 +192,7 @@ async function syncCatalogueLive(d: Db) {
     for (const p of products) {
       await tx.query(
         `insert into ${t("live", "products")} (id, title, handle, status, image_url, option_names, product_type, removed, synced_at)
-         values ($1, $2, $3, $4, $5, $6, $7, false, now())
+         values ($1, $2, $3, $4, $5, $6::text::jsonb, $7, false, now())
          on conflict (id) do update set title = excluded.title, handle = excluded.handle, status = excluded.status,
            product_type = excluded.product_type,
            image_url = excluded.image_url, option_names = excluded.option_names, removed = false, synced_at = now()`,
@@ -214,7 +214,7 @@ async function syncCatalogueLive(d: Db) {
       await tx.query(
         `insert into ${t("live", "variants")}
            (id, product_id, title, selected_options, sku, inventory_item_id, tracked, position, price, removed, synced_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, now())
+         values ($1, $2, $3, $4::text::jsonb, $5, $6, $7, $8, $9, false, now())
          on conflict (id) do update set product_id = excluded.product_id, title = excluded.title,
            selected_options = excluded.selected_options, sku = excluded.sku,
            inventory_item_id = excluded.inventory_item_id, tracked = excluded.tracked,

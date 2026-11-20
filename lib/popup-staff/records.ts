@@ -36,6 +36,18 @@ export type CatProduct = {
   variants: CatVariant[];
 };
 
+/** jsonb that an older sync stored as a JSON string: parse it once more. */
+function asJson<T>(v: unknown, fallback: T): T {
+  if (typeof v === "string") {
+    try {
+      return JSON.parse(v) as T;
+    } catch {
+      return fallback;
+    }
+  }
+  return (v ?? fallback) as T;
+}
+
 export async function readCatalogue(d: Db, space: Space) {
   const [s] = await d.query<{ location_id: string | null }>(`select location_id from ${t(space, "settings")} where id`);
   const products = await d.query<{
@@ -72,9 +84,10 @@ export async function readCatalogue(d: Db, space: Space) {
     const list = byProduct.get(v.product_id) ?? [];
     list.push({
       id: v.id,
+      // (asJson below copes with options stored as a JSON string by an older sync.)
       productId: v.product_id,
       title: v.title,
-      options: v.selected_options,
+      options: asJson(v.selected_options, []),
       sku: v.sku,
       state: v.state ?? "unknown",
       available: v.state === "stocked" ? v.available : null,
@@ -87,7 +100,7 @@ export async function readCatalogue(d: Db, space: Space) {
     id: p.id,
     title: p.title,
     imageUrl: p.image_url,
-    optionNames: p.option_names,
+    optionNames: asJson(p.option_names, []),
     productType: p.product_type,
     variants: byProduct.get(p.id) ?? [],
   }));

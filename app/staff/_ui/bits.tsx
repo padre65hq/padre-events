@@ -44,7 +44,7 @@ export function stockText(v: CatVariant): { text: string; tone: "ok" | "zero" | 
 
 export function variantLabel(v: CatVariant): string {
   if (v.title === "Default Title") return "One size";
-  return v.options.map((o) => o.value).join(" · ") || v.title;
+  return (Array.isArray(v.options) ? v.options.map((o) => o.value).join(" · ") : "") || v.title;
 }
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });

@@ -323,14 +323,14 @@ async function writeCatalogue(d: Db) {
   for (const p of PRODUCTS) {
     await d.query(
       `insert into ${t("demo", "products")} (id, title, handle, status, image_url, option_names, product_type, removed, synced_at)
-       values ($1, $2, $3, 'ACTIVE', null, $4, $5, false, now())
+       values ($1, $2, $3, 'ACTIVE', null, $4::text::jsonb, $5, false, now())
        on conflict (id) do update set title = excluded.title, product_type = excluded.product_type, removed = false, synced_at = now()`,
       [pid(p.key), p.title, `sample-${p.key}`, JSON.stringify(p.options), p.type],
     );
     for (const [i, v] of p.variants.entries()) {
       await d.query(
         `insert into ${t("demo", "variants")} (id, product_id, title, selected_options, sku, tracked, position, price, synced_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, now())
+         values ($1, $2, $3, $4::text::jsonb, $5, $6, $7, $8, now())
          on conflict (id) do update set title = excluded.title, price = excluded.price, removed = false, synced_at = now()`,
         [
           vid(p.key, v.opts),

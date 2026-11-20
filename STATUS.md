@@ -20,6 +20,8 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Tiles (20 Nov 2026, late): Stock and Customer Details choose by picture tiles; Customer Details goes Type > Product > Size, and the size is saved and sent to the Shopify note. Tested locally (size, no size, wrong size refused), deployed
 
+- Fixed (20 Nov 2026, late): live product pages crashed because the live database had size options saved as text (the Postgres driver double-encoded the JSON); repaired 134 sizes / 38 products, saving now casts ::text::jsonb (proven on the live driver), reading tolerates old rows, and a signed-out phone now goes to the password screen instead of a removed page. Deployed
+
 ## In progress
 - (none)
 
