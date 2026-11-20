@@ -38,6 +38,22 @@ checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
 - Tests: `npm run social:test`. Schema to Supabase: `npm run social:migrate`.
 - Vercel team is on Hobby (non-commercial terms) — raised with Daniel, not changed.
 
+## Pop-up staff tool — events.padre65.com/staff
+
+Phone app for the pop-up (redesigned 20 Nov 2026): one shared view with three
+buttons — Stock (category → product → sizes, box dots, Request), Customer
+Details (simple form) and Requests (open-request alert on every screen).
+Open to anyone with the normal link (Daniel, 20 Nov 2026), with a per-connection cap
+on sends. Only `/staff/setup` and the customer CSV need a device set up once via
+`/staff/unlock#<STAFF_DEVICE_KEY>`. Read `docs/popup-staff/SETUP.md`.
+
+- Code: `app/staff/` (pages, `_ui/`, `api/`), `lib/popup-staff/`, migrations in
+  `db/popup-staff/migrations/` applied to two schemas, `staff` (live) and
+  `staff_demo` (demo). Shares Social's database connection and secrets.
+- Shopify is read-only (Admin API 2026-10). Phones read the app's cache;
+  Supabase pg_cron hits `/staff/api/cron` once a minute while "Pop-up active".
+- Tests: `npm run staff:test`. Schema: `npm run staff:migrate`.
+
 ## Padre65 Club — club.padre65.com
 
 `public/club/index.html` — one static page, built from board 17 ("Night

@@ -1,3 +1,6 @@
 # vercel deploy from the CLI does not read .gitignore. Keep local-only data out
 # of every upload: the Social demo database, demo codes and local secrets.
 .social-data
+
+# Local Shopify keys for the staff app: never upload.
+.env.local

@@ -184,3 +184,11 @@ export function safeEqualStr(a: string, b: string): boolean {
 export function randomId(): string {
   return crypto.randomUUID();
 }
+
+/**
+ * Deterministic keyed hash under its own derived key. Used by the pop-up staff
+ * tool to look a staff code up without storing it.
+ */
+export function keyedHash(purpose: string, value: string): string {
+  return createHmac("sha256", subkey(`keyed:${purpose}`)).update(value).digest("base64url");
+}

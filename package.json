@@ -12,7 +12,9 @@
     "sheet:header": "node scripts/write-sheet-header.mjs",
     "sheet:check": "node scripts/inspect-sheet.mjs",
     "social:test": "node --test lib/social/*.test.ts",
-    "social:migrate": "node scripts/social-migrate.mjs"
+    "social:migrate": "node scripts/social-migrate.mjs",
+    "staff:test": "node --test lib/popup-staff/*.test.ts",
+    "staff:migrate": "node scripts/staff-migrate.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.10",

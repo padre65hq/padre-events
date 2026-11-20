@@ -26,7 +26,8 @@ const csp = [
   // The popup page draws its map from OpenStreetMap raster tiles, so that one
   // host — and only that host — is allowed as an image source. Everything else
   // stays same-origin.
-  `img-src 'self' data: blob: https://tile.openstreetmap.org${r2Origin}`,
+  // cdn.shopify.com: product thumbnails in the pop-up staff tool (/staff).
+  `img-src 'self' data: blob: https://tile.openstreetmap.org https://cdn.shopify.com${r2Origin}`,
   "media-src 'self'",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
@@ -155,6 +156,21 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/event",
+        headers: [
+          { key: "Cache-Control", value: "no-store, private, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        // Pop-up staff tool: private to signed-in staff, never cached or indexed.
+        source: "/staff/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store, private, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/staff",
         headers: [
           { key: "Cache-Control", value: "no-store, private, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
