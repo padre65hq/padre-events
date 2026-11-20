@@ -43,9 +43,11 @@ checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
 Phone app for the pop-up (redesigned 20 Nov 2026): one shared view with three
 buttons — Stock (category → product → sizes, box dots, Request), Customer
 Details (simple form) and Requests (open-request alert on every screen).
-Open to anyone with the normal link (Daniel, 20 Nov 2026), with a per-connection cap
-on sends. Only `/staff/setup` and the customer CSV need a device set up once via
-`/staff/unlock#<STAFF_DEVICE_KEY>`. Read `docs/popup-staff/SETUP.md`.
+One shared password (`STAFF_PASSWORD`, in the keys file and Vercel), entered once
+per phone, unlocks everything including `/staff/setup` and the customer CSV
+(Daniel, 20 Nov 2026). The old `/staff/unlock#<STAFF_DEVICE_KEY>` link still works.
+Per-connection caps on sends. Product pages have Register Customer Interest (red)
+and Does Not Fit (ink), which presets the form. Read `docs/popup-staff/SETUP.md`.
 
 - Code: `app/staff/` (pages, `_ui/`, `api/`), `lib/popup-staff/`, migrations in
   `db/popup-staff/migrations/` applied to two schemas, `staff` (live) and

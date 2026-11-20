@@ -5,7 +5,7 @@ import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 
 import { HttpError } from "@/lib/social/http";
-import { hashToken, keyedHash, newSessionToken, randomId } from "@/lib/social/secrets";
+import { hashToken, keyedHash, newSessionToken, randomId, safeEqualStr } from "@/lib/social/secrets";
 
 import { sdb, t, type Db, type Space } from "./db";
 import { TEAM_ID } from "./demo";
@@ -114,16 +114,17 @@ export async function ensureTeam(d: Db, space: Space) {
 }
 
 /**
- * Stock, Customer Details and Requests are open to anyone with the normal
- * link (Daniel's decision, 20 Nov 2026): no device setup needed. Setup and the
- * customer download still use requireStaff(), so they need a set-up device.
+ * Since 20 Nov 2026 (evening) the whole app is behind one shared password
+ * (STAFF_PASSWORD), entered once per phone. Kept as its own function so the
+ * day-to-day routes read clearly; it is now the same check as requireStaff().
  */
 export async function openAccess(): Promise<Staff> {
-  const s = await currentStaff();
-  if (s) return s;
-  const space = defaultSpace();
-  await ensureTeam(await sdb(), space);
-  return { space, staffId: TEAM_ID, name: "Pop-up team", role: "staff", preferredView: "foh" };
+  return requireStaff();
+}
+
+export function passwordMatches(given: string): boolean {
+  const expected = process.env.STAFF_PASSWORD;
+  return Boolean(expected) && safeEqualStr(given, expected!);
 }
 
 /**

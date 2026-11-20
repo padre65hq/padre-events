@@ -183,9 +183,17 @@ function ProductView({ product, boxes }: { product: CatProduct; boxes: Map<strin
         ))}
       </ul>
 
-      <Link href={`/staff/customer?p=${encodeURIComponent(product.id)}`} className="sr-btn sr-btn--primary">
-        Register Customer Interest
-      </Link>
+      <div className="sr-pair">
+        <Link href={`/staff/customer?p=${encodeURIComponent(product.id)}`} className="sr-btn sr-btn--primary">
+          Register Customer Interest
+        </Link>
+        <Link
+          href={`/staff/customer?p=${encodeURIComponent(product.id)}&kind=didnt_fit`}
+          className="sr-btn sr-btn--dark"
+        >
+          Does Not Fit
+        </Link>
+      </div>
     </article>
   );
 }

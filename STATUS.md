@@ -16,6 +16,8 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Staff app opened up (20 Nov 2026, evening): normal link works with no setup for Stock / Customer Details / Requests; per-connection caps on sends (tested: 60 requests then 429); Setup and customer CSV still need the phone setup link. Deployed and checked live
 
+- Staff app password + Does Not Fit button (20 Nov 2026, late): whole app behind STAFF_PASSWORD (once per phone); black Does Not Fit button presets the form. Deployed; checked live (locked without, 401 on wrong, works with right)
+
 ## In progress
 - (none)
 

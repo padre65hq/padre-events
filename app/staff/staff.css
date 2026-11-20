@@ -728,3 +728,30 @@ select.sr-input {
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+/* Product page: two actions, the second in ink so the two can't be confused. */
+.sr-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sr-pair > .sr-btn {
+  width: 100%;
+}
+.sr-btn--dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff !important;
+}
+
+/* Password screen */
+.sr-gate {
+  width: 100%;
+  max-width: 320px;
+  text-align: left;
+}
+.sr-gate__input {
+  text-align: center;
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+}

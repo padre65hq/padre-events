@@ -48,7 +48,20 @@ POS UI extensions and into the admin's POS editor. There is no supported way
 to open the POS app from a browser page. Per the brief, the button is left
 out: staff switch to Shopify POS themselves. Setup says so.
 
-## Access (changed again 20 Nov 2026, evening)
+## Access: password (latest, 20 Nov 2026)
+
+The whole app now sits behind one password (`STAFF_PASSWORD`; Daniel chose
+it, and it's stored in the keys file and in Vercel, not in code). Each phone
+enters it once and stays signed in for a year. Wrong guesses are capped at 8
+per connection per 15 minutes, and 60 across everyone. Once signed in, Setup
+and the customer download work too. The private setup link still works as
+an alternative. The per-connection caps on sends stay.
+
+Product pages have two buttons: **Register Customer Interest** (red) and
+**Does Not Fit** (ink), which opens Customer Details preset to "Did not fit"
+with the item chosen.
+
+## Access (earlier the same day, superseded)
 
 Daniel asked for the normal link to just work. **Stock, Customer Details and
 Requests are open to anyone with events.padre65.com/staff**: no device setup.

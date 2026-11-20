@@ -25,9 +25,12 @@ const KINDS: { value: Kind; label: string }[] = [
 const blank = { firstName: "", lastName: "", email: "", phone: "", instagram: "", notes: "" };
 
 function Customer() {
-  const fromItem = useSearchParams().get("p");
+  const params = useSearchParams();
+  const fromItem = params.get("p");
+  // "Does Not Fit" on a product arrives with kind=didnt_fit.
+  const startKind: Kind = params.get("kind") === "didnt_fit" ? "didnt_fit" : "interested";
   const { data } = useCatalogue();
-  const [kind, setKind] = useState<Kind>("interested");
+  const [kind, setKind] = useState<Kind>(startKind);
   const [productId, setProductId] = useState(fromItem ?? "");
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
