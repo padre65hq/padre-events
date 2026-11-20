@@ -18,6 +18,8 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Staff app password + Does Not Fit button (20 Nov 2026, late): whole app behind STAFF_PASSWORD (once per phone); black Does Not Fit button presets the form. Deployed; checked live (locked without, 401 on wrong, works with right)
 
+- Tiles (20 Nov 2026, late): Stock and Customer Details choose by picture tiles; Customer Details goes Type > Product > Size, and the size is saved and sent to the Shopify note. Tested locally (size, no size, wrong size refused), deployed
+
 ## In progress
 - (none)
 

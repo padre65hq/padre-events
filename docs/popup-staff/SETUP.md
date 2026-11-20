@@ -48,6 +48,18 @@ POS UI extensions and into the admin's POS editor. There is no supported way
 to open the POS app from a browser page. Per the brief, the button is left
 out: staff switch to Shopify POS themselves. Setup says so.
 
+## Tiles (20 Nov 2026, late)
+
+- **Stock** chooses with picture tiles: Type, then Product (or style), then
+  Colour where a style has several. Each tile shows a product shot, the name
+  and the price. The sizes page stays as rows, with stock and Request.
+- **Customer Details** picks the item the same way: Type tiles, Product
+  tiles, then **Size** tiles plus "Not sure". The size is saved
+  (`variant_id` / `variant_title`) and appears in the Shopify note as
+  "Size: …". From a product page (either button) it opens straight on the
+  sizes, with "Change" to go back.
+- The shared code is in `app/staff/_ui/tiles.tsx`.
+
 ## Access: password (latest, 20 Nov 2026)
 
 The whole app now sits behind one password (`STAFF_PASSWORD`; Daniel chose

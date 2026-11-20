@@ -6,6 +6,16 @@ import { Suspense, useMemo, useRef, useState } from "react";
 
 import { BoxDot, priceOf, stockText, Thumb, variantLabel } from "../../_ui/bits";
 import { useCatalogue, type Box, type CatProduct, type CatVariant } from "../../_ui/catalogue";
+import {
+  categoriesOf,
+  categoryOf,
+  colourOf,
+  coverOf,
+  familiesOf,
+  familyOf,
+  Tile,
+  TileGrid,
+} from "../../_ui/tiles";
 import { api, ApiError, clock, newKey } from "../../_ui/client";
 
 export default function StockPage() {
@@ -16,8 +26,6 @@ export default function StockPage() {
   );
 }
 
-const OTHER = "Other";
-const categoryOf = (p: CatProduct) => p.productType?.trim() || OTHER;
 const href = (c?: string | null, p?: string | null, f?: string | null) => {
   const sp = new URLSearchParams();
   if (c) sp.set("c", c);
@@ -25,14 +33,6 @@ const href = (c?: string | null, p?: string | null, f?: string | null) => {
   if (p) sp.set("p", p);
   return `/staff/stock${sp.size ? `?${sp}` : ""}`;
 };
-
-/**
- * Colours are separate products named "Famara Tee - Marl Grey", so the part
- * before the dash is the style and the rest is the colour.
- */
-const SPLIT = /\s+[-–—]\s+/;
-const familyOf = (p: CatProduct) => p.title.split(SPLIT)[0].trim();
-const colourOf = (p: CatProduct) => p.title.split(SPLIT).slice(1).join(" – ").trim() || p.title;
 
 /** Category → style → colour → sizes. Each step is one tap; a style with one colour skips a step. */
 function Stock() {
@@ -72,9 +72,7 @@ function Stock() {
     );
   }
 
-  const categories = [...new Set(data.products.map(categoryOf))].sort((a, b) =>
-    a === OTHER ? 1 : b === OTHER ? -1 : a.localeCompare(b),
-  );
+  const categories = categoriesOf(data.products);
   // One category only: go straight to its products.
   const cat = c ?? (categories.length === 1 ? categories[0] : null);
 
@@ -83,15 +81,12 @@ function Stock() {
       <>
         <h1 className="sr-title">Stock</h1>
         {stale}
-        <ul className="sr-choices">
-          {categories.map((name) => (
-            <li key={name}>
-              <Link href={href(name)} className="sr-choice">
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TileGrid>
+          {categories.map((name) => {
+            const items = data.products.filter((p) => categoryOf(p) === name);
+            return <Tile key={name} href={href(name)} title={name} image={coverOf(items)} />;
+          })}
+        </TileGrid>
       </>
     );
   }
@@ -108,23 +103,15 @@ function Stock() {
         </Link>
         <h1 className="sr-title">{fam}</h1>
         {stale}
-        <ul className="sr-choices">
+        <TileGrid>
           {colours.map((p) => (
-            <li key={p.id}>
-              <Link href={href(cat, p.id)} className="sr-choice sr-choice--product">
-                <Thumb product={p} size={48} />
-                <span className="sr-grow">{colourOf(p)}</span>
-                <span className="sr-price">{priceOf(p)}</span>
-              </Link>
-            </li>
+            <Tile key={p.id} href={href(cat, p.id)} title={colourOf(p)} sub={priceOf(p)} image={p.imageUrl} />
           ))}
-        </ul>
+        </TileGrid>
       </>
     );
   }
 
-  const families = new Map<string, CatProduct[]>();
-  for (const p of inCat) families.set(familyOf(p), [...(families.get(familyOf(p)) ?? []), p]);
   return (
     <>
       {categories.length > 1 && (
@@ -134,25 +121,17 @@ function Stock() {
       )}
       <h1 className="sr-title">{cat}</h1>
       {stale}
-      <ul className="sr-choices">
-        {[...families.entries()]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([name, items]) => (
-            <li key={name}>
-              <Link
-                href={items.length > 1 ? href(cat, null, name) : href(cat, items[0].id)}
-                className="sr-choice sr-choice--product"
-              >
-                <Thumb product={items[0]} size={48} />
-                <span className="sr-grow">
-                  {items.length > 1 ? name : items[0].title}
-                  {items.length > 1 && <span className="sr-sub">{items.length} colours</span>}
-                </span>
-                <span className="sr-price">{priceOf(items[0])}</span>
-              </Link>
-            </li>
-          ))}
-      </ul>
+      <TileGrid>
+        {familiesOf(inCat).map(([name, items]) => (
+          <Tile
+            key={name}
+            href={items.length > 1 ? href(cat, null, name) : href(cat, items[0].id)}
+            title={items.length > 1 ? name : items[0].title}
+            sub={items.length > 1 ? `${items.length} colours · ${priceOf(items[0]) ?? ""}` : priceOf(items[0])}
+            image={coverOf(items)}
+          />
+        ))}
+      </TileGrid>
     </>
   );
 }

@@ -225,6 +225,8 @@ export const InterestCreate = z
     clientKey: z.uuid(),
     kind: z.enum(["interested", "didnt_fit", "general"]),
     productId: z.string().max(100).nullish().transform((v) => v || null),
+    // Optional: the size can be left as "Not sure".
+    variantId: z.string().max(100).nullish().transform((v) => v || null),
     firstName: opt(60),
     lastName: opt(60),
     email: opt(254).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "email"),
@@ -233,6 +235,7 @@ export const InterestCreate = z
     notes: opt(2000),
   })
   .refine((v) => v.kind === "general" || v.productId, "product");
+// (variantId without productId is rejected by productSnapshot.)
 
 const SIMPLE_NEXT_ACTION = {
   interested: "Contact customer about purchase",
@@ -241,13 +244,14 @@ const SIMPLE_NEXT_ACTION = {
 } as const;
 
 export async function createInterest(d: Db, s: Staff, input: z.infer<typeof InterestCreate>) {
-  const snap = input.productId ? await productSnapshot(d, s.space, input.productId, null) : null;
+  const variantId = input.kind === "general" ? null : input.variantId;
+  const snap = input.productId ? await productSnapshot(d, s.space, input.productId, variantId) : null;
   const name = [input.firstName, input.lastName].filter(Boolean).join(" ") || null;
   await d.query(
     `insert into ${t(s.space, "enquiries")}
       (id, client_key, kind, product_id, product_title, first_name, last_name, customer_name, email, phone,
-       instagram, notes, due_date, next_action, created_by, updated_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$15)
+       instagram, notes, due_date, next_action, created_by, updated_by, variant_id, variant_title)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$15,$16,$17)
      on conflict (client_key) do nothing`,
     [
       randomUUID(),
@@ -265,6 +269,8 @@ export async function createInterest(d: Db, s: Staff, input: z.infer<typeof Inte
       nextLondonDay(),
       SIMPLE_NEXT_ACTION[input.kind],
       s.staffId,
+      variantId,
+      snap?.variantTitle ?? null,
     ],
   );
   const [row] = await d.query<{ id: string }>(`select id from ${t(s.space, "enquiries")} where client_key = $1`, [

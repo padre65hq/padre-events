@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 
-import { useCatalogue } from "../../_ui/catalogue";
+import { Thumb, variantLabel } from "../../_ui/bits";
+import { useCatalogue, type CatProduct } from "../../_ui/catalogue";
+import { categoriesOf, categoryOf, coverOf, Tile, TileGrid } from "../../_ui/tiles";
 import { api, ApiError, newKey, useUnsavedGuard } from "../../_ui/client";
 
 export default function CustomerPage() {
@@ -32,6 +34,7 @@ function Customer() {
   const { data } = useCatalogue();
   const [kind, setKind] = useState<Kind>(startKind);
   const [productId, setProductId] = useState(fromItem ?? "");
+  const [variantId, setVariantId] = useState("");
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,15 +44,6 @@ function Customer() {
 
   const dirty = !done && (Object.values(f).some((v) => v.trim()) || productId !== (fromItem ?? ""));
   useUnsavedGuard(dirty && !busy);
-
-  const groups = useMemo(() => {
-    const m = new Map<string, { id: string; title: string }[]>();
-    for (const p of data?.products ?? []) {
-      const c = p.productType?.trim() || "Other";
-      m.set(c, [...(m.get(c) ?? []), { id: p.id, title: p.title }]);
-    }
-    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [data]);
 
   const needsItem = kind !== "general";
   const set = (k: keyof typeof blank) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -62,7 +56,13 @@ function Customer() {
     setError(null);
     try {
       await api("/staff/api/enquiries", {
-        body: { clientKey: key.current, kind, productId: needsItem ? productId : null, ...f },
+        body: {
+          clientKey: key.current,
+          kind,
+          productId: needsItem ? productId : null,
+          variantId: needsItem && variantId ? variantId : null,
+          ...f,
+        },
       });
       setDone(true);
     } catch (err) {
@@ -118,29 +118,23 @@ function Customer() {
       </label>
 
       {needsItem && (
-        <label className="sr-field">
-          <span>Item</span>
-          <select
-            className="sr-input"
-            value={data ? productId : ""}
-            disabled={!data}
-            onChange={(e) => setProductId(e.target.value)}
-            required
-          >
-            <option value="" disabled>
-              {data ? "Choose an item" : "Loading…"}
-            </option>
-            {groups.map(([cat, items]) => (
-              <optgroup key={cat} label={cat}>
-                {items.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <fieldset className="sr-field sr-fieldset">
+          <legend>Item</legend>
+          {data ? (
+            <ItemPicker
+              products={data.products}
+              productId={productId}
+              variantId={variantId}
+              onProduct={(id) => {
+                setProductId(id);
+                setVariantId("");
+              }}
+              onVariant={setVariantId}
+            />
+          ) : (
+            <p className="sr-muted">Loading…</p>
+          )}
+        </fieldset>
       )}
 
       <label className="sr-field">
@@ -194,5 +188,89 @@ function Customer() {
         {busy ? "Saving…" : "Submit"}
       </button>
     </form>
+  );
+}
+
+/**
+ * Type → Product → Size, one tap each. Arriving from a product page starts at
+ * the sizes. The size is optional ("Not sure").
+ */
+function ItemPicker({
+  products,
+  productId,
+  variantId,
+  onProduct,
+  onVariant,
+}: {
+  products: CatProduct[];
+  productId: string;
+  variantId: string;
+  onProduct: (id: string) => void;
+  onVariant: (id: string) => void;
+}) {
+  const product = products.find((p) => p.id === productId) ?? null;
+  const [type, setType] = useState<string | null>(product ? categoryOf(product) : null);
+
+  if (product) {
+    return (
+      <div className="sr-stack sr-stack--tight">
+        <div className="sr-chosen">
+          <Thumb product={product} size={48} />
+          <span className="sr-grow">{product.title}</span>
+          <button
+            type="button"
+            className="sr-link"
+            onClick={() => {
+              setType(categoryOf(product));
+              onProduct("");
+            }}
+          >
+            Change
+          </button>
+        </div>
+        <span className="sr-small sr-muted">Size</span>
+        <TileGrid small>
+          {product.variants.map((v) => (
+            <Tile
+              key={v.id}
+              plain
+              title={variantLabel(v)}
+              selected={variantId === v.id}
+              onClick={() => onVariant(variantId === v.id ? "" : v.id)}
+            />
+          ))}
+          <Tile plain title="Not sure" selected={!variantId} onClick={() => onVariant("")} />
+        </TileGrid>
+      </div>
+    );
+  }
+
+  if (type) {
+    const items = products.filter((p) => categoryOf(p) === type);
+    return (
+      <div className="sr-stack sr-stack--tight">
+        <button type="button" className="sr-back" onClick={() => setType(null)}>
+          ‹ {type}
+        </button>
+        <TileGrid>
+          {items.map((p) => (
+            <Tile key={p.id} title={p.title} image={p.imageUrl} onClick={() => onProduct(p.id)} />
+          ))}
+        </TileGrid>
+      </div>
+    );
+  }
+
+  return (
+    <TileGrid>
+      {categoriesOf(products).map((name) => (
+        <Tile
+          key={name}
+          title={name}
+          image={coverOf(products.filter((p) => categoryOf(p) === name))}
+          onClick={() => setType(name)}
+        />
+      ))}
+    </TileGrid>
   );
 }

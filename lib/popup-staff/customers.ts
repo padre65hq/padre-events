@@ -27,6 +27,7 @@ type Row = {
   id: string;
   kind: string;
   product_title: string | null;
+  variant_title: string | null;
   first_name: string | null;
   last_name: string | null;
   email: string | null;
@@ -69,6 +70,7 @@ export function noteFor(r: Row, extra: string[] = []): string {
     `Pop-up enquiry · ${when(new Date(r.created_at))}`,
     `Reason: ${REASON[r.kind] ?? r.kind}`,
     r.product_title ? `Item: ${r.product_title}` : null,
+    r.variant_title ? `Size: ${r.variant_title === "Default Title" ? "One size" : r.variant_title}` : null,
     r.instagram ? `Instagram: ${r.instagram}` : null,
     ...extra,
     r.notes ? `Notes: ${r.notes}` : null,
@@ -171,7 +173,7 @@ async function upsert(r: Row): Promise<string> {
 }
 
 const SELECT = (space: Space) =>
-  `select id, kind, product_title, first_name, last_name, email, phone, instagram, notes, created_at
+  `select id, kind, product_title, variant_title, first_name, last_name, email, phone, instagram, notes, created_at
      from ${t(space, "enquiries")}`;
 
 /** Sends one submission. Safe to call twice: a sent submission is left alone. */
