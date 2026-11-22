@@ -52,8 +52,10 @@ and Does Not Fit (ink), which presets the form. Read `docs/popup-staff/SETUP.md`
 - Code: `app/staff/` (pages, `_ui/`, `api/`), `lib/popup-staff/`, migrations in
   `db/popup-staff/migrations/` applied to two schemas, `staff` (live) and
   `staff_demo` (demo). Shares Social's database connection and secrets.
-- Shopify is read-only (Admin API 2026-10). Phones read the app's cache;
-  Supabase pg_cron hits `/staff/api/cron` once a minute while "Pop-up active".
+- Shopify: products read-only, customers write (Admin API 2026-10). Phones read
+  the app's cache. Supabase pg_cron hits `/staff/api/cron` every minute; with
+  "Pop-up active" left on (since 22 Nov 2026) stock refreshes every minute and
+  products/prices every hour, continuously.
 - Tests: `npm run staff:test`. Schema: `npm run staff:migrate`.
 
 ## Padre65 Club — club.padre65.com

@@ -22,6 +22,8 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Fixed (20 Nov 2026, late): live product pages crashed because the live database had size options saved as text (the Postgres driver double-encoded the JSON); repaired 134 sizes / 38 products, saving now casts ::text::jsonb (proven on the live driver), reading tolerates old rows, and a signed-out phone now goes to the password screen instead of a removed page. Deployed
 
+- Always live (22 Nov 2026): Pop-up active left on, so stock refreshes every minute continuously; products/prices/photos refresh hourly in the same run. Verified live (16:11, 16:13, 16:14)
+
 ## In progress
 - (none)
 

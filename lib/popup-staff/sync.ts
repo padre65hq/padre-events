@@ -119,6 +119,14 @@ export async function refreshIfDue(space: Space): Promise<"ran" | "not_due"> {
   const d = await sdb();
   if (!(await takeLease(d, space, true))) return "not_due";
   try {
+    // Once an hour the minute run also picks up new products, prices and
+    // photos, so nobody has to press "Sync products + stock".
+    const [cat] = await d.query<{ due: boolean }>(
+      `select (catalogue_synced_at is null or catalogue_synced_at < now() - interval '60 minutes')
+              and (catalogue_error_at is null or catalogue_error_at < now() - interval '15 minutes') as due
+         from ${t(space, "settings")} where id`,
+    );
+    if (cat?.due) await runCatalogue(d, space);
     await runStock(d, space);
   } finally {
     await releaseLease(d, space);

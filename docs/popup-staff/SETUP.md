@@ -48,6 +48,26 @@ POS UI extensions and into the admin's POS editor. There is no supported way
 to open the POS app from a browser page. Per the brief, the button is left
 out: staff switch to Shopify POS themselves. Setup says so.
 
+## Always live (22 Nov 2026)
+
+At Daniel's request the app is now continuously live, not just on pop-up
+days:
+- **Pop-up active is left on**, so stock refreshes from Shopify every
+  minute, all the time.
+- **Products, prices and photos refresh once an hour** in the same minute
+  run (`refreshIfDue` in `lib/popup-staff/sync.ts`), so new products appear
+  without anyone pressing "Sync products + stock". After a failure it waits
+  15 minutes before trying again.
+- **To pause it**, turn Pop-up active off in Setup.
+- **Load on Shopify:** about one small read a minute, plus one larger read
+  an hour.
+- **Load on Vercel:** about 43,000 calls a month, the same number as before
+  (the timer already ran every minute).
+
+Verified live: the first run synced products and stock at 16:11 (all 134
+sizes, with options stored correctly), then stock refreshed again at 16:13
+and 16:14.
+
 ## Tiles (20 Nov 2026, late)
 
 - **Stock** chooses with picture tiles: Type, then Product (or style), then
