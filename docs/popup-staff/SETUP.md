@@ -48,6 +48,25 @@ POS UI extensions and into the admin's POS editor. There is no supported way
 to open the POS app from a browser page. Per the brief, the button is left
 out: staff switch to Shopify POS themselves. Setup says so.
 
+## Grouping by the shop's collections (24 Nov 2026)
+
+Stock and Customer Details group products by the shop's own **type
+collections** (`groupOf` in `lib/popup-staff/shopify.ts`). These are the
+same groups as the website: T Shirts 12, Caps 7, Foulards 6, Outerwear 6,
+Tracksuits 4 and Jeans 3, covering all 38 active products, with none left
+under Other.
+
+- **Skipped collections:** All Products, Homepage, empty ones, and seasons
+  ("Spring '26").
+- **Fallback:** Shopify's category is used only for a product in no type
+  collection.
+- **Why:** Shopify's category had three tees uncategorised, and named the
+  tracksuits "Loungewear Bottoms".
+- **Changes from before:** Hoodies and Jackets are now one group,
+  **Outerwear**, matching the collection.
+- **New products:** add a product to the right collection in Shopify, and
+  the hourly sync places it.
+
 ## Always live (22 Nov 2026)
 
 At Daniel's request the app is now continuously live, not just on pop-up

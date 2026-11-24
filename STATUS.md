@@ -24,6 +24,8 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Always live (22 Nov 2026): Pop-up active left on, so stock refreshes every minute continuously; products/prices/photos refresh hourly in the same run. Verified live (16:11, 16:13, 16:14)
 
+- Grouping fixed (24 Nov 2026): products grouped by the shop's type collections (T Shirts 12, Caps 7, Foulards 6, Outerwear 6, Tracksuits 4, Jeans 3); nothing under Other. Live re-synced and verified
+
 ## In progress
 - (none)
 
@@ -33,7 +35,6 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 - Commit the staff tool (currently uncommitted files in app/staff, lib/popup-staff, db/popup-staff, docs/popup-staff)
 
 ## Blockers / open decisions
-- Shopify categories missing on Famara Tee, Vice//Virtue Tee, Club Long Sleeve (and 4 drafts): they show under "Other" until set in Shopify. "Loungewear Bottoms" (Club Tracksuit/Shorts) is Shopify's name
 - .env.local holds the Shopify keys for local runs (git-ignored, in .vercelignore)
 - Superclarendon: no licensed webfont file, so iPhones show the Sanchez fallback — needs a .woff2 if it must match exactly
 - "Thank you / Your details have been saved" on the customer form is new wording — Daniel to confirm or supply published copy

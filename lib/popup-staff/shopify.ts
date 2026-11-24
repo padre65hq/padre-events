@@ -154,7 +154,7 @@ export const LOCATIONS_QUERY = /* GraphQL */ `
 
 export const PRODUCTS_QUERY = /* GraphQL */ `
   query PopupProducts($after: String) {
-    products(first: 100, after: $after, query: "status:active") {
+    products(first: 50, after: $after, query: "status:active") {
       nodes {
         id
         title
@@ -162,6 +162,7 @@ export const PRODUCTS_QUERY = /* GraphQL */ `
         status
         productType
         category { name }
+        collections(first: 10) { nodes { title } }
         options { name }
         featuredMedia { preview { image { url } } }
       }
@@ -209,6 +210,7 @@ export type ShopifyProduct = {
   title: string;
   productType: string;
   category: { name: string } | null;
+  collections: { nodes: { title: string }[] };
   handle: string;
   status: string;
   options: { name: string }[];
@@ -269,18 +271,31 @@ export async function fetchStock(locationId: string): Promise<StockLevel[]> {
 }
 
 /**
- * The group a product sits under in the app. The merchant's own product type
- * wins if set; otherwise Shopify's standard category, with two names changed
- * to match the shop's own words.
+ * The group a product sits under in the app, in this order:
+ *  1. the merchant's own product type, if set;
+ *  2. the shop's own "type" collections (T Shirts, Caps, Foulards,
+ *     Outerwear, Jeans, Tracksuits…) — the same grouping as the website.
+ *     Collections that aren't a type are skipped: All Products, Homepage,
+ *     empty ones, and seasons ("Spring '26", "Summer 2027");
+ *  3. Shopify's standard category, with a few names matched to the shop's;
+ *  4. Other.
+ * A new type collection is picked up automatically on the next hourly sync.
  */
+const NOT_A_TYPE = [/^all\b/i, /home\s*page/i, /\b(spring|summer|autumn|fall|winter|ss|aw)\b/i, /'\d{2}\b/, /\b20\d{2}\b/, /^core collection$/i];
 const CATEGORY_NAMES: Record<string, string> = {
   "Baseball Caps": "Caps",
   "Scarves & Shawls": "Foulards",
+  "T-Shirts": "T Shirts",
   Uncategorized: "Other",
 };
-export function groupOf(p: Pick<ShopifyProduct, "productType" | "category">): string {
+export function groupOf(p: Pick<ShopifyProduct, "productType" | "category" | "collections">): string {
   const own = p.productType?.trim();
   if (own) return own;
+  const types = (p.collections?.nodes ?? [])
+    .map((c) => c.title.trim())
+    .filter((t) => t && !NOT_A_TYPE.some((re) => re.test(t)))
+    .sort((a, b) => a.localeCompare(b));
+  if (types.length) return types[0];
   const name = p.category?.name?.trim();
   return name ? (CATEGORY_NAMES[name] ?? name) : "Other";
 }
