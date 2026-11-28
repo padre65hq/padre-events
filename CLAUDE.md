@@ -85,6 +85,14 @@ and Does Not Fit (ink), which presets the form. Read `docs/popup-staff/SETUP.md`
 
 ## Padre65 Club — club.padre65.com
 
+**club.padre65.com/v2** (`public/club/v2/index.html`, 28 Nov 2026): the next version, beside
+the live one. Larger header links with icons; Sign in opens a pop-up on the page that uses
+the photos app's own sign-in (find your name, four-digit code: `/event/api/auth/lookup`,
+`/event/api/auth/login`), and the pill then shows the guest's name; Join the Club (red
+underlined text) opens a pop-up (name, email, Instagram optional, Request) that posts to
+`/event/api/requests`, so requests land in the photos admin; Event photos is a small box
+without a picture; no address. Wording is published copy or Daniel's own.
+
 `public/club/index.html` — one static page, built from board 17 ("Night
 Card") of the Club design canvas. Same deployment as events: a host rule in
 `next.config.ts` serves it at the root of club.padre65.com, and every other

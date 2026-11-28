@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
     const events = [{ type: "host" as const, value: "events.padre65.com" }];
     return [
       {
-        source: "/:path((?!club/|event(?:/|$)|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
+        source: "/:path((?!club/|v2(?:/|$)|event(?:/|$)|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
         has: club,
         destination: "https://events.padre65.com/:path",
         permanent: false,
@@ -106,6 +106,9 @@ const nextConfig: NextConfig = {
         // Must come before the root rule below, which would otherwise win.
         { source: "/", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/index.html" },
         { source: "/club", destination: "/club/index.html" },
+        // club.padre65.com/v2 (28 Nov 2026): the next version of the club page, beside the live one.
+        { source: "/v2", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/v2/index.html" },
+        { source: "/club/v2", destination: "/club/v2/index.html" },
         // The events.padre65.com front page is app/page.tsx (since 28 Nov 2026): it lists
         // what is switched on in the site index. The Kiez page stays at /kiez.
         { source: "/kiez", destination: "/kiez/index.html" },
