@@ -11,7 +11,7 @@ keys, passwords or guest data. Local copy: `C:\Claude Apps\Padre65\hq\padre-even
 (the old `events-popups\event-rsvp` address is a shortcut). HQ's auto-sync only fetches
 this repo, never auto-commits it.
 
-## Site index — events.padre65.com/index
+## Site index — events.padre65.com/site-index (/index forwards there)
 
 Every address on both domains, with a switch per address: hide (answers "not found"),
 forward somewhere else, or give it a new address (the old one forwards). Same password
@@ -24,7 +24,7 @@ as /admin. Search box and filters.
   migrations in `db/site/migrations/`, `npm run site:migrate` for Supabase). Applied by
   `proxy.ts` on every request, cached 20 seconds; if the database is unreachable the
   site behaves as if nothing were set.
-- `/index`, `/admin`, `/admin/login` and the index's own API can't be hidden or moved.
+- `/index`, `/site-index`, `/admin`, `/admin/login` and the index's own API can't be hidden or moved.
 - The front page (`app/page.tsx`) lists events-domain pages that are switched on. Its only
   words are the pages' own titles: no new copy.
 - 28 Nov clean-up, switched off (not deleted): Kiez door list + its API, club design

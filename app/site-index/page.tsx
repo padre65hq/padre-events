@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 /**
- * events.padre65.com/index — every address the events app answers on, on both
+ * events.padre65.com/site-index (and /index, which forwards here) — every address the events app answers on, on both
  * domains, with a switch to hide each one, forward it, or give it a new address.
  * Same password as /admin. The list itself is built from the code on every deploy
  * (scripts/site-index-build.mjs); the settings live in the database.
@@ -28,7 +28,7 @@ export const revalidate = 0;
 export default async function SiteIndexPage() {
   if (!isAdminConfigured()) redirect("/admin/login");
   const signedIn = verifySession((await cookies()).get(ADMIN_COOKIE)?.value);
-  if (!signedIn) redirect("/admin/login?next=/index");
+  if (!signedIn) redirect("/admin/login?next=/site-index");
 
   let settings: Awaited<ReturnType<typeof listSettings>> = [];
   let loadError = "";

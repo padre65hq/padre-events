@@ -71,7 +71,7 @@ export async function listSettings(): Promise<RouteSetting[]> {
 }
 
 /** Addresses that must always answer, so the index can never lock itself out. */
-export const PROTECTED = ["/index", "/admin", "/admin/login", "/api/admin/site", "/_next"];
+export const PROTECTED = ["/index", "/site-index", "/admin", "/admin/login", "/api/admin/site", "/_next"];
 
 export function isProtected(p: string): boolean {
   return PROTECTED.some((x) => p === x || p.startsWith(x + "/"));

@@ -19,6 +19,10 @@ const ADMIN_COOKIE = "padre65_admin";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // events.padre65.com/index is the easy-to-remember address of the site index. Vercel
+  // treats /index as the front page, so the page itself lives at /site-index.
+  if (pathname === "/index") return NextResponse.redirect(new URL("/site-index", request.url), 307);
+
   const decision = await decide(hostOf(request.headers.get("host")), pathname);
   if (decision.type === "hide") {
     return new NextResponse(NOT_FOUND_HTML, {

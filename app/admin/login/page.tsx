@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  * reset — changing the variable and redeploying revokes every session.
  */
 export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const next = (await searchParams).next === "/index" ? "/index" : "";
+  const next = (await searchParams).next === "/site-index" ? "/site-index" : "";
   return (
     <main className={styles.loginShell} data-surface="dark">
       <div className={styles.loginCard}>

@@ -57,7 +57,7 @@ const AREA_ORDER = [
 
 const keyOf = (host: Host, path: string) => `${host} ${path}`;
 const isDynamic = (path: string) => path.includes(":");
-const PROTECTED = /^\/(index|admin|admin\/login|api\/admin\/site)(\/|$)/;
+const PROTECTED = /^\/(index|site-index|admin|admin\/login|api\/admin\/site)(\/|$)/;
 
 export default function IndexConsole({
   routes,

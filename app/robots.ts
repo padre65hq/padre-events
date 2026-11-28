@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/index", "/staff", "/event", "/api/", "/kiez-guestlist"],
+        disallow: ["/admin", "/index", "/site-index", "/staff", "/event", "/api/", "/kiez-guestlist"],
       },
     ],
   };

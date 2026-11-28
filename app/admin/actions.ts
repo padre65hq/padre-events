@@ -61,7 +61,7 @@ export async function signIn(
 
   // After signing in, go back to the page that asked for it. Only the site index
   // is allowed, so the form cannot be used to bounce people to another site.
-  redirect(formData.get("next") === "/index" ? "/index" : "/admin");
+  redirect(formData.get("next") === "/site-index" ? "/site-index" : "/admin");
 }
 
 export async function signOut(): Promise<void> {

@@ -47,7 +47,7 @@ export default function LoginForm({ next = "" }: { next?: string }) {
         </div>
       </fieldset>
 
-      {next === "/index" ? <input type="hidden" name="next" value="/index" /> : null}
+      {next === "/site-index" ? <input type="hidden" name="next" value="/site-index" /> : null}
       <SubmitButton />
     </form>
   );

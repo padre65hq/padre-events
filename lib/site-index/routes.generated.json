@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T14:16:45.762Z",
+ "builtAt": "2026-11-28T14:24:47.588Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -871,9 +871,9 @@
    "area": "Admin and signups",
    "title": "Site index — Padre65 Events",
    "host": "events",
-   "path": "/index",
+   "path": "/site-index",
    "kind": "tool",
-   "source": "app/index/page.tsx"
+   "source": "app/site-index/page.tsx"
   },
   {
    "area": "Pop-up staff app",

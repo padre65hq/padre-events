@@ -46,7 +46,7 @@ function hostOf(p) {
 }
 
 function kindOf(p) {
-  if (/^\/(admin|index)(\/|$)/.test(p) || /^\/staff(\/|$)/.test(p) || /^\/event\/admin(\/|$)/.test(p)) return "tool";
+  if (/^\/(admin|index|site-index)(\/|$)/.test(p) || /^\/staff(\/|$)/.test(p) || /^\/event\/admin(\/|$)/.test(p)) return "tool";
   return "page";
 }
 
@@ -65,7 +65,7 @@ const areaOf = (p) => (AREA.find(([re]) => re.test(p)) || [null, "Other"])[1];
 const routes = [];
 const add = (r) =>
   routes.push({
-    area: r.host === "events" && r.path === "/" ? "Front page" : r.path === "/index" ? "Admin and signups" : areaOf(r.path),
+    area: r.host === "events" && r.path === "/" ? "Front page" : r.path === "/site-index" ? "Admin and signups" : areaOf(r.path),
     title: "",
     ...r,
   });
