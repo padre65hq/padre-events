@@ -106,6 +106,17 @@ club.padre65.com/event/admin/requests) and also sent to Shopify as a customer ta
 customer with the same email gets the tag and a note, never a duplicate. The staff app's
 minute timer (`/staff/api/cron`) retries anything Shopify couldn't take.
 
+**Member sign-in on v2 (28 Nov 2026):** email + a 4-6 digit code the member chooses, no
+name search (`lib/social/member-code.ts`, `/event/api/auth/member`, `.../member/set`,
+`.../member/link`). Codes needn't be unique: each is checked only against guests with
+that email; wrong email and wrong code give the same answer; same attempt limits as the
+four-digit codes. A member sets their code from a one-time link (7 days): the photos
+admin's **Code link** button on a guest copies one to send them (needs an email on the
+guest). "Forgot your code?" emails a link only once mail is switched on (Graph keys
+MAIL_GRAPH_TENANT_ID / _CLIENT_ID / _CLIENT_SECRET in Vercel, `lib/social/mail.ts`;
+the email wording is a placeholder for Daniel to confirm); until then it shows "Lost
+your code? Email info@padre65.com". The photos app's own /event sign-in is unchanged.
+
 `public/club/index.html` — one static page, built from board 17 ("Night
 Card") of the Club design canvas. Same deployment as events: a host rule in
 `next.config.ts` serves it at the root of club.padre65.com, and every other

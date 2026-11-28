@@ -3,7 +3,8 @@ import { z } from "zod";
 import { clearGuestLock, editGuest, revokeGuestSessions, setCodeShared, setGuestStatus } from "@/lib/social/admin-guests";
 import { db } from "@/lib/social/db";
 import { handler, HttpError, json, readJson } from "@/lib/social/http";
-import { requireAdmin } from "@/lib/social/session";
+import { createMemberCodeLink } from "@/lib/social/member-code";
+import { audit, requireAdmin } from "@/lib/social/session";
 
 // Run next to the database (Supabase, eu-west-1).
 export const preferredRegion = "dub1";
@@ -17,6 +18,8 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("activate") }),
   z.object({ action: z.literal("revoke_sessions") }),
   z.object({ action: z.literal("clear_lock") }),
+  // A one-time link for the member to set their own code for club.padre65.com/v2.
+  z.object({ action: z.literal("member_code_link") }),
   z.object({ action: z.literal("code_shared"), shared: z.boolean() }),
   z.object({
     action: z.literal("edit"),
@@ -47,6 +50,11 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
     case "clear_lock":
       await clearGuestLock(d, admin.adminId, id);
       break;
+    case "member_code_link": {
+      const link = await createMemberCodeLink(d, id, "admin");
+      await audit(d, admin.adminId, "member_code_link", "guest", id);
+      return json({ ok: true, link });
+    }
     case "code_shared":
       await setCodeShared(d, admin.adminId, id, body.shared);
       break;

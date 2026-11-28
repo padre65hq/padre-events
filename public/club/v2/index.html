@@ -221,6 +221,7 @@ footer span{white-space:nowrap;margin:0 .25em}
 .sheet input::placeholder{color:rgba(99,28,28,.55);font-size:15px;letter-spacing:.02em}
 .sheet .code::placeholder{letter-spacing:.04em;font-size:15px}
 .sheet .mark{margin-bottom:6px;justify-self:center}
+#js-signin-form input,#js-forgot-form input{text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .sheet .code{font-size:22px;letter-spacing:.5em;text-align:center}
 .sheet .submit{
@@ -299,10 +300,11 @@ footer span{white-space:nowrap;margin:0 .25em}
         </button>
       </section>
 
-      <!-- Back of the card, Sign in: the photos app's own sign-in (find your name, then your code), here on the club page. -->
+      <!-- Back of the card, Sign in: email + the member's own 4-6 digit code (no name search,
+           so nothing shows who is on the list). Members set their code from a one-time link. -->
       <section class="face sheet" id="js-signin-sheet" aria-label="Sign in" hidden aria-hidden="true" inert>
         <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-        <div class="step" id="js-step-name">
+        <form class="step" id="js-signin-form" novalidate>
           <p class="mark" aria-hidden="true">
             <picture>
               <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
@@ -310,15 +312,17 @@ footer span{white-space:nowrap;margin:0 .25em}
             </picture>
             <span>Club</span>
           </p>
-          <label class="sr" for="js-q">Start typing your name</label>
-          <input id="js-q" type="text" placeholder="Start typing your name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
-          <ul class="names" id="js-names" aria-label="Matching names"></ul>
-          <p class="hint" id="js-nomatch" hidden>No match yet. Check the spelling, or try just your first name.</p>
-          <p class="error" id="js-name-error" role="alert" hidden></p>
+          <label class="sr" for="js-s-email">Email</label>
+          <input id="js-s-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
+          <label class="sr" for="js-s-code">Your code</label>
+          <input id="js-s-code" class="code" type="password" placeholder="Your code" inputmode="numeric" autocomplete="current-password" pattern="\d{4,6}" maxlength="6" required>
+          <p class="error" id="js-s-error" role="alert" hidden></p>
+          <button class="submit" type="submit" id="js-s-go">Sign in</button>
+          <p class="foot"><button class="link" type="button" id="js-forgot">Forgot your code?</button></p>
           <p class="foot">Not on the list? <button class="link" type="button" id="js-to-join">Join the Club</button></p>
-        </div>
-        <form class="step" id="js-step-code" hidden novalidate>
-          <button class="close back" type="button" id="js-code-back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        </form>
+        <form class="step" id="js-forgot-form" hidden novalidate>
+          <button class="close back" type="button" id="js-forgot-back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
           <p class="mark" aria-hidden="true">
             <picture>
               <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
@@ -326,12 +330,36 @@ footer span{white-space:nowrap;margin:0 .25em}
             </picture>
             <span>Club</span>
           </p>
-          <p class="who" id="js-who"></p>
-          <label class="sr" for="js-code">Four-digit code</label>
-          <input id="js-code" class="code" type="text" placeholder="Four-digit code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" required>
-          <p class="error" id="js-code-error" role="alert" hidden></p>
-          <button class="submit" type="submit" id="js-code-go">Sign in</button>
-          <p class="hint">Lost your code? Email info@padre65.com and we’ll send a new one.</p>
+          <div class="step" id="js-forgot-mail" hidden>
+            <label class="sr" for="js-f-email">Email</label>
+            <input id="js-f-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
+            <p class="error" id="js-f-error" role="alert" hidden></p>
+            <button class="submit" type="submit" id="js-f-go">Send link</button>
+          </div>
+          <p class="hint" id="js-forgot-sent" hidden role="status">If that email is on the list, a link to set your code is on its way.</p>
+          <p class="hint" id="js-forgot-ask">Lost your code? Email info@padre65.com and we’ll send a new one.</p>
+        </form>
+      </section>
+
+      <!-- Back of the card, Set your code: opened by the one-time link (#set=…). -->
+      <section class="face sheet" id="js-set-sheet" aria-label="Set your code" hidden aria-hidden="true" inert>
+        <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        <form class="step" id="js-set-form" novalidate>
+          <p class="mark" aria-hidden="true">
+            <picture>
+              <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
+              <img src="/club/images/padre-logo-red.png" alt="" width="800" height="160">
+            </picture>
+            <span>Club</span>
+          </p>
+          <p class="who" id="js-set-who"></p>
+          <label class="sr" for="js-set-code">Choose a code, 4 to 6 digits</label>
+          <input id="js-set-code" class="code" type="password" placeholder="Choose a code (4–6 digits)" inputmode="numeric" autocomplete="new-password" pattern="\d{4,6}" maxlength="6" required>
+          <label class="sr" for="js-set-again">Type it again</label>
+          <input id="js-set-again" class="code" type="password" placeholder="Type it again" inputmode="numeric" autocomplete="new-password" pattern="\d{4,6}" maxlength="6" required>
+          <p class="error" id="js-set-error" role="alert" hidden></p>
+          <button class="submit" type="submit" id="js-set-go">Save</button>
+          <p class="hint">From now on, sign in with your email and this code.</p>
         </form>
       </section>
 
@@ -487,7 +515,7 @@ var CONFIG = {
   var card = document.getElementById("js-card");
   var front = document.getElementById("js-front");
   var back = document.getElementById("js-back");
-  var faces = [front, back, document.getElementById("js-signin-sheet"), document.getElementById("js-join-sheet")];
+  var faces = [front, back, document.getElementById("js-signin-sheet"), document.getElementById("js-join-sheet"), document.getElementById("js-set-sheet")];
   var btn = document.getElementById("js-signin");
   var turn = document.getElementById("js-turn");
   var live = false, busy = false;
@@ -548,7 +576,7 @@ var CONFIG = {
   });
 })();
 
-/* Sign in and Join the Club. Both talk to the photos app's own endpoints
+/* Sign in (email + the member's own code) and Join the Club. Both talk to the photos app's endpoints
    (/event/api/...), so this is the same sign-in, the same session cookie and the
    same request queue as club.padre65.com/event — just without leaving this page.
    Both forms are faces of the card: it turns over to them and back.
@@ -601,67 +629,82 @@ var CONFIG = {
     else if (window.clubShowComingSoon) window.clubShowComingSoon();
   }
 
-  // ---- Sign in ----
-  var q = $("js-q"), names = $("js-names");
-  function stepName() {
-    $("js-step-code").hidden = true; $("js-step-name").hidden = false;
-    q.focus();
-  }
-  function stepCode(p) {
-    person = p;
-    $("js-who").textContent = p.label;
-    say($("js-code-error"), "");
-    $("js-code").value = "";
-    $("js-step-name").hidden = true; $("js-step-code").hidden = false;
-    $("js-code").focus();
+  // ---- Sign in: email + code ----
+  function showSignIn() {
+    $("js-forgot-form").hidden = true; $("js-signin-form").hidden = false;
+    say($("js-s-error"), "");
   }
   pill.addEventListener("click", function () {
     if (signedIn) return goToPhotos();
-    stepName(); open(signSheet);
+    showSignIn(); open(signSheet);
   });
-  $("js-code-back").addEventListener("click", stepName);
   $("js-to-join").addEventListener("click", function () { open(joinSheet); });
 
-  q.addEventListener("input", function () {
-    clearTimeout(timer);
-    if (ctrl) ctrl.abort();
-    var text = q.value.trim();
-    names.textContent = ""; say($("js-name-error"), ""); $("js-nomatch").hidden = true;
-    if (text.length < 2) return;
-    timer = setTimeout(function () {
-      ctrl = new AbortController();
-      post("/event/api/auth/lookup", { q: text }, ctrl.signal).then(function (d) {
-        var list = (d && d.results) || [];
-        names.textContent = "";
-        list.slice(0, 8).forEach(function (p) {
-          var li = document.createElement("li"), b = document.createElement("button");
-          b.type = "button";
-          // The typed letters are marked, so the list reads as suggestions for the field.
-          var i = p.label.toLowerCase().indexOf(text.toLowerCase()), label = document.createElement("span");
-          if (i >= 0) {
-            label.appendChild(document.createTextNode(p.label.slice(0, i)));
-            var m = document.createElement("b"); m.textContent = p.label.slice(i, i + text.length); label.appendChild(m);
-            label.appendChild(document.createTextNode(p.label.slice(i + text.length)));
-          } else label.textContent = p.label;
-          b.appendChild(label);
-          b.addEventListener("click", function () { stepCode(p); });
-          li.appendChild(b); names.appendChild(li);
-        });
-        $("js-nomatch").hidden = list.length > 0 || text.length < 3;
-      }).catch(function (err) { if (err.name !== "AbortError") say($("js-name-error"), err.message); });
-    }, 250);
-  });
-
-  $("js-step-code").addEventListener("submit", function (e) {
+  $("js-signin-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var code = $("js-code").value.trim(), go = $("js-code-go");
-    if (!/^\d{4}$/.test(code)) return say($("js-code-error"), "Enter the four digits of your code.");
-    go.disabled = true; say($("js-code-error"), "");
-    post("/event/api/auth/login", { guestId: person.id, code: code }).then(function (d) {
+    var email = $("js-s-email").value.trim(), code = $("js-s-code").value.trim(), go = $("js-s-go");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say($("js-s-error"), "Enter your email address.");
+    if (!/^\d{4,6}$/.test(code)) return say($("js-s-error"), "Enter your 4 to 6 digit code.");
+    go.disabled = true; say($("js-s-error"), "");
+    post("/event/api/auth/member", { email: email, code: code }).then(function (d) {
+      $("js-s-code").value = "";
       setSignedIn(d.label);
       closeFaces();
-    }).catch(function (err) { say($("js-code-error"), err.message); })
+    }).catch(function (err) { say($("js-s-error"), err.message); })
       .then(function () { go.disabled = false; });
+  });
+
+  // Forgot your code? Emails a set-code link once email is switched on; until then it
+  // shows the existing "email info@padre65.com" line.
+  var mailOn = false;
+  fetch("/event/api/auth/member", { credentials: "same-origin", cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { mailOn = !!(d && d.mail); })
+    .catch(function () {});
+  $("js-forgot").addEventListener("click", function () {
+    $("js-signin-form").hidden = true; $("js-forgot-form").hidden = false;
+    $("js-forgot-mail").hidden = !mailOn; $("js-forgot-ask").hidden = mailOn; $("js-forgot-sent").hidden = true;
+    say($("js-f-error"), "");
+    $("js-f-email").value = $("js-s-email").value;
+    if (mailOn) $("js-f-email").focus();
+  });
+  $("js-forgot-back").addEventListener("click", function () { showSignIn(); $("js-s-email").focus(); });
+  $("js-forgot-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("js-f-email").value.trim(), go = $("js-f-go");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say($("js-f-error"), "Enter your email address.");
+    go.disabled = true; say($("js-f-error"), "");
+    post("/event/api/auth/member/link", { email: email }).then(function () {
+      $("js-forgot-mail").hidden = true; $("js-forgot-sent").hidden = false;
+    }).catch(function (err) { say($("js-f-error"), err.message); })
+      .then(function () { go.disabled = false; });
+  });
+
+  // ---- Set your code: the one-time link (#set=…) opens this side ----
+  var setSheet = $("js-set-sheet"), setToken = "";
+  var m = /^#set=([A-Za-z0-9_-]{20,100})$/.exec(window.location.hash);
+  if (m) {
+    setToken = m[1];
+    // The token never stays in the address bar or browser history.
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    post("/event/api/auth/member/set", { action: "check", token: setToken }).then(function (d) {
+      $("js-set-who").textContent = d.email ? d.label + " · " + d.email : d.label;
+    }).catch(function (err) {
+      $("js-set-who").textContent = "";
+      say($("js-set-error"), err.message);
+      $("js-set-go").disabled = true;
+    }).then(function () { setTimeout(function () { open(setSheet); }, 300); });
+  }
+  $("js-set-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = $("js-set-code").value.trim(), again = $("js-set-again").value.trim(), go = $("js-set-go");
+    if (!/^\d{4,6}$/.test(code)) return say($("js-set-error"), "Choose a code of 4 to 6 digits.");
+    if (code !== again) return say($("js-set-error"), "The two codes don’t match.");
+    go.disabled = true; say($("js-set-error"), "");
+    post("/event/api/auth/member/set", { action: "set", token: setToken, code: code }).then(function (d) {
+      setSignedIn(d.label);
+      closeFaces();
+    }).catch(function (err) { say($("js-set-error"), err.message); go.disabled = false; });
   });
 
   // ---- Join the Club ----

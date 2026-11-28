@@ -100,6 +100,27 @@ export async function checkCodeVerifier(guestId: string, code: string, verifier:
   return checkScrypt(codeInput(guestId, code), verifier);
 }
 
+/**
+ * Member codes (club.padre65.com/v2): 4-6 digits the member chooses, used with their
+ * email. Domain-separated from the four-digit guest codes, so neither can stand in
+ * for the other even if the digits match.
+ */
+export const MEMBER_CODE_PATTERN = /^\d{4,6}$/;
+
+function memberCodeInput(guestId: string, code: string): Buffer {
+  return createHmac("sha256", load().pepper).update(`member-code\0${guestId}\0${code}`).digest();
+}
+
+export async function makeMemberCodeVerifier(guestId: string, code: string): Promise<string> {
+  const salt = randomBytes(16);
+  const key = await scrypt(memberCodeInput(guestId, code), salt);
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString("base64url")}$${key.toString("base64url")}`;
+}
+
+export async function checkMemberCodeVerifier(guestId: string, code: string, verifier: string): Promise<boolean> {
+  return checkScrypt(memberCodeInput(guestId, code), verifier);
+}
+
 /** A verifier for a guest with no code, so timing does not reveal which have one. */
 export async function burnVerifierTime(): Promise<void> {
   await scrypt(randomBytes(32), randomBytes(16));

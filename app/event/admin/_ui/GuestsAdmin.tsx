@@ -392,6 +392,20 @@ export default function GuestsAdmin() {
                         <button className={`${styles.btn} ${admin.mini}`} title="Clears a lockout after too many wrong codes" onClick={() => guestAction(g.id, { action: "clear_lock" }, "Lockout cleared.")}>
                           Unlock
                         </button>
+                        <button
+                          className={`${styles.btn} ${admin.mini}`}
+                          title="A one-time link (7 days) for them to set their own code for club.padre65.com. Copied for you to send."
+                          disabled={!g.email}
+                          onClick={() =>
+                            act(async () => {
+                              const r = await api<{ link: string }>(`/event/api/admin/guests/${g.id}`, { body: { action: "member_code_link" } });
+                              await navigator.clipboard.writeText(r.link).catch(() => {});
+                              setNotice(`Code link for ${g.first_name} copied: ${r.link}`);
+                            })
+                          }
+                        >
+                          Code link
+                        </button>
                       </div>
                     </td>
                   </tr>
