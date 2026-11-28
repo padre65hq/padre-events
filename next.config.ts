@@ -93,8 +93,6 @@ const nextConfig: NextConfig = {
         destination: "https://events.padre65.com/:path",
         permanent: false,
       },
-      // v2 of the club page lives on club.padre65.com only (Vercel would otherwise serve its folder here).
-      { source: "/club/v2", has: events, destination: "https://club.padre65.com/v2", permanent: false },
       { source: "/social", has: events, destination: "https://club.padre65.com/event", permanent: false },
       { source: "/social/:path*", has: events, destination: "https://club.padre65.com/event/:path*", permanent: false },
       { source: "/event", has: events, destination: "https://club.padre65.com/event", permanent: false },
