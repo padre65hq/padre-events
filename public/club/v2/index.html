@@ -217,7 +217,11 @@ footer span{white-space:nowrap;margin:0 .25em}
   font:inherit;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);
   height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(99,28,28,.28);background:rgba(255,255,255,.55);
 }
-.sheet input:focus-visible{outline:2px solid var(--maroon);outline-offset:2px;background:rgba(255,255,255,.8)}
+.sheet input:focus-visible{outline:none;border-color:var(--maroon);background:rgba(255,255,255,.8)}
+.sheet input::placeholder{color:rgba(99,28,28,.55);font-size:15px;letter-spacing:.02em}
+.sheet .code::placeholder{letter-spacing:.04em;font-size:15px}
+.sheet .mark{margin-bottom:6px;justify-self:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .sheet .code{font-size:22px;letter-spacing:.5em;text-align:center}
 .sheet .submit{
   height:44px;border-radius:999px;border:1px solid var(--maroon);background:var(--maroon);color:#f4f1ea;cursor:pointer;
@@ -288,13 +292,18 @@ footer span{white-space:nowrap;margin:0 .25em}
       </section>
 
       <!-- Back of the card, Sign in: the photos app's own sign-in (find your name, then your code), here on the club page. -->
-      <section class="face sheet" id="js-signin-sheet" aria-labelledby="js-signin-title" hidden aria-hidden="true" inert>
+      <section class="face sheet" id="js-signin-sheet" aria-label="Sign in" hidden aria-hidden="true" inert>
         <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
         <div class="step" id="js-step-name">
-          <h2 id="js-signin-title"><span class="kicker">Club</span>Find your name</h2>
-          <label>Start typing your name
-            <input id="js-q" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
-          </label>
+          <p class="mark" aria-hidden="true">
+            <picture>
+              <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
+              <img src="/club/images/padre-logo-red.png" alt="" width="800" height="160">
+            </picture>
+            <span>Club</span>
+          </p>
+          <label class="sr" for="js-q">Start typing your name</label>
+          <input id="js-q" type="text" placeholder="Start typing your name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
           <ul class="names" id="js-names" aria-label="Matching names"></ul>
           <p class="hint" id="js-nomatch" hidden>No match yet. Check the spelling, or try just your first name.</p>
           <p class="error" id="js-name-error" role="alert" hidden></p>
@@ -302,11 +311,16 @@ footer span{white-space:nowrap;margin:0 .25em}
         </div>
         <form class="step" id="js-step-code" hidden novalidate>
           <button class="close back" type="button" id="js-code-back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <h2>Enter your code</h2>
+          <p class="mark" aria-hidden="true">
+            <picture>
+              <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
+              <img src="/club/images/padre-logo-red.png" alt="" width="800" height="160">
+            </picture>
+            <span>Club</span>
+          </p>
           <p class="who" id="js-who"></p>
-          <label>Four-digit code
-            <input id="js-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" required>
-          </label>
+          <label class="sr" for="js-code">Four-digit code</label>
+          <input id="js-code" class="code" type="text" placeholder="Four-digit code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" required>
           <p class="error" id="js-code-error" role="alert" hidden></p>
           <button class="submit" type="submit" id="js-code-go">Sign in</button>
           <p class="hint">Lost your code? Email info@padre65.com and we’ll send a new one.</p>
