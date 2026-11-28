@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T14:30:15.335Z",
+ "builtAt": "2026-11-28T14:52:44.271Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -818,22 +818,6 @@
    "path": "/",
    "kind": "page",
    "source": "app/page.tsx"
-  },
-  {
-   "area": "Padre65 Club",
-   "title": "Padre65 Club",
-   "host": "events",
-   "path": "/club",
-   "kind": "page",
-   "source": "public/club/index.html"
-  },
-  {
-   "area": "Padre65 Club",
-   "title": "Padre65 Club",
-   "host": "events",
-   "path": "/club/v2",
-   "kind": "page",
-   "source": "public/club/v2/index.html"
   },
   {
    "area": "Padre65 × Kiez (17 Oct 2026)",

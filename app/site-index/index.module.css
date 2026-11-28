@@ -275,3 +275,64 @@
     justify-content: flex-start;
   }
 }
+
+/* Each domain splits into Pages and Redirects. */
+.part {
+  display: grid;
+  gap: 1rem;
+}
+
+.partTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-2);
+  margin: 0.5rem 0 0;
+}
+
+/* The domain in every address, quieter than the path after it. */
+.dom {
+  color: var(--muted);
+}
+
+.redirect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  min-width: 0;
+}
+
+.arrow {
+  color: var(--red);
+  font-family: var(--font-ui);
+}
+
+/* Subpages fold under their first part, e.g. /event/request and /event/upload under /event. */
+.group {
+  list-style: none;
+}
+
+.subs {
+  border-bottom: 1px solid var(--line);
+}
+
+.subsToggle {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  padding: 0.6rem 0;
+  list-style-position: inside;
+}
+
+.subsToggle:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.subList {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line);
+  margin-bottom: 0.5rem;
+}

@@ -88,10 +88,13 @@ for (const f of await walk(PUB)) {
   const source = "public" + rel;
   if (rel.endsWith("/index.html")) {
     const p = rel.slice(0, -"/index.html".length) || "/";
-    add({ host: "events", path: p, kind: "page", title: await titleOf(f), source });
-    if (p === "/club") add({ host: "club", path: "/", kind: "page", title: await titleOf(f), source });
-    // public/club/<name>/index.html is also served at club.padre65.com/<name> (e.g. /v2).
-    else if (p.startsWith("/club/")) add({ host: "club", path: p.slice("/club".length), kind: "page", title: await titleOf(f), source });
+    // The club pages live only on club.padre65.com: public/club/index.html at its root,
+    // public/club/<name>/index.html at /<name> (e.g. /v2).
+    if (p === "/club" || p.startsWith("/club/")) {
+      add({ host: "club", path: p.slice("/club".length) || "/", kind: "page", title: await titleOf(f), source });
+    } else {
+      add({ host: "events", path: p, kind: "page", title: await titleOf(f), source });
+    }
   } else if (/\.(html|csv|pdf)$/i.test(rel)) {
     add({ host: "events", path: rel, kind: "file", title: await titleOf(f), source });
     if (rel.startsWith("/club/")) add({ host: "club", path: rel, kind: "file", title: await titleOf(f), source });

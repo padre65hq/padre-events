@@ -13,7 +13,8 @@ this repo, never auto-commits it.
 
 ## Site index — events.padre65.com/site-index (/index forwards there)
 
-Every address on both domains, with a switch per address: hide (answers "not found"),
+Every address on both domains, shown in full with its domain, split per domain into Pages
+(subpages fold under their first part, e.g. /event/...) and Redirects (both ends shown). A switch per address: hide (answers "not found"),
 forward somewhere else, or give it a new address (the old one forwards). Same password
 as /admin. Search box and filters.
 
@@ -98,7 +99,7 @@ Card") of the Club design canvas. Same deployment as events: a host rule in
 `next.config.ts` serves it at the root of club.padre65.com, and every other
 path on that host redirects to events.padre65.com. Its fonts and images live
 in `public/club/` (it cannot borrow `/popup/…`, which that redirect sends
-cross-origin). Also reachable at events.padre65.com/club. Its Event photos
+cross-origin). Only on club.padre65.com since 28 Nov: events.padre65.com/club redirects there (a site-index setting). Its Event photos
 button asks `/event/api/status`: until an admin switches photos live it turns
 the card over to "Coming soon" (back-of-card wording is Daniel's), after that it
 goes to /event. No admin link on the page — /event and /event/admin are reached

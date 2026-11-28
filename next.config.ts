@@ -105,10 +105,9 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         // Must come before the root rule below, which would otherwise win.
         { source: "/", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/index.html" },
-        { source: "/club", destination: "/club/index.html" },
-        // club.padre65.com/v2 (28 Nov 2026): the next version of the club page, beside the live one.
+        // The club page lives only on club.padre65.com (events.padre65.com/club forwards there, set in
+        // the site index). /v2 (28 Nov 2026) is the next version, beside the live one.
         { source: "/v2", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/v2/index.html" },
-        { source: "/club/v2", destination: "/club/v2/index.html" },
         // The events.padre65.com front page is app/page.tsx (since 28 Nov 2026): it lists
         // what is switched on in the site index. The Kiez page stays at /kiez.
         { source: "/kiez", destination: "/kiez/index.html" },

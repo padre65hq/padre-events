@@ -29,18 +29,19 @@ const KIND_LABEL: Record<CatalogRoute["kind"], string> = {
   tool: "Staff or admin",
   api: "Data route",
   file: "File",
-  forward: "Forwards",
+  forward: "Redirect",
 };
 const FILTERS = [
   { key: "all", label: "Everything" },
   { key: "page", label: "Pages" },
+  { key: "redirect", label: "Redirects" },
   { key: "tool", label: "Staff and admin" },
-  { key: "changed", label: "Hidden or forwarded" },
+  { key: "hidden", label: "Hidden" },
   { key: "api", label: "Data routes" },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
 
-const KIND_ORDER: CatalogRoute["kind"][] = ["page", "file", "forward", "tool", "api"];
+const KIND_ORDER: CatalogRoute["kind"][] = ["page", "file", "tool", "api", "forward"];
 
 // Current things first, past events after, plumbing last.
 const AREA_ORDER = [
@@ -58,6 +59,45 @@ const AREA_ORDER = [
 const keyOf = (host: Host, path: string) => `${host} ${path}`;
 const isDynamic = (path: string) => path.includes(":");
 const PROTECTED = /^\/(index|site-index|admin|admin\/login|api\/admin\/site)(\/|$)/;
+/** Rows grouped by first path segment: /event, /event/request, /event/upload -> one group. */
+function clusters(list: CatalogRoute[]): { head: CatalogRoute; subs: CatalogRoute[] }[] {
+  const bySeg = new Map<string, CatalogRoute[]>();
+  for (const r of list) {
+    const seg = r.path.split("/")[1] ?? "";
+    bySeg.set(seg, [...(bySeg.get(seg) ?? []), r]);
+  }
+  return [...bySeg.values()].map((group) => {
+    const sorted = [...group].sort((a, b) => a.path.length - b.path.length || a.path.localeCompare(b.path));
+    const [head, ...subs] = sorted;
+    return { head, subs: subs.sort((a, b) => a.path.localeCompare(b.path)) };
+  });
+}
+
+const rank = (a: string) => {
+  const i = AREA_ORDER.indexOf(a);
+  return i === -1 ? AREA_ORDER.length : i;
+};
+
+/** A full address without the https://, e.g. club.padre65.com/event */
+function full(host: Host, target: string): string {
+  return target.startsWith("/") ? `${DOMAIN[host]}${target}` : target.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+/** An address shown with its domain, the domain quieter than the path. */
+function Address({ host, path, link = true }: { host: Host; path: string; link?: boolean }) {
+  const inner = (
+    <>
+      <span className={styles.dom}>{DOMAIN[host]}</span>
+      {path === "/" ? "" : path}
+    </>
+  );
+  if (!link || isDynamic(path)) return <code className={styles.path}>{inner}</code>;
+  return (
+    <a className={styles.path} href={`https://${DOMAIN[host]}${path}`} target="_blank" rel="noreferrer">
+      {inner}
+    </a>
+  );
+}
 
 export default function IndexConsole({
   routes,
@@ -81,49 +121,72 @@ export default function IndexConsole({
 
   const byKey = useMemo(() => new Map(settings.map((s) => [keyOf(s.host, s.path), s])), [settings]);
 
-  // Settings for addresses that aren't pages in the code: redirects someone added by hand.
-  const custom = useMemo(() => {
+  // Everything in the code, plus addresses that only exist as a setting (redirects added here).
+  const rows = useMemo<CatalogRoute[]>(() => {
     const known = new Set(routes.map((r) => keyOf(r.host, r.path)));
-    return settings.filter((s) => !known.has(keyOf(s.host, s.path)));
+    const extra = settings
+      .filter((s) => !known.has(keyOf(s.host, s.path)))
+      .map((s) => ({
+        host: s.host,
+        path: s.path,
+        kind: (s.redirect_to || s.moved_to ? "forward" : "page") as CatalogRoute["kind"],
+        title: "",
+        area: "Other",
+        source: "site index",
+      }));
+    return [...routes, ...extra];
   }, [routes, settings]);
+
+  /** Where a redirect goes, as a full address, or null if the address isn't a redirect. */
+  const targetOf = useMemo(
+    () => (r: CatalogRoute) => {
+      const s = byKey.get(keyOf(r.host, r.path));
+      if (s?.redirect_to) return full(r.host, s.redirect_to);
+      if (s?.moved_to) return full(r.host, s.moved_to);
+      if (r.kind === "forward" && r.target) return full(r.host, r.target);
+      return null;
+    },
+    [byKey],
+  );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return routes.filter((r) => {
+    return rows.filter((r) => {
       const s = byKey.get(keyOf(r.host, r.path));
-      if (filter === "changed" && !s) return false;
-      if (filter !== "all" && filter !== "changed") {
-        if (filter === "page" ? !(r.kind === "page" || r.kind === "file" || r.kind === "forward") : r.kind !== filter) return false;
-      }
-      if (filter !== "api" && filter !== "changed" && r.kind === "api" && !q) return false;
+      const redirect = targetOf(r) !== null;
+      if (filter === "page" && (redirect || !(r.kind === "page" || r.kind === "file"))) return false;
+      if (filter === "redirect" && !redirect) return false;
+      if (filter === "tool" && (redirect || r.kind !== "tool")) return false;
+      if (filter === "hidden" && !s?.hidden) return false;
+      if (filter === "api" && r.kind !== "api") return false;
+      if (filter !== "api" && filter !== "hidden" && r.kind === "api" && !q) return false;
       if (!q) return true;
-      return `${DOMAIN[r.host]}${r.path} ${r.title} ${r.area} ${KIND_LABEL[r.kind]}`.toLowerCase().includes(q);
+      return `${DOMAIN[r.host]}${r.path} ${targetOf(r) ?? ""} ${r.title} ${r.area} ${KIND_LABEL[r.kind]}`
+        .toLowerCase()
+        .includes(q);
     });
-  }, [routes, byKey, query, filter]);
+  }, [rows, byKey, query, filter, targetOf]);
 
   const groups = useMemo(() => {
-    const out: { host: Host; areas: { area: string; rows: CatalogRoute[] }[] }[] = [];
-    for (const host of ["events", "club"] as Host[]) {
-      const rows = visible.filter((r) => r.host === host);
-      if (!rows.length) continue;
-      const areas = new Map<string, CatalogRoute[]>();
-      for (const r of rows) areas.set(r.area, [...(areas.get(r.area) ?? []), r]);
-      const rank = (a: string) => {
-        const i = AREA_ORDER.indexOf(a);
-        return i === -1 ? AREA_ORDER.length : i;
-      };
-      out.push({
-        host,
-        areas: [...areas]
-          .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-          .map(([area, rows]) => ({
-            area,
-            rows: [...rows].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.path.localeCompare(b.path)),
-          })),
-      });
-    }
-    return out;
-  }, [visible]);
+    return (["events", "club"] as Host[])
+      .map((host) => {
+        const mine = visible.filter((r) => r.host === host);
+        const redirects = mine.filter((r) => targetOf(r) !== null).sort((a, b) => a.path.localeCompare(b.path));
+        const areas = new Map<string, CatalogRoute[]>();
+        for (const r of mine.filter((r) => targetOf(r) === null)) areas.set(r.area, [...(areas.get(r.area) ?? []), r]);
+        return {
+          host,
+          redirects,
+          areas: [...areas]
+            .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+            .map(([area, list]) => ({
+              area,
+              rows: list.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.path.localeCompare(b.path)),
+            })),
+        };
+      })
+      .filter((g) => g.redirects.length || g.areas.length);
+  }, [visible, targetOf]);
 
   async function send(body: Record<string, string>, label: string) {
     setBusy(label);
@@ -152,32 +215,34 @@ export default function IndexConsole({
     }
   }
 
-  function status(r: { host: Host; path: string }) {
-    const s = byKey.get(keyOf(r.host, r.path));
-    if (!s) return null;
-    if (s.hidden) return <span className={`${styles.status} ${styles.hidden}`}>Hidden</span>;
-    if (s.redirect_to) return <span className={`${styles.status} ${styles.moved}`}>Forwards to {s.redirect_to}</span>;
-    if (s.moved_to) return <span className={`${styles.status} ${styles.moved}`}>Moved to {s.moved_to}</span>;
-    return null;
-  }
-
-  function actions(r: { host: Host; path: string; kind?: CatalogRoute["kind"] }) {
+  function actions(r: CatalogRoute) {
     const k = keyOf(r.host, r.path);
     const s = byKey.get(k);
     if (PROTECTED.test(r.path)) return <span className={styles.locked}>Always on</span>;
     if (isDynamic(r.path)) return <span className={styles.locked}>One per item</span>;
     const label = `${DOMAIN[r.host]}${r.path}`;
+    const hideBtn = (
+      <button
+        type="button"
+        className={styles.action}
+        disabled={!!busy}
+        aria-label={`${s?.hidden ? "Show" : "Hide"} ${label}`}
+        onClick={() => send({ action: s?.hidden ? "show" : "hide", host: r.host, path: r.path }, k)}
+      >
+        {busy === k ? "Saving…" : s?.hidden ? "Show" : "Hide"}
+      </button>
+    );
+    // A redirect written in the code can be switched off but not edited here.
+    if (r.kind === "forward" && !s?.redirect_to && !s?.moved_to) {
+      return (
+        <div className={styles.actions}>
+          <span className={styles.locked}>Set in the code</span>
+          {hideBtn}
+        </div>
+      );
+    }
     return (
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.action}
-          disabled={!!busy}
-          aria-label={`${s?.hidden ? "Show" : "Hide"} ${label}`}
-          onClick={() => send({ action: s?.hidden ? "show" : "hide", host: r.host, path: r.path }, k)}
-        >
-          {busy === k ? "Saving…" : s?.hidden ? "Show" : "Hide"}
-        </button>
         {s?.redirect_to || s?.moved_to ? (
           <button
             type="button"
@@ -185,10 +250,11 @@ export default function IndexConsole({
             disabled={!!busy}
             onClick={() => send({ action: "clear", host: r.host, path: r.path }, k)}
           >
-            {s.redirect_to ? "Stop forwarding" : "Move back"}
+            {s.redirect_to ? "Remove redirect" : "Move back"}
           </button>
-        ) : r.kind === "forward" ? null : (
+        ) : (
           <>
+            {hideBtn}
             <button
               type="button"
               className={styles.action}
@@ -198,7 +264,7 @@ export default function IndexConsole({
                 setDraft("");
               }}
             >
-              Forward…
+              Redirect…
             </button>
             {r.kind === "page" || r.kind === "tool" ? (
               <button
@@ -219,7 +285,7 @@ export default function IndexConsole({
     );
   }
 
-  function editor(r: { host: Host; path: string }) {
+  function editor(r: CatalogRoute) {
     const k = keyOf(r.host, r.path);
     if (editing?.key !== k) return null;
     const move = editing.mode === "move";
@@ -234,8 +300,8 @@ export default function IndexConsole({
       >
         <label htmlFor={id} className={styles.editorLabel}>
           {move
-            ? `New address on ${DOMAIN[r.host]}. The old one will forward to it.`
-            : "Send visitors to (a path like /kiez, or a full https:// link)"}
+            ? `New address on ${DOMAIN[r.host]}. The old one will redirect to it.`
+            : "Send visitors to (a path on the same domain like /kiez, or a full https:// link)"}
         </label>
         <div className={styles.editorRow}>
           <input
@@ -258,16 +324,64 @@ export default function IndexConsole({
     );
   }
 
-  const total = routes.filter((r) => r.kind !== "api").length;
-  const apis = routes.length - total;
+  function pageRow(r: CatalogRoute) {
+    const s = byKey.get(keyOf(r.host, r.path));
+    return (
+      <li key={keyOf(r.host, r.path)} className={`${styles.row} ${s?.hidden ? styles.rowOff : ""}`}>
+        <div className={styles.rowMain}>
+          <Address host={r.host} path={r.path} link={r.kind !== "api"} />
+          <span className={styles.meta}>
+            <span className={styles.kind}>{KIND_LABEL[r.kind]}</span>
+            {r.title ? <span className={styles.pageTitle}>{r.title}</span> : null}
+            {s?.hidden ? <span className={`${styles.status} ${styles.hidden}`}>Hidden</span> : null}
+            {s?.note ? <span className={styles.note}>{s.note}</span> : null}
+          </span>
+        </div>
+        {actions(r)}
+        {editor(r)}
+      </li>
+    );
+  }
+
+  function redirectRow(r: CatalogRoute) {
+    const s = byKey.get(keyOf(r.host, r.path));
+    const to = targetOf(r) ?? "";
+    return (
+      <li key={keyOf(r.host, r.path)} className={`${styles.row} ${s?.hidden ? styles.rowOff : ""}`}>
+        <div className={styles.rowMain}>
+          <span className={styles.redirect}>
+            <Address host={r.host} path={r.path} />
+            <span className={styles.arrow} aria-label="redirects to">
+              →
+            </span>
+            <a className={styles.path} href={`https://${to}`} target="_blank" rel="noreferrer">
+              {to}
+            </a>
+          </span>
+          <span className={styles.meta}>
+            <span className={styles.kind}>{s?.moved_to ? "Moved page" : "Redirect"}</span>
+            {r.title ? <span className={styles.pageTitle}>{r.title}</span> : null}
+            {s?.hidden ? <span className={`${styles.status} ${styles.hidden}`}>Hidden</span> : null}
+            {s?.note ? <span className={styles.note}>{s.note}</span> : null}
+          </span>
+        </div>
+        {actions(r)}
+        {editor(r)}
+      </li>
+    );
+  }
+
+  const pageCount = rows.filter((r) => r.kind !== "api" && targetOf(r) === null).length;
+  const redirectCount = rows.filter((r) => targetOf(r) !== null).length;
+  const apis = rows.filter((r) => r.kind === "api").length;
 
   return (
     <div className={styles.wrap}>
       <div className={styles.head}>
         <h1 className={styles.title}>Site index</h1>
         <p className={styles.lede}>
-          Every address on events.padre65.com and club.padre65.com: {total} pages and tools, plus {apis} data routes.
-          The list updates itself on every deploy (last built{" "}
+          Every address on events.padre65.com and club.padre65.com: {pageCount} pages and tools, {redirectCount}{" "}
+          redirects, and {apis} data routes. The list updates itself on every deploy (last built{" "}
           {new Date(builtAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}).
         </p>
       </div>
@@ -306,73 +420,58 @@ export default function IndexConsole({
         </div>
       </div>
 
-      {groups.length === 0 ? <p className={styles.empty}>Nothing matches “{query}”.</p> : null}
+      {groups.length === 0 ? <p className={styles.empty}>Nothing matches.</p> : null}
 
       {groups.map((g) => (
         <section key={g.host} className={styles.domain} aria-labelledby={`domain-${g.host}`}>
           <h2 id={`domain-${g.host}`} className={styles.domainTitle}>
             {DOMAIN[g.host]}
           </h2>
-          {g.areas.map((a) => (
-            <div key={a.area} className={styles.area}>
-              <h3 className={styles.areaTitle}>{a.area}</h3>
-              <ul className={styles.list}>
-                {a.rows.map((r) => {
-                  const s = byKey.get(keyOf(r.host, r.path));
-                  const href = `https://${DOMAIN[r.host]}${r.path.replace(/:[a-z]+/gi, "…")}`;
-                  return (
-                    <li key={keyOf(r.host, r.path)} className={`${styles.row} ${s?.hidden ? styles.rowOff : ""}`}>
-                      <div className={styles.rowMain}>
-                        {isDynamic(r.path) || r.kind === "api" ? (
-                          <code className={styles.path}>{r.path}</code>
-                        ) : (
-                          <a className={styles.path} href={href} target="_blank" rel="noreferrer">
-                            {r.path}
-                          </a>
-                        )}
-                        <span className={styles.meta}>
-                          <span className={styles.kind}>{KIND_LABEL[r.kind]}</span>
-                          {r.title ? <span className={styles.pageTitle}>{r.title}</span> : null}
-                          {r.target ? <span className={styles.pageTitle}>→ {r.target}</span> : null}
-                          {status(r)}
-                          {s?.note ? <span className={styles.note}>{s.note}</span> : null}
-                        </span>
-                      </div>
-                      {actions(r)}
-                      {editor(r)}
-                    </li>
-                  );
-                })}
-              </ul>
+
+          {g.areas.length ? (
+            <div className={styles.part}>
+              <h3 className={styles.partTitle}>Pages</h3>
+              {g.areas.map((a) => (
+                <div key={a.area} className={styles.area}>
+                  <h4 className={styles.areaTitle}>{a.area}</h4>
+                  <ul className={styles.list}>
+                    {clusters(a.rows).map(({ head, subs }) =>
+                      subs.length ? (
+                        <li key={keyOf(head.host, head.path) + "-group"} className={styles.group}>
+                          <ul className={styles.list}>{pageRow(head)}</ul>
+                          <details className={styles.subs} open={!!query.trim()}>
+                            <summary className={styles.subsToggle}>
+                              {subs.length} {subs.length === 1 ? "subpage" : "subpages"} under{" "}
+                              <span className={styles.dom}>{DOMAIN[head.host]}</span>/{head.path.split("/")[1]}/
+                            </summary>
+                            <ul className={`${styles.list} ${styles.subList}`}>{subs.map(pageRow)}</ul>
+                          </details>
+                        </li>
+                      ) : (
+                        pageRow(head)
+                      ),
+                    )}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : null}
+
+          {g.redirects.length ? (
+            <div className={styles.part}>
+              <h3 className={styles.partTitle}>Redirects</h3>
+              <p className={styles.lede}>Addresses that send visitors somewhere else.</p>
+              <ul className={styles.list}>{g.redirects.map(redirectRow)}</ul>
+            </div>
+          ) : null}
         </section>
       ))}
 
-      <section className={styles.domain} aria-labelledby="custom-title">
-        <h2 id="custom-title" className={styles.domainTitle}>
-          Your redirects
+      <section className={styles.domain} aria-labelledby="new-title">
+        <h2 id="new-title" className={styles.domainTitle}>
+          Add a redirect
         </h2>
-        <p className={styles.lede}>
-          Forward any address, including ones that aren&rsquo;t pages, like an old link from a poster.
-        </p>
-        {custom.length ? (
-          <ul className={styles.list}>
-            {custom.map((s) => (
-              <li key={keyOf(s.host, s.path)} className={styles.row}>
-                <div className={styles.rowMain}>
-                  <code className={styles.path}>
-                    {DOMAIN[s.host]}
-                    {s.path}
-                  </code>
-                  <span className={styles.meta}>{status(s)}</span>
-                </div>
-                {actions(s)}
-                {editor(s)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <p className={styles.lede}>Any address, including ones that aren&rsquo;t pages, like an old link from a poster.</p>
         <form
           className={styles.newRedirect}
           onSubmit={async (e) => {
