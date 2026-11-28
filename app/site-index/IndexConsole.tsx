@@ -215,6 +215,13 @@ export default function IndexConsole({
     }
   }
 
+  /** A page can only be given a new address if nothing lives under it (e.g. /event/...):
+   *  "New address" moves one exact address, so subpages and sign-in would be left behind. */
+  const canMove = (r: CatalogRoute) =>
+    (r.kind === "page" || r.kind === "tool") &&
+    r.path !== "/" &&
+    !rows.some((o) => o.host === r.host && o.path.startsWith(r.path + "/"));
+
   function actions(r: CatalogRoute) {
     const k = keyOf(r.host, r.path);
     const s = byKey.get(k);
@@ -266,7 +273,7 @@ export default function IndexConsole({
             >
               Redirect…
             </button>
-            {r.kind === "page" || r.kind === "tool" ? (
+            {canMove(r) ? (
               <button
                 type="button"
                 className={styles.action}

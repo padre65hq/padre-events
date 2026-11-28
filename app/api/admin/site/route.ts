@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { ADMIN_COOKIE, verifySession } from "@/lib/admin-session";
+import generated from "@/lib/site-index/routes.generated.json";
 import {
   applyChange,
   cleanPath,
@@ -52,6 +53,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Enter ${hint}.` }, { status: 400, headers: noStore });
     }
     if (target === path) return NextResponse.json({ error: "That's the same address." }, { status: 400, headers: noStore });
+    // Moving only works for a single page: one with subpages (like /event) or the front
+    // page would leave its subpages and sign-in behind.
+    const hasSubpages = (generated.routes as { host: string; path: string }[]).some(
+      (r) => r.host === host && r.path.startsWith(path + "/"),
+    );
+    if (action === "move" && (path === "/" || hasSubpages)) {
+      return NextResponse.json(
+        { error: "This page has pages under it, so it can't be moved. Add a redirect to it instead." },
+        { status: 400, headers: noStore },
+      );
+    }
     if (action === "move" && isProtected(target)) {
       return NextResponse.json({ error: "That address is reserved." }, { status: 400, headers: noStore });
     }
