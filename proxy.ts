@@ -1,36 +1,54 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { decide, hostOf, NOT_FOUND_HTML } from "@/lib/site-index/rules";
+
 /**
- * First-pass redirect for unauthenticated traffic hitting /admin.
+ * Runs before every request.
  *
- * This is a convenience, NOT the security boundary. It only checks that a
- * session cookie is present and well-formed enough to be worth trying — the
- * signature and expiry are verified server-side on every admin page and every
- * admin API route (see lib/admin-session.ts). Middleware runs on the edge
- * runtime where node:crypto is unavailable, which is another reason the real
- * check lives in the route handlers.
+ * 1. Site index settings (events.padre65.com/index): an address can be hidden,
+ *    forwarded somewhere else, or moved to a new address. See lib/site-index/.
+ * 2. First-pass redirect for unauthenticated traffic hitting /admin.
+ *
+ * (2) is a convenience, NOT the security boundary. It only checks that a session
+ * cookie is present and well-formed enough to be worth trying — the signature and
+ * expiry are verified server-side on every admin page and every admin API route
+ * (see lib/admin-session.ts).
  */
 const ADMIN_COOKIE = "padre65_admin";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // API routes answer with a status code, never a redirect — a fetch following
-  // a 302 to an HTML login page produces a confusing failure.
-  if (pathname.startsWith("/api/")) return NextResponse.next();
+  const decision = await decide(hostOf(request.headers.get("host")), pathname);
+  if (decision.type === "hide") {
+    return new NextResponse(NOT_FOUND_HTML, {
+      status: 404,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
+    });
+  }
+  if (decision.type === "redirect") {
+    return NextResponse.redirect(new URL(decision.to, request.url), 307);
+  }
+  if (decision.type === "rewrite") {
+    const url = request.nextUrl.clone();
+    url.pathname = decision.to;
+    return NextResponse.rewrite(url);
+  }
+
+  if (!pathname.startsWith("/admin")) return NextResponse.next();
 
   const isLoginRoute = pathname === "/admin/login";
   const cookie = request.cookies.get(ADMIN_COOKIE)?.value ?? "";
   const looksSignedIn = cookie.includes(".") && cookie.length > 16;
 
-  if (!looksSignedIn && pathname.startsWith("/admin") && !isLoginRoute) {
+  if (!looksSignedIn && !isLoginRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  if (looksSignedIn && isLoginRoute) {
+  if (looksSignedIn && isLoginRoute && !request.nextUrl.searchParams.get("next")) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin";
     url.search = "";
@@ -41,5 +59,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  // Everything except Next's own build files and the site icons. API routes answer
+  // with a status code, never a login redirect (see the /admin check above).
+  matcher: ["/((?!_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).*)"],
 };

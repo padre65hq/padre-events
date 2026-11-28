@@ -19,15 +19,16 @@ export const dynamic = "force-dynamic";
  * are no user accounts, so there is nothing to register for and nothing to
  * reset — changing the variable and redeploying revokes every session.
  */
-export default function AdminLoginPage() {
+export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = (await searchParams).next === "/index" ? "/index" : "";
   return (
     <main className={styles.loginShell} data-surface="dark">
       <div className={styles.loginCard}>
         <Wordmark className={styles.loginMark} label="Padre65" />
-        <h1 className={styles.loginTitle}>Guest list</h1>
-        <LoginForm />
+        <h1 className={styles.loginTitle}>{next ? "Site index" : "Guest list"}</h1>
+        <LoginForm next={next} />
         <p className={styles.loginNote}>
-          Private. Enter the organiser password to view the guest list.
+          {next ? "Private. Enter the organiser password to manage the site." : "Private. Enter the organiser password to view the guest list."}
         </p>
       </div>
     </main>

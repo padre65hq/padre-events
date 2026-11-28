@@ -1,0 +1,277 @@
+/* Site index — same palette and type as the admin. A list to scan and operate:
+   addresses in mono, state shown as a word, controls quiet until needed. */
+
+.wrap {
+  display: grid;
+  gap: 2rem;
+}
+
+.head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-3);
+  line-height: 1.05;
+  margin: 0;
+}
+
+.lede {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--muted);
+  max-width: 68ch;
+  margin: 0;
+}
+
+.message {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.error {
+  border-color: var(--red);
+  color: var(--deep);
+}
+
+.tools {
+  display: grid;
+  gap: 0.75rem;
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 2;
+  background: var(--bg);
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.search,
+.input {
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
+  border-radius: 0;
+  padding: 0.6rem 0.75rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.search:focus-visible,
+.input:focus-visible,
+.action:focus-visible,
+.primary:focus-visible,
+.filter:focus-visible,
+.path:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter,
+.action,
+.primary {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: var(--track-tight);
+  text-transform: uppercase;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter:hover,
+.action:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.filterOn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.primary {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--bg);
+}
+
+.action:disabled,
+.primary:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.domain {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.domainTitle {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--track-mid);
+  text-transform: uppercase;
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.area {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.areaTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-1);
+  margin: 0 0 0.25rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rowOff .path {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.rowMain {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.path {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: var(--step--1);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+.kind {
+  letter-spacing: var(--track-mid);
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  color: var(--ink);
+}
+
+.status {
+  font-weight: 600;
+}
+
+.hidden {
+  color: var(--red);
+}
+
+.moved {
+  color: var(--deep);
+}
+
+.note {
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.locked {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.editor,
+.newRedirect {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.newRedirect {
+  max-width: 44rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.editorLabel {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+.editorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.editorRow .input {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.empty {
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+}

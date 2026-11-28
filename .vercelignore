@@ -4,3 +4,6 @@
 
 # Local Shopify keys for the staff app: never upload.
 .env.local
+
+# Any other local env file (e.g. test admin passwords): never upload.
+.env*.local

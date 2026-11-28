@@ -2,11 +2,36 @@
 
 Next.js app. Brand-wide rules live in `../CLAUDE.md` and load automatically.
 
-Serves the Padre65 × Kiez page (the site root since 4 Oct 2026), the archived
-pop-up page, the model search competition page, and the APIs behind them.
+Serves a front page listing what's on (since 28 Nov 2026), the Padre65 × Kiez page
+at /kiez, the archived pop-up page, the model search competition page, the staff app,
+the club page and photos app on club.padre65.com, and the APIs behind them.
+
+Lives in padre65hq (public repo, so Vercel's free plan can deploy it): never commit
+keys, passwords or guest data. Local copy: `C:\Claude Apps\Padre65\hq\padre-events`
+(the old `events-popups\event-rsvp` address is a shortcut). HQ's auto-sync only fetches
+this repo, never auto-commits it.
+
+## Site index — events.padre65.com/index
+
+Every address on both domains, with a switch per address: hide (answers "not found"),
+forward somewhere else, or give it a new address (the old one forwards). Same password
+as /admin. Search box and filters.
+
+- The list is built from the code before every `next dev`/`next build`
+  (`scripts/site-index-build.mjs` -> `lib/site-index/routes.generated.json`), so new
+  pages appear on their next deploy.
+- Settings: `site.route_settings` in the shared database (`lib/site-index/store.ts`,
+  migrations in `db/site/migrations/`, `npm run site:migrate` for Supabase). Applied by
+  `proxy.ts` on every request, cached 20 seconds; if the database is unreachable the
+  site behaves as if nothing were set.
+- `/index`, `/admin`, `/admin/login` and the index's own API can't be hidden or moved.
+- The front page (`app/page.tsx`) lists events-domain pages that are switched on. Its only
+  words are the pages' own titles: no new copy.
+- 28 Nov clean-up, switched off (not deleted): Kiez door list + its API, club design
+  variants (both domains), example guest CSV; /club forwards to club.padre65.com.
 
 ```
-public/kiez/                Padre65 × Kiez (17 Oct 2026) — served at / and /kiez
+public/kiez/                Padre65 × Kiez (17 Oct 2026) — served at /kiez
 app/api/kiez/               Kiez RSVP endpoint (+ calendar/, photo-drop/)
 lib/kiez-sheets.ts          Kiez tabs in the Kiez spreadsheet
 app/admin/KiezDashboard.tsx /admin lands on Kiez

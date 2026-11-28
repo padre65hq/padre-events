@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/site-index-build.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/site-index-build.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -14,7 +16,9 @@
     "social:test": "node --test lib/social/*.test.ts",
     "social:migrate": "node scripts/social-migrate.mjs",
     "staff:test": "node --test lib/popup-staff/*.test.ts",
-    "staff:migrate": "node scripts/staff-migrate.mjs"
+    "staff:migrate": "node scripts/staff-migrate.mjs",
+    "site:index": "node scripts/site-index-build.mjs",
+    "site:migrate": "node scripts/site-migrate.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.10",

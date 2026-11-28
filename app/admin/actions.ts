@@ -59,7 +59,9 @@ export async function signIn(
     maxAge: session.maxAge,
   });
 
-  redirect("/admin");
+  // After signing in, go back to the page that asked for it. Only the site index
+  // is allowed, so the form cannot be used to bounce people to another site.
+  redirect(formData.get("next") === "/index" ? "/index" : "/admin");
 }
 
 export async function signOut(): Promise<void> {

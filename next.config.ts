@@ -53,8 +53,8 @@ const nextConfig: NextConfig = {
   },
 
   /**
-   * Padre65 × Kiez (17 October 2026) is the live event, so it is what the
-   * site root serves, and it answers on /kiez too. The pop-up shop it
+   * Padre65 × Kiez (17 October 2026) was the site root until 28 Nov 2026; it
+   * now answers on /kiez only. The pop-up shop it
    * replaced is archived where it always also lived: /popup, with every one
    * of its asset paths and its API untouched.
    *
@@ -106,7 +106,8 @@ const nextConfig: NextConfig = {
         // Must come before the root rule below, which would otherwise win.
         { source: "/", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/index.html" },
         { source: "/club", destination: "/club/index.html" },
-        { source: "/", destination: "/kiez/index.html" },
+        // The events.padre65.com front page is app/page.tsx (since 28 Nov 2026): it lists
+        // what is switched on in the site index. The Kiez page stays at /kiez.
         { source: "/kiez", destination: "/kiez/index.html" },
         { source: "/popup", destination: "/popup/index.html" },
         { source: "/model-search", destination: "/model-search/index.html" },
