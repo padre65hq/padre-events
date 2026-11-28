@@ -301,7 +301,7 @@ export default function IndexConsole({
         <label htmlFor={id} className={styles.editorLabel}>
           {move
             ? `New address on ${DOMAIN[r.host]}. The old one will redirect to it.`
-            : "Send visitors to (a path on the same domain like /kiez, or a full https:// link)"}
+            : "Send visitors to (a path on the same domain like /kiez, or an address like club.padre65.com)"}
         </label>
         <div className={styles.editorRow}>
           <input
@@ -387,11 +387,6 @@ export default function IndexConsole({
       </div>
 
       {loadError ? <p className={`${styles.message} ${styles.error}`}>{loadError}</p> : null}
-      {message ? (
-        <p className={`${styles.message} ${message.error ? styles.error : ""}`} role="status">
-          {message.text}
-        </p>
-      ) : null}
 
       <div className={styles.tools}>
         <label htmlFor="site-search" className="visually-hidden">
@@ -513,7 +508,7 @@ export default function IndexConsole({
             <input
               id="new-to"
               className={styles.input}
-              placeholder="/kiez or https://padre65.com"
+              placeholder="/kiez, club.padre65.com or a full link"
               value={newFrom.target}
               onChange={(e) => setNewFrom({ ...newFrom, target: e.target.value })}
               required
@@ -524,6 +519,17 @@ export default function IndexConsole({
           </div>
         </form>
       </section>
+      {/* Saved / error messages sit at the bottom of the screen, so they're seen wherever you are. */}
+      <div className={styles.toastSlot} aria-live="polite">
+        {message ? (
+          <p className={`${styles.toast} ${message.error ? styles.toastError : ""}`} role={message.error ? "alert" : "status"}>
+            <span>{message.text}</span>
+            <button type="button" className={styles.toastClose} onClick={() => setMessage(null)} aria-label="Dismiss">
+              ×
+            </button>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

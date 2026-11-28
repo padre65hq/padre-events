@@ -90,8 +90,11 @@ export function cleanPath(p: string): string | null {
 }
 
 export function cleanTarget(t: string): string | null {
-  const s = t.trim();
+  let s = t.trim();
   if (s.startsWith("/")) return cleanPath(s);
+  // "club.padre65.com" or "padre65.com/pages/x" without the https:// is fine too.
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s)) s = "https://" + s;
+  if (s.startsWith("http://")) s = "https://" + s.slice(7);
   try {
     const u = new URL(s);
     return u.protocol === "https:" && s.length <= 300 ? u.toString() : null;

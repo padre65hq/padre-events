@@ -84,19 +84,14 @@ const nextConfig: NextConfig = {
    * there, so its cookies and its origin check only ever see one host.
    */
   async redirects() {
-    const club = [{ type: "host" as const, value: "club.padre65.com" }];
     const events = [{ type: "host" as const, value: "events.padre65.com" }];
     return [
-      {
-        source: "/:path((?!club/|v2(?:/|$)|event(?:/|$)|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png).+)",
-        has: club,
-        destination: "https://events.padre65.com/:path",
-        permanent: false,
-      },
-      { source: "/social", has: events, destination: "https://club.padre65.com/event", permanent: false },
-      { source: "/social/:path*", has: events, destination: "https://club.padre65.com/event/:path*", permanent: false },
-      { source: "/event", has: events, destination: "https://club.padre65.com/event", permanent: false },
-      { source: "/event/:path*", has: events, destination: "https://club.padre65.com/event/:path*", permanent: false },
+      // Deeper photo-app links from before it moved to club.padre65.com (e.g. old photo
+      // links). The bare /event and /social redirects are site-index settings since
+      // 28 Nov 2026, so they can be changed or removed from events.padre65.com/index.
+      // What club.padre65.com does with any other address is decided in proxy.ts.
+      { source: "/social/:path+", has: events, destination: "https://club.padre65.com/event/:path+", permanent: false },
+      { source: "/event/:path+", has: events, destination: "https://club.padre65.com/event/:path+", permanent: false },
     ];
   },
 

@@ -25,6 +25,12 @@ as /admin. Search box and filters.
   migrations in `db/site/migrations/`, `npm run site:migrate` for Supabase). Applied by
   `proxy.ts` on every request, cached 20 seconds; if the database is unreachable the
   site behaves as if nothing were set.
+- Addresses that don't exist go to their domain's front page (not "not found"); on
+  club.padre65.com an address that exists on events forwards there. Hidden pages also go
+  to the front page; hidden data routes answer 404. Decided in `lib/site-index/rules.ts`
+  from the generated list, so it is always up to date.
+- The bare /event and /social redirects (photos app moved to the club) are settings since
+  28 Nov, so they can be removed; deeper /event/... links still redirect in next.config.ts.
 - `/index`, `/site-index`, `/admin`, `/admin/login` and the index's own API can't be hidden or moved.
 - The front page (`app/page.tsx`) lists events-domain pages that are switched on. Its only
   words are the pages' own titles: no new copy.

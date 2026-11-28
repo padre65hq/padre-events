@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T14:55:08.155Z",
+ "builtAt": "2026-11-28T15:08:15.446Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -792,33 +792,6 @@
    "path": "/social-guest-template.csv",
    "kind": "file",
    "source": "public/social-guest-template.csv"
-  },
-  {
-   "area": "Padre65 Club",
-   "title": "",
-   "host": "events",
-   "path": "/club/v2",
-   "kind": "forward",
-   "target": "https://club.padre65.com/v2",
-   "source": "next.config.ts"
-  },
-  {
-   "area": "Photos app (Padre65 Social)",
-   "title": "",
-   "host": "events",
-   "path": "/event",
-   "kind": "forward",
-   "target": "https://club.padre65.com/event",
-   "source": "next.config.ts"
-  },
-  {
-   "area": "Photos app (Padre65 Social)",
-   "title": "",
-   "host": "events",
-   "path": "/social",
-   "kind": "forward",
-   "target": "https://club.padre65.com/event",
-   "source": "next.config.ts"
   },
   {
    "area": "Front page",

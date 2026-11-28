@@ -6,7 +6,8 @@ import { decide, hostOf, NOT_FOUND_HTML } from "@/lib/site-index/rules";
  * Runs before every request.
  *
  * 1. Site index settings (events.padre65.com/index): an address can be hidden,
- *    forwarded somewhere else, or moved to a new address. See lib/site-index/.
+ *    forwarded somewhere else, or moved to a new address; addresses that don't exist
+ *    go to their domain's front page. See lib/site-index/.
  * 2. First-pass redirect for unauthenticated traffic hitting /admin.
  *
  * (2) is a convenience, NOT the security boundary. It only checks that a session
@@ -31,7 +32,9 @@ export async function proxy(request: NextRequest) {
     });
   }
   if (decision.type === "redirect") {
-    return NextResponse.redirect(new URL(decision.to, request.url), 307);
+    const to = new URL(decision.to, request.url);
+    if (decision.keepQuery) to.search = request.nextUrl.search;
+    return NextResponse.redirect(to, 307);
   }
   if (decision.type === "rewrite") {
     const url = request.nextUrl.clone();
