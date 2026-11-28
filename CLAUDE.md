@@ -99,6 +99,12 @@ the photos app's own sign-in (find your name, four-digit code: `/event/api/auth/
 underlined text) turns the card to a Join side (name, email, Instagram optional, Request) that posts to
 `/event/api/requests`, so requests land in the photos admin; Event photos is a small box
 without a picture; no address. Wording is published copy or Daniel's own.
+Every club request (Join the Club, source `club`; Request a profile in the photos app,
+source `photos`) is saved in `social.profile_requests` (approve it at
+club.padre65.com/event/admin/requests) and also sent to Shopify as a customer tagged
+**Club request** (`lib/social/request-shopify.ts`): no marketing consent; an existing
+customer with the same email gets the tag and a note, never a duplicate. The staff app's
+minute timer (`/staff/api/cron`) retries anything Shopify couldn't take.
 
 `public/club/index.html` — one static page, built from board 17 ("Night
 Card") of the Club design canvas. Same deployment as events: a host rule in

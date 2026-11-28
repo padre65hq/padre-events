@@ -70,7 +70,11 @@ function isFileOrInternal(path: string): boolean {
 }
 const isData = (path: string) => /^\/(api|event\/api|staff\/api)(\/|$)/.test(path);
 
-export async function decide(host: Host, rawPath: string): Promise<Decision> {
+/**
+ * `strict` is true on the real domains. On a local run or a Vercel preview, both apps share
+ * one address, so an address known on either domain counts as known there.
+ */
+export async function decide(host: Host, rawPath: string, strict = true): Promise<Decision> {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
   if (isProtected(path)) return { type: "none" };
   const all = await rules();
@@ -90,7 +94,7 @@ export async function decide(host: Host, rawPath: string): Promise<Decision> {
     if (isFileOrInternal(path) || isKnown("events", path)) return { type: "redirect", to: `https://events.padre65.com${path}`, keepQuery: true };
     return { type: "redirect", to: "/" };
   }
-  if (isFileOrInternal(path) || isKnown("events", path)) return { type: "none" };
+  if (isFileOrInternal(path) || isKnown("events", path) || (!strict && isKnown("club", path))) return { type: "none" };
   return { type: "redirect", to: "/" };
 }
 

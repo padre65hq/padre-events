@@ -3,6 +3,8 @@ import { handler, HttpError, json } from "@/lib/social/http";
 import { sendPending } from "@/lib/popup-staff/customers";
 import { sdb } from "@/lib/popup-staff/db";
 import { refreshIfDue } from "@/lib/popup-staff/sync";
+import { db } from "@/lib/social/db";
+import { sendPendingRequests } from "@/lib/social/request-shopify";
 
 export const preferredRegion = "dub1";
 export const maxDuration = 60;
@@ -19,7 +21,9 @@ async function run(req: Request) {
   const result = await refreshIfDue("live");
   // Customer details Shopify couldn't take at the time.
   const customers = await sendPending(await sdb(), "live");
-  return json({ result, customers });
+  // Club requests Shopify couldn't take at the time.
+  const clubRequests = await sendPendingRequests(await db());
+  return json({ result, customers, clubRequests });
 }
 
 export const GET = handler(run);

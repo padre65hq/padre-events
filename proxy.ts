@@ -24,7 +24,9 @@ export async function proxy(request: NextRequest) {
   // treats /index as the front page, so the page itself lives at /site-index.
   if (pathname === "/index") return NextResponse.redirect(new URL("/site-index", request.url), 307);
 
-  const decision = await decide(hostOf(request.headers.get("host")), pathname);
+  const hostHeader = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  const strict = hostHeader === "events.padre65.com" || hostHeader === "club.padre65.com";
+  const decision = await decide(hostOf(hostHeader), pathname, strict);
   if (decision.type === "hide") {
     return new NextResponse(NOT_FOUND_HTML, {
       status: 404,

@@ -6,6 +6,7 @@ import { db } from "@/lib/social/db";
 import { clientIp, handler, HttpError, json, readJson } from "@/lib/social/http";
 import { tidyName } from "@/lib/social/names";
 import { hashIp, randomId } from "@/lib/social/secrets";
+import { sendRequestToShopify } from "@/lib/social/request-shopify";
 import { reserve } from "@/lib/social/throttle";
 
 // Run next to the database (Supabase, eu-west-1).
@@ -32,6 +33,8 @@ const Body = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   phone: z.string().trim().max(30).regex(/^[0-9+() -]*$/).optional().default(""),
   instagram: z.string().trim().max(40).regex(/^@?[A-Za-z0-9._]*$/).optional().default(""),
+  // Where the request came from: "club" for Join the Club on club.padre65.com.
+  source: z.enum(["photos", "club"]).optional().default("photos"),
 });
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -50,10 +53,14 @@ export const POST = handler(async (req: Request) => {
   if (existing) return json({ reference: existing.reference, status: "pending" });
 
   const ref = reference();
+  const id = randomId();
   await d.query(
-    `insert into social.profile_requests (id, reference, first_name, last_name, email, phone, instagram)
-     values ($1, $2, $3, $4, $5, nullif($6, ''), nullif($7, ''))`,
-    [randomId(), ref, body.firstName, body.lastName, body.email, body.phone, body.instagram.replace(/^@/, "")],
+    `insert into social.profile_requests (id, reference, first_name, last_name, email, phone, instagram, source)
+     values ($1, $2, $3, $4, $5, nullif($6, ''), nullif($7, ''), $8)`,
+    [id, ref, body.firstName, body.lastName, body.email, body.phone, body.instagram.replace(/^@/, ""), body.source],
   );
+  // Also a Shopify customer tagged "Club request". Saved above first; if Shopify is
+  // slow or down, the minute timer (/staff/api/cron) retries it.
+  await sendRequestToShopify(d, id).catch(() => {});
   return json({ reference: ref, status: "pending" });
 });

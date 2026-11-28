@@ -234,13 +234,21 @@ footer span{white-space:nowrap;margin:0 .25em}
 .sheet .error{font-size:13px;line-height:1.4;color:var(--red);text-align:center}
 .sheet .who{font-size:18px;text-align:center}
 .sheet .receipt{font-size:22px;letter-spacing:.12em;text-align:center}
-.sheet .names{list-style:none;display:grid;gap:6px}
+/* Name suggestions: one quiet list panel under the field, not more fields. */
 .sheet [hidden]{display:none!important}
+.sheet .names{list-style:none;display:grid;margin-top:-6px;border-radius:16px;overflow:hidden;
+  background:rgba(255,255,255,.34);border:1px solid rgba(99,28,28,.14)}
+.sheet .names:empty{display:none}
+.sheet .names li+li{border-top:1px solid rgba(99,28,28,.1)}
 .sheet .names button{
-  width:100%;text-align:left;padding:10px 14px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(99,28,28,.2);background:rgba(255,255,255,.4);font-size:15px;
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  text-align:left;padding:11px 16px;cursor:pointer;border:0;background:none;
+  font-size:15px;color:var(--ink);
 }
-.sheet .names button:hover,.sheet .names button:focus-visible{background:rgba(255,255,255,.85);border-color:var(--maroon);outline:none}
+.sheet .names button::after{content:"→";color:var(--red);opacity:0;transition:opacity .15s}
+.sheet .names button:hover,.sheet .names button:focus-visible{background:rgba(255,255,255,.55);outline:none}
+.sheet .names button:hover::after,.sheet .names button:focus-visible::after{opacity:1}
+.sheet .names b{font-weight:400;color:var(--maroon);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(99,28,28,.35)}
 .sheet .link{background:none;border:0;padding:2px;cursor:pointer;color:var(--red);text-decoration:underline;text-underline-offset:4px;font:inherit}
 .sheet .foot{font-size:13px;text-align:center}
 .sheet .close{
@@ -627,7 +635,15 @@ var CONFIG = {
         names.textContent = "";
         list.slice(0, 8).forEach(function (p) {
           var li = document.createElement("li"), b = document.createElement("button");
-          b.type = "button"; b.textContent = p.label;
+          b.type = "button";
+          // The typed letters are marked, so the list reads as suggestions for the field.
+          var i = p.label.toLowerCase().indexOf(text.toLowerCase()), label = document.createElement("span");
+          if (i >= 0) {
+            label.appendChild(document.createTextNode(p.label.slice(0, i)));
+            var m = document.createElement("b"); m.textContent = p.label.slice(i, i + text.length); label.appendChild(m);
+            label.appendChild(document.createTextNode(p.label.slice(i + text.length)));
+          } else label.textContent = p.label;
+          b.appendChild(label);
           b.addEventListener("click", function () { stepCode(p); });
           li.appendChild(b); names.appendChild(li);
         });
@@ -663,7 +679,7 @@ var CONFIG = {
     go.disabled = true; say($("js-join-error"), "");
     post("/event/api/requests", {
       firstName: parts[0], lastName: parts.slice(1).join(" "), email: email,
-      instagram: $("js-j-ig").value.trim()
+      instagram: $("js-j-ig").value.trim(), source: "club"
     }).then(function (d) {
       $("js-ref").textContent = d.reference;
       $("js-join-form").hidden = true; $("js-join-done").hidden = false;
