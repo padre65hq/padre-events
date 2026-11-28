@@ -1,0 +1,71 @@
+/* Front page of events.padre65.com: the dark invitation ground, the wordmark,
+   and a plain list of what's on. */
+
+.shell {
+  min-height: 100svh;
+  background: var(--ink-bg);
+  color: var(--on-dark);
+  display: grid;
+  place-items: center;
+  padding: calc(3rem + env(safe-area-inset-top, 0px)) var(--gutter) calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+
+.inner {
+  width: 100%;
+  max-width: 34rem;
+  display: grid;
+  gap: 2.5rem;
+  justify-items: center;
+}
+
+.mark {
+  --wordmark-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  border-top: 1px solid var(--line-dark);
+}
+
+.link {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.1rem 0.25rem;
+  border-bottom: 1px solid var(--line-dark);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover .name,
+.link:focus-visible .name {
+  color: var(--red-on-dark);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--red-on-dark);
+  outline-offset: 2px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.2;
+  transition: color 0.15s ease;
+}
+
+.path {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.04em;
+  color: var(--on-dark-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name {
+    transition: none;
+  }
+}

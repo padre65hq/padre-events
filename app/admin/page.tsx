@@ -125,6 +125,11 @@ export default async function AdminPage({
 
         <h1 className={styles.title}>{current.title}</h1>
         <p className={styles.subtitle}>{current.meta}</p>
+        {active === "kiez" ? (
+          <p className={styles.subtitle}>
+            Door list: <a href="/kiez-guestlist">events.padre65.com/kiez-guestlist</a>
+          </p>
+        ) : null}
 
         {/* Data is fetched client-side from an authenticated endpoint so that
             no name is ever present in this page's initial HTML. */}

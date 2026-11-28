@@ -2,11 +2,36 @@
 
 Next.js app. Brand-wide rules live in `../CLAUDE.md` and load automatically.
 
-Serves the Padre65 × Kiez page (the site root since 4 Oct 2026), the archived
-pop-up page, the model search competition page, and the APIs behind them.
+Serves a front page listing what's on (since 28 Nov 2026), the Padre65 × Kiez page
+at /kiez, the archived pop-up page, the model search competition page, the staff app,
+the club page and photos app on club.padre65.com, and the APIs behind them.
+
+Lives in padre65hq (public repo, so Vercel's free plan can deploy it): never commit
+keys, passwords or guest data. Local copy: `C:\Claude Apps\Padre65\hq\padre-events`
+(the old `events-popups\event-rsvp` address is a shortcut). HQ's auto-sync only fetches
+this repo, never auto-commits it.
+
+## Site index — events.padre65.com/site-index (/index forwards there)
+
+Every address on both domains, with a switch per address: hide (answers "not found"),
+forward somewhere else, or give it a new address (the old one forwards). Same password
+as /admin. Search box and filters.
+
+- The list is built from the code before every `next dev`/`next build`
+  (`scripts/site-index-build.mjs` -> `lib/site-index/routes.generated.json`), so new
+  pages appear on their next deploy.
+- Settings: `site.route_settings` in the shared database (`lib/site-index/store.ts`,
+  migrations in `db/site/migrations/`, `npm run site:migrate` for Supabase). Applied by
+  `proxy.ts` on every request, cached 20 seconds; if the database is unreachable the
+  site behaves as if nothing were set.
+- `/index`, `/site-index`, `/admin`, `/admin/login` and the index's own API can't be hidden or moved.
+- The front page (`app/page.tsx`) lists events-domain pages that are switched on. Its only
+  words are the pages' own titles: no new copy.
+- 28 Nov clean-up, switched off (not deleted): Kiez door list + its API, club design
+  variants (both domains), example guest CSV; /club forwards to club.padre65.com.
 
 ```
-public/kiez/                Padre65 × Kiez (17 Oct 2026) — served at / and /kiez
+public/kiez/                Padre65 × Kiez (17 Oct 2026) — served at /kiez
 app/api/kiez/               Kiez RSVP endpoint (+ calendar/, photo-drop/)
 lib/kiez-sheets.ts          Kiez tabs in the Kiez spreadsheet
 app/admin/KiezDashboard.tsx /admin lands on Kiez
@@ -18,6 +43,73 @@ public/popup/               the pop-up page + its fonts, images, media
 public/model-search/        the model search page + its fonts and images
 lib/popup-types.ts
 ```
+
+## Padre65 Social — club.padre65.com/event (was /social)
+
+Private photo gallery for invited guests (brief: Padre65 Social v1.0, 15 Oct
+2026). Read `docs/social/ARCHITECTURE.md` first: decisions, implementation
+checklist, known limitations. Owner steps: `docs/social/OWNER-SETUP.md`.
+
+- Code: `app/event/` (pages, `_ui/`, `api/`), `lib/social/`, migrations in
+  `db/social/migrations/`. Not "Kiez" anywhere in its name or copy.
+- Browser never touches the database: route handlers check the session, then
+  query the `social` schema (RLS on, no policies, API roles revoked).
+- Locally, with no Supabase/R2 variables, it runs on PGlite + disk in
+  `.social-data/` with fictional demo guests; codes in
+  `.social-data/seed-credentials.txt`. Delete the folder to reseed.
+- `.vercelignore` keeps `.social-data` out of `vercel deploy` uploads (the CLI
+  ignores `.gitignore`). Owner keys go in `../social-keys.env`, outside this
+  folder, never in chat.
+- Tests: `npm run social:test`. Schema to Supabase: `npm run social:migrate`.
+- Vercel team is on Hobby (non-commercial terms) — raised with Daniel, not changed.
+
+## Pop-up staff tool — events.padre65.com/staff
+
+Phone app for the pop-up (redesigned 20 Nov 2026): one shared view with three
+buttons — Stock (category → product → sizes, box dots, Request), Customer
+Details (simple form) and Requests (open-request alert on every screen).
+One shared password (`STAFF_PASSWORD`, in the keys file and Vercel), entered once
+per phone, unlocks everything including `/staff/setup` and the customer CSV
+(Daniel, 20 Nov 2026). The old `/staff/unlock#<STAFF_DEVICE_KEY>` link still works.
+Per-connection caps on sends. Product pages have Register Customer Interest (red)
+and Does Not Fit (ink), which presets the form. Read `docs/popup-staff/SETUP.md`.
+
+- Code: `app/staff/` (pages, `_ui/`, `api/`), `lib/popup-staff/`, migrations in
+  `db/popup-staff/migrations/` applied to two schemas, `staff` (live) and
+  `staff_demo` (demo). Shares Social's database connection and secrets.
+- Shopify: products read-only, customers write (Admin API 2026-10). Phones read
+  the app's cache. Supabase pg_cron hits `/staff/api/cron` every minute; with
+  "Pop-up active" left on (since 22 Nov 2026) stock refreshes every minute and
+  products/prices every hour, continuously.
+- Tests: `npm run staff:test`. Schema: `npm run staff:migrate`.
+
+## Padre65 Club — club.padre65.com
+
+**club.padre65.com/v2** (`public/club/v2/index.html`, 28 Nov 2026): the next version, beside
+the live one. Larger header links with icons; Sign in opens a pop-up on the page that uses
+the photos app's own sign-in (find your name, four-digit code: `/event/api/auth/lookup`,
+`/event/api/auth/login`), and the pill then shows the guest's name; Join the Club (red
+underlined text) opens a pop-up (name, email, Instagram optional, Request) that posts to
+`/event/api/requests`, so requests land in the photos admin; Event photos is a small box
+without a picture; no address. Wording is published copy or Daniel's own.
+
+`public/club/index.html` — one static page, built from board 17 ("Night
+Card") of the Club design canvas. Same deployment as events: a host rule in
+`next.config.ts` serves it at the root of club.padre65.com, and every other
+path on that host redirects to events.padre65.com. Its fonts and images live
+in `public/club/` (it cannot borrow `/popup/…`, which that redirect sends
+cross-origin). Also reachable at events.padre65.com/club. Its Event photos
+button asks `/event/api/status`: until an admin switches photos live it turns
+the card over to "Coming soon" (back-of-card wording is Daniel's), after that it
+goes to /event. No admin link on the page — /event and /event/admin are reached
+by direct link. The full word list is set small (8px, 7px on phones) at Daniel's
+request. Everything else on it is published copy.
+
+**The photos app (Padre65 Social) lives at club.padre65.com/event** — code in
+`app/event/` since 17 Oct 2026 (it was `app/social/` at /social).
+events.padre65.com/social and /event redirect there, so cookies (Path=/event)
+and the origin check only ever see the club host. Locally it is
+localhost:3000/event.
 
 ## The Kiez page
 

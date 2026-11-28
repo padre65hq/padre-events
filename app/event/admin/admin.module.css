@@ -1,0 +1,480 @@
+/* Admin centre: the same warm dark surfaces as the guest app, denser. */
+
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--s-bg);
+  border-bottom: 1px solid var(--s-line);
+  flex-wrap: wrap;
+}
+
+.bar svg {
+  width: 84px;
+  height: auto;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav a {
+  flex: none;
+}
+
+/* On a phone the menu takes its own row and scrolls sideways. */
+@media (max-width: 640px) {
+  .bar .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--s-muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--s-text);
+  box-shadow: inset 0 -2px 0 var(--s-text);
+}
+
+.who {
+  color: var(--s-muted);
+  font-size: 13px;
+}
+
+.main {
+  padding: 20px 16px 64px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.h1 {
+  font-family: var(--s-slab);
+  font-weight: 400;
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.sub {
+  color: var(--s-muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.search {
+  min-width: 220px;
+  flex: 1;
+  max-width: 360px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--s-line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--s-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--s-surface);
+  font-weight: 500;
+  color: var(--s-muted);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.table tr:hover td {
+  background: rgba(244, 241, 234, 0.03);
+}
+
+.sortBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sortBtn:hover,
+.sortBtn:focus-visible {
+  color: var(--s-text);
+  text-decoration: underline;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--s-field);
+  font-size: 11px;
+  color: var(--s-muted);
+  white-space: nowrap;
+}
+
+.badgeWarn {
+  border-color: var(--s-accent);
+  color: var(--s-accent);
+}
+
+.badgeOk {
+  border-color: var(--s-ok);
+  color: var(--s-ok);
+}
+
+.small {
+  font-size: 12px;
+  color: var(--s-muted);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mini {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.panel {
+  border: 1px solid var(--s-field);
+  background: var(--s-surface);
+  padding: 16px;
+  margin-bottom: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.panelWarn {
+  border-color: var(--s-accent);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.select {
+  min-height: 36px;
+  background: var(--s-surface);
+  color: var(--s-text);
+  border: 1px solid var(--s-field);
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.qr {
+  width: 220px;
+  height: 220px;
+  background: #f4f1ea;
+  padding: 6px;
+}
+
+.qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+.secret {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--s-muted);
+}
+
+.counts strong {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.drop {
+  cursor: pointer;
+  justify-items: center;
+  text-align: center;
+  padding: 40px 16px;
+  border-style: dashed;
+}
+
+.dropActive {
+  border-color: var(--s-text);
+  background: var(--s-raised);
+}
+
+.progress {
+  height: 6px;
+  background: var(--s-line);
+  width: 100%;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--s-text);
+  transition: width 0.2s linear;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.photoCard {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: 12px;
+}
+
+.photoThumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--s-surface);
+  overflow: hidden;
+}
+
+.photoThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoCheck {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+}
+
+.rankInput {
+  width: 70px;
+  min-height: 30px;
+  background: var(--s-surface);
+  color: var(--s-text);
+  border: 1px solid var(--s-field);
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 960px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.canvas {
+  position: relative;
+  background: #0b0a09;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Previous / Next, on the photo's edges. */
+.step {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(18, 16, 14, 0.6);
+  color: var(--s-text);
+  font-size: 30px;
+  line-height: 1;
+  padding-bottom: 4px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.step:hover,
+.step:focus-visible {
+  opacity: 1;
+  background: rgba(18, 16, 14, 0.85);
+}
+
+.stepPrev {
+  left: 10px;
+}
+
+.stepNext {
+  right: 10px;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.pin i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--s-text);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.pinProduct i {
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: var(--s-bg);
+  box-shadow: 0 0 0 2px var(--s-text);
+}
+
+.pinNew i {
+  background: var(--s-accent);
+  animation: none;
+}
+
+.pin span {
+  background: rgba(18, 16, 14, 0.88);
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.options {
+  border: 1px solid var(--s-field);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.options button:hover,
+.options button:focus-visible {
+  background: var(--s-text);
+  color: var(--s-bg);
+}
+
+.nudge {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.nudge button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--s-field);
+  font-size: 13px;
+  color: var(--s-text);
+}
+
+.nudge button:hover {
+  border-color: var(--s-text);
+}

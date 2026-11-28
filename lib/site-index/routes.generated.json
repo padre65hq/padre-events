@@ -1,0 +1,951 @@
+{
+ "builtAt": "2026-11-28T14:30:15.335Z",
+ "routes": [
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests/:id",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests/codes",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/codes/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests/export",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/export/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests/import",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/import/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/guests/kiez",
+   "kind": "api",
+   "source": "app/event/api/admin/guests/kiez/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/invite",
+   "kind": "api",
+   "source": "app/event/api/admin/invite/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/login",
+   "kind": "api",
+   "source": "app/event/api/admin/login/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/logout",
+   "kind": "api",
+   "source": "app/event/api/admin/logout/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/people",
+   "kind": "api",
+   "source": "app/event/api/admin/people/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/photos",
+   "kind": "api",
+   "source": "app/event/api/admin/photos/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/photos-live",
+   "kind": "api",
+   "source": "app/event/api/admin/photos-live/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/photos/:id",
+   "kind": "api",
+   "source": "app/event/api/admin/photos/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/photos/:id/tags",
+   "kind": "api",
+   "source": "app/event/api/admin/photos/[id]/tags/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/products",
+   "kind": "api",
+   "source": "app/event/api/admin/products/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/products/import",
+   "kind": "api",
+   "source": "app/event/api/admin/products/import/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/requests",
+   "kind": "api",
+   "source": "app/event/api/admin/requests/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/requests/:id",
+   "kind": "api",
+   "source": "app/event/api/admin/requests/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/setup",
+   "kind": "api",
+   "source": "app/event/api/admin/setup/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/tags/:id",
+   "kind": "api",
+   "source": "app/event/api/admin/tags/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/uploads",
+   "kind": "api",
+   "source": "app/event/api/admin/uploads/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/uploads/:id",
+   "kind": "api",
+   "source": "app/event/api/admin/uploads/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/admin/uploads/cleanup",
+   "kind": "api",
+   "source": "app/event/api/admin/uploads/cleanup/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/email",
+   "kind": "api",
+   "source": "app/event/api/auth/email/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/login",
+   "kind": "api",
+   "source": "app/event/api/auth/login/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/logout",
+   "kind": "api",
+   "source": "app/event/api/auth/logout/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/lookup",
+   "kind": "api",
+   "source": "app/event/api/auth/lookup/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/me",
+   "kind": "api",
+   "source": "app/event/api/auth/me/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/comments/:id",
+   "kind": "api",
+   "source": "app/event/api/comments/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/comments/:id/like",
+   "kind": "api",
+   "source": "app/event/api/comments/[id]/like/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/dev-media",
+   "kind": "api",
+   "source": "app/event/api/dev-media/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/gallery",
+   "kind": "api",
+   "source": "app/event/api/gallery/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/my-uploads",
+   "kind": "api",
+   "source": "app/event/api/my-uploads/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/my-uploads/:id",
+   "kind": "api",
+   "source": "app/event/api/my-uploads/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/notifications",
+   "kind": "api",
+   "source": "app/event/api/notifications/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/people",
+   "kind": "api",
+   "source": "app/event/api/people/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/comments",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/comments/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/download",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/download/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/like",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/like/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/share",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/share/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/share-file",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/share-file/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/photos/:id/view",
+   "kind": "api",
+   "source": "app/event/api/photos/[id]/view/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/requests",
+   "kind": "api",
+   "source": "app/event/api/requests/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/status",
+   "kind": "api",
+   "source": "app/event/api/status/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/uploads",
+   "kind": "api",
+   "source": "app/event/api/uploads/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/uploads/:id",
+   "kind": "api",
+   "source": "app/event/api/uploads/[id]/route.ts"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "Padre65 Club",
+   "host": "club",
+   "path": "/club/variants.html",
+   "kind": "file",
+   "source": "public/club/variants.html"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "Padre65 Club",
+   "host": "club",
+   "path": "/",
+   "kind": "page",
+   "source": "public/club/index.html"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event",
+   "kind": "page",
+   "source": "app/event/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/photo/:id",
+   "kind": "page",
+   "source": "app/event/photo/[id]/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Request a profile",
+   "host": "club",
+   "path": "/event/request",
+   "kind": "page",
+   "source": "app/event/request/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Upload",
+   "host": "club",
+   "path": "/event/upload",
+   "kind": "page",
+   "source": "app/event/upload/page.tsx"
+  },
+  {
+   "area": "Other",
+   "title": "Padre65 Club",
+   "host": "club",
+   "path": "/v2",
+   "kind": "page",
+   "source": "public/club/v2/index.html"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/admin",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Guests",
+   "host": "club",
+   "path": "/event/admin/guests",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/guests/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Import guests",
+   "host": "club",
+   "path": "/event/admin/guests/import",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/guests/import/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Admin sign-in",
+   "host": "club",
+   "path": "/event/admin/login",
+   "kind": "tool",
+   "source": "app/event/admin/login/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Photos",
+   "host": "club",
+   "path": "/event/admin/photos",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/photos/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Tag photo",
+   "host": "club",
+   "path": "/event/admin/photos/:id",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/photos/[id]/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Products",
+   "host": "club",
+   "path": "/event/admin/products",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/products/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Requests",
+   "host": "club",
+   "path": "/event/admin/requests",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/requests/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Admin setup",
+   "host": "club",
+   "path": "/event/admin/setup",
+   "kind": "tool",
+   "source": "app/event/admin/setup/page.tsx"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "Upload",
+   "host": "club",
+   "path": "/event/admin/upload",
+   "kind": "tool",
+   "source": "app/event/admin/(console)/upload/page.tsx"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/diagnostics",
+   "kind": "api",
+   "source": "app/api/admin/diagnostics/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/export",
+   "kind": "api",
+   "source": "app/api/admin/export/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/kiez",
+   "kind": "api",
+   "source": "app/api/admin/kiez/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/popup",
+   "kind": "api",
+   "source": "app/api/admin/popup/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/rsvps",
+   "kind": "api",
+   "source": "app/api/admin/rsvps/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/admin/site",
+   "kind": "api",
+   "source": "app/api/admin/site/route.ts"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/door",
+   "kind": "api",
+   "source": "app/api/door/route.ts"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/kiez",
+   "kind": "api",
+   "source": "app/api/kiez/route.ts"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/kiez/calendar",
+   "kind": "api",
+   "source": "app/api/kiez/calendar/route.ts"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/kiez/photo-drop",
+   "kind": "api",
+   "source": "app/api/kiez/photo-drop/route.ts"
+  },
+  {
+   "area": "Model search",
+   "title": "",
+   "host": "events",
+   "path": "/api/model-search",
+   "kind": "api",
+   "source": "app/api/model-search/route.ts"
+  },
+  {
+   "area": "Model search",
+   "title": "",
+   "host": "events",
+   "path": "/api/model-search/calendar",
+   "kind": "api",
+   "source": "app/api/model-search/calendar/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/newsletter",
+   "kind": "api",
+   "source": "app/api/newsletter/route.ts"
+  },
+  {
+   "area": "Pop-up shop (Sept 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/popup",
+   "kind": "api",
+   "source": "app/api/popup/route.ts"
+  },
+  {
+   "area": "Pop-up shop (Sept 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/popup/calendar",
+   "kind": "api",
+   "source": "app/api/popup/calendar/route.ts"
+  },
+  {
+   "area": "Pop-up shop (Sept 2026)",
+   "title": "",
+   "host": "events",
+   "path": "/api/popup/egg",
+   "kind": "api",
+   "source": "app/api/popup/egg/route.ts"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "",
+   "host": "events",
+   "path": "/api/rsvp",
+   "kind": "api",
+   "source": "app/api/rsvp/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/auth/login",
+   "kind": "api",
+   "source": "app/staff/api/auth/login/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/auth/unlock",
+   "kind": "api",
+   "source": "app/staff/api/auth/unlock/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/catalogue",
+   "kind": "api",
+   "source": "app/staff/api/catalogue/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/cron",
+   "kind": "api",
+   "source": "app/staff/api/cron/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/enquiries",
+   "kind": "api",
+   "source": "app/staff/api/enquiries/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/enquiries/export",
+   "kind": "api",
+   "source": "app/staff/api/enquiries/export/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/assign",
+   "kind": "api",
+   "source": "app/staff/api/manager/assign/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/boxes",
+   "kind": "api",
+   "source": "app/staff/api/manager/boxes/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/boxes/:id",
+   "kind": "api",
+   "source": "app/staff/api/manager/boxes/[id]/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/demo-reset",
+   "kind": "api",
+   "source": "app/staff/api/manager/demo-reset/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/locations",
+   "kind": "api",
+   "source": "app/staff/api/manager/locations/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/refresh",
+   "kind": "api",
+   "source": "app/staff/api/manager/refresh/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/manager/settings",
+   "kind": "api",
+   "source": "app/staff/api/manager/settings/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/requests",
+   "kind": "api",
+   "source": "app/staff/api/requests/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/requests/:id",
+   "kind": "api",
+   "source": "app/staff/api/requests/[id]/route.ts"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/api/status",
+   "kind": "api",
+   "source": "app/staff/api/status/route.ts"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "Padre65 Club",
+   "host": "events",
+   "path": "/club/variants.html",
+   "kind": "file",
+   "source": "public/club/variants.html"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "events",
+   "path": "/social-guest-template.csv",
+   "kind": "file",
+   "source": "public/social-guest-template.csv"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "events",
+   "path": "/event",
+   "kind": "forward",
+   "target": "https://club.padre65.com/event",
+   "source": "next.config.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "events",
+   "path": "/social",
+   "kind": "forward",
+   "target": "https://club.padre65.com/event",
+   "source": "next.config.ts"
+  },
+  {
+   "area": "Front page",
+   "title": "Padre65 Events",
+   "host": "events",
+   "path": "/",
+   "kind": "page",
+   "source": "app/page.tsx"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "Padre65 Club",
+   "host": "events",
+   "path": "/club",
+   "kind": "page",
+   "source": "public/club/index.html"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "Padre65 Club",
+   "host": "events",
+   "path": "/club/v2",
+   "kind": "page",
+   "source": "public/club/v2/index.html"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "Padre65 × Kiez — One Night. Saturday 17 October 2026",
+   "host": "events",
+   "path": "/kiez",
+   "kind": "page",
+   "source": "public/kiez/index.html"
+  },
+  {
+   "area": "Padre65 × Kiez (17 Oct 2026)",
+   "title": "Door — Padre65 × Kiez",
+   "host": "events",
+   "path": "/kiez-guestlist",
+   "kind": "page",
+   "source": "app/kiez-guestlist/page.tsx"
+  },
+  {
+   "area": "Model search",
+   "title": "PADRE65 — Model Search",
+   "host": "events",
+   "path": "/model-search",
+   "kind": "page",
+   "source": "public/model-search/index.html"
+  },
+  {
+   "area": "Pop-up shop (Sept 2026)",
+   "title": "PADRE65 — Popup Shop",
+   "host": "events",
+   "path": "/popup",
+   "kind": "page",
+   "source": "public/popup/index.html"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "Responses — Padre65 Events",
+   "host": "events",
+   "path": "/admin",
+   "kind": "tool",
+   "source": "app/admin/page.tsx"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "Sign in — Padre65 Events",
+   "host": "events",
+   "path": "/admin/login",
+   "kind": "tool",
+   "source": "app/admin/login/page.tsx"
+  },
+  {
+   "area": "Admin and signups",
+   "title": "Site index — Padre65 Events",
+   "host": "events",
+   "path": "/site-index",
+   "kind": "tool",
+   "source": "app/site-index/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff",
+   "kind": "tool",
+   "source": "app/staff/(app)/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/customer",
+   "kind": "tool",
+   "source": "app/staff/(app)/customer/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/requests",
+   "kind": "tool",
+   "source": "app/staff/(app)/requests/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/setup",
+   "kind": "tool",
+   "source": "app/staff/(app)/setup/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/setup/boxes",
+   "kind": "tool",
+   "source": "app/staff/(app)/setup/boxes/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/stock",
+   "kind": "tool",
+   "source": "app/staff/(app)/stock/page.tsx"
+  },
+  {
+   "area": "Pop-up staff app",
+   "title": "",
+   "host": "events",
+   "path": "/staff/unlock",
+   "kind": "tool",
+   "source": "app/staff/unlock/page.tsx"
+  }
+ ]
+}

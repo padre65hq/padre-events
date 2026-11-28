@@ -17,7 +17,7 @@ function SubmitButton() {
   );
 }
 
-export default function LoginForm() {
+export default function LoginForm({ next = "" }: { next?: string }) {
   const [state, formAction] = useActionState(signIn, initialState);
 
   return (
@@ -47,6 +47,7 @@ export default function LoginForm() {
         </div>
       </fieldset>
 
+      {next === "/site-index" ? <input type="hidden" name="next" value="/site-index" /> : null}
       <SubmitButton />
     </form>
   );
