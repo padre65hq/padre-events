@@ -202,18 +202,11 @@ footer span{white-space:nowrap;margin:0 .25em}
 }
 @media (min-width:960px){.drop{grid-template-columns:repeat(6,1fr)}}
 @media (prefers-reduced-motion:reduce){.drop img{transition:none}}
-/* ---- Pop-ups: Sign in and Join the Club, the same vellum glass as the card ---- */
-dialog.sheet{
-  position:fixed;inset:0;margin:auto;height:fit-content;width:min(400px,calc(100% - 32px));max-height:calc(100svh - 32px);overflow:auto;
-  padding:34px 26px 26px;color:var(--ink);text-align:center;
-  background:rgba(var(--vellum),.82);
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
-  backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
-  border:1px solid rgba(255,255,255,.55);border-radius:6px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(30,20,15,.28);
-}
-@supports not (backdrop-filter:blur(1px)){dialog.sheet{background:rgba(var(--vellum),.97)}}
-dialog.sheet::backdrop{background:rgba(40,28,22,.35)}
+/* ---- Sign in and Join the Club: further faces of the card. The card turns over
+   to them (the same flip as "Coming soon"), so they share its glass. ---- */
+.face.sheet{justify-content:flex-start}
+.face.sheet[hidden]{display:none}
+.face.sheet>.step{width:100%}
 .sheet h2{font-weight:400;font-size:28px;line-height:1.05;color:var(--maroon);text-align:center}
 .sheet .kicker{display:block;margin-bottom:10px;color:var(--red);font-size:11px;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase}
 .sheet form,.sheet .step{display:grid;gap:14px;margin-top:20px;text-align:left}
@@ -251,7 +244,7 @@ dialog.sheet::backdrop{background:rgba(40,28,22,.35)}
 .sheet .close:hover,.sheet .close:focus-visible{opacity:1}
 .sheet .close svg{width:18px;height:18px}
 .sheet .back{position:absolute;top:10px;left:10px}
-@media (min-width:640px){dialog.sheet{padding:40px 36px 30px}.sheet h2{font-size:32px}}
+@media (min-width:640px){.sheet h2{font-size:32px}}
 
 </style>
 </head>
@@ -275,12 +268,12 @@ dialog.sheet::backdrop{background:rgba(40,28,22,.35)}
           <span>Club</span>
         </h1>
         <p class="line">A reflection of how we choose to live</p>
-        <button class="gate" id="js-signin" type="button" aria-haspopup="dialog">
+        <button class="gate" id="js-signin" type="button" >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
           <span id="js-signin-label">Sign in</span>
           <span class="go" aria-hidden="true">→</span>
         </button>
-        <button class="join" id="js-join" type="button" aria-haspopup="dialog">Join the Club</button>
+        <button class="join" id="js-join" type="button">Join the Club</button>
       </section>
 
       <section class="face back" id="js-back" hidden aria-hidden="true" inert>
@@ -290,6 +283,57 @@ dialog.sheet::backdrop{background:rgba(40,28,22,.35)}
         <button class="turn" id="js-turn" type="button" aria-label="Back">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
         </button>
+      </section>
+
+      <!-- Back of the card, Sign in: the photos app's own sign-in (find your name, then your code), here on the club page. -->
+      <section class="face sheet" id="js-signin-sheet" aria-labelledby="js-signin-title" hidden aria-hidden="true" inert>
+        <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        <div class="step" id="js-step-name">
+          <h2 id="js-signin-title"><span class="kicker">Club</span>Find your name</h2>
+          <label>Start typing your name
+            <input id="js-q" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
+          </label>
+          <ul class="names" id="js-names" aria-label="Matching names"></ul>
+          <p class="hint" id="js-nomatch" hidden>No match yet. Check the spelling, or try just your first name.</p>
+          <p class="error" id="js-name-error" role="alert" hidden></p>
+          <p class="foot">Not on the list? <button class="link" type="button" id="js-to-join">Join the Club</button></p>
+        </div>
+        <form class="step" id="js-step-code" hidden novalidate>
+          <button class="close back" type="button" id="js-code-back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <h2>Enter your code</h2>
+          <p class="who" id="js-who"></p>
+          <label>Four-digit code
+            <input id="js-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" required>
+          </label>
+          <p class="error" id="js-code-error" role="alert" hidden></p>
+          <button class="submit" type="submit" id="js-code-go">Sign in</button>
+          <p class="hint">Lost your code? Email info@padre65.com and we’ll send a new one.</p>
+        </form>
+      </section>
+
+      <!-- Back of the card, Join the Club: sends a request, which an admin approves in the photos app's admin. -->
+      <section class="face sheet" id="js-join-sheet" aria-labelledby="js-join-title" hidden aria-hidden="true" inert>
+        <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        <form class="step" id="js-join-form" novalidate>
+          <h2 id="js-join-title"><span class="kicker">Club</span>Join the Club</h2>
+          <label>Name
+            <input id="js-j-name" type="text" autocomplete="name" maxlength="120" required>
+          </label>
+          <label>Email
+            <input id="js-j-email" type="email" autocomplete="email" maxlength="254" required>
+          </label>
+          <label>Instagram (optional)
+            <input id="js-j-ig" type="text" autocapitalize="none" spellcheck="false" maxlength="40">
+          </label>
+          <p class="error" id="js-join-error" role="alert" hidden></p>
+          <button class="submit" type="submit" id="js-join-go">Request</button>
+        </form>
+        <div class="step" id="js-join-done" hidden role="status">
+          <h2>Request received</h2>
+          <p class="foot">Your reference</p>
+          <p class="receipt" id="js-ref"></p>
+          <p class="hint">Your request is awaiting approval. If it’s approved, we’ll contact you with your code. Until then there’s nothing to sign in to.</p>
+        </div>
       </section>
     </div>
   </main>
@@ -339,56 +383,6 @@ dialog.sheet::backdrop{background:rgba(40,28,22,.35)}
 </div>
 
 
-<!-- Sign in: the photos app's own sign-in (find your name, then your code), here on the club page. -->
-<dialog class="sheet" id="js-signin-sheet" aria-labelledby="js-signin-title">
-  <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-  <div class="step" id="js-step-name">
-    <h2 id="js-signin-title"><span class="kicker">Club</span>Find your name</h2>
-    <label>Start typing your name
-      <input id="js-q" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60">
-    </label>
-    <ul class="names" id="js-names" aria-label="Matching names"></ul>
-    <p class="hint" id="js-nomatch" hidden>No match yet. Check the spelling, or try just your first name.</p>
-    <p class="error" id="js-name-error" role="alert" hidden></p>
-    <p class="foot">Not on the list? <button class="link" type="button" id="js-to-join">Join the Club</button></p>
-  </div>
-  <form class="step" id="js-step-code" hidden novalidate>
-    <button class="close back" type="button" id="js-code-back" aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-    <h2>Enter your code</h2>
-    <p class="who" id="js-who"></p>
-    <label>Four-digit code
-      <input id="js-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" required>
-    </label>
-    <p class="error" id="js-code-error" role="alert" hidden></p>
-    <button class="submit" type="submit" id="js-code-go">Sign in</button>
-    <p class="hint">Lost your code? Email info@padre65.com and we’ll send a new one.</p>
-  </form>
-</dialog>
-
-<!-- Join the Club: sends a request, which an admin approves in the photos app's admin. -->
-<dialog class="sheet" id="js-join-sheet" aria-labelledby="js-join-title">
-  <button class="close" type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-  <form class="step" id="js-join-form" novalidate>
-    <h2 id="js-join-title"><span class="kicker">Club</span>Join the Club</h2>
-    <label>Name
-      <input id="js-j-name" type="text" autocomplete="name" maxlength="120" required>
-    </label>
-    <label>Email
-      <input id="js-j-email" type="email" autocomplete="email" maxlength="254" required>
-    </label>
-    <label>Instagram (optional)
-      <input id="js-j-ig" type="text" autocapitalize="none" spellcheck="false" maxlength="40">
-    </label>
-    <p class="error" id="js-join-error" role="alert" hidden></p>
-    <button class="submit" type="submit" id="js-join-go">Request</button>
-  </form>
-  <div class="step" id="js-join-done" hidden role="status">
-    <h2>Request received</h2>
-    <p class="foot">Your reference</p>
-    <p class="receipt" id="js-ref"></p>
-    <p class="hint">Your request is awaiting approval. If it’s approved, we’ll contact you with your code. Until then there’s nothing to sign in to.</p>
-  </div>
-</dialog>
 <script>
 /* Everything below the card that changes lives here.
    events: the next ones, soonest first, each { date: "2026-11-21", title,
@@ -466,6 +460,7 @@ var CONFIG = {
   var card = document.getElementById("js-card");
   var front = document.getElementById("js-front");
   var back = document.getElementById("js-back");
+  var faces = [front, back, document.getElementById("js-signin-sheet"), document.getElementById("js-join-sheet")];
   var btn = document.getElementById("js-signin");
   var turn = document.getElementById("js-turn");
   var live = false, busy = false;
@@ -476,38 +471,49 @@ var CONFIG = {
     .catch(function () {});
 
   function swap(face) {
-    [front, back].forEach(function (f) {
+    faces.forEach(function (f) {
       var hidden = f !== face;
       f.hidden = hidden;
       f.toggleAttribute("inert", hidden);
       f.setAttribute("aria-hidden", hidden ? "true" : "false");
     });
-    (face === back ? turn : btn).focus({ preventScroll: true });
+    var target = face === front ? btn : face === back ? turn : face.querySelector("input:not([type=hidden])");
+    if (target) target.focus({ preventScroll: true });
   }
 
-  // Turn to the edge, change face at 90°, turn the rest of the way.
+  // Turn to the edge, change face at 90°, turn the rest of the way. Each half waits
+  // for the card's own transition (not one bubbling up from a button inside it),
+  // with a timer as a backstop so the card can never get stuck mid-turn.
+  function after(ms, fn) {
+    var done = false;
+    function finish(e) {
+      if (done || (e && e.target !== card)) return;
+      done = true;
+      card.removeEventListener("transitionend", finish);
+      fn();
+    }
+    card.addEventListener("transitionend", finish);
+    setTimeout(finish, ms);
+  }
   function show(face) {
     if (busy || !face.hidden) return;
     if (still) return swap(face);
     busy = true;
-    var dir = face === back ? 1 : -1;
+    var dir = face === front ? -1 : 1;
     card.style.transform = "rotateY(" + 90 * dir + "deg)";
-    card.addEventListener("transitionend", function half() {
-      card.removeEventListener("transitionend", half);
+    after(420, function () {
       swap(face);
       card.style.transition = "none";
       card.style.transform = "rotateY(" + -90 * dir + "deg)";
       card.offsetWidth;
       card.style.transition = "";
       card.style.transform = "";
-      card.addEventListener("transitionend", function done() {
-        card.removeEventListener("transitionend", done);
-        busy = false;
-      });
+      after(420, function () { busy = false; });
     });
   }
 
   window.clubShowComingSoon = function () { show(back); };
+  window.clubFlip = function (face) { show(face || front); };
   window.clubPhotosLive = function () { return live; };
   turn.addEventListener("click", function () { show(front); });
   document.addEventListener("keydown", function (e) {
@@ -518,6 +524,7 @@ var CONFIG = {
 /* Sign in and Join the Club. Both talk to the photos app's own endpoints
    (/event/api/...), so this is the same sign-in, the same session cookie and the
    same request queue as club.padre65.com/event — just without leaving this page.
+   Both forms are faces of the card: it turns over to them and back.
    Once signed in, the pill shows the guest's name and opens their photos (or the
    "Coming soon" side of the card while photos aren't live). */
 (function () {
@@ -541,15 +548,10 @@ var CONFIG = {
     });
   }
   function say(el, text) { el.textContent = text || ""; el.hidden = !text; }
-  function open(sheet) {
-    [signSheet, joinSheet].forEach(function (s) { if (s !== sheet && s.open) s.close(); });
-    if (!sheet.open) sheet.showModal();
-  }
+  function open(face) { window.clubFlip(face); }
+  function closeFaces() { window.clubFlip(); }
   document.querySelectorAll("[data-close]").forEach(function (b) {
-    b.addEventListener("click", function () { b.closest("dialog").close(); });
-  });
-  [signSheet, joinSheet].forEach(function (s) {
-    s.addEventListener("click", function (e) { if (e.target === s) s.close(); }); // tap outside closes
+    b.addEventListener("click", closeFaces);
   });
 
   function setSignedIn(label) {
@@ -588,10 +590,10 @@ var CONFIG = {
   }
   pill.addEventListener("click", function () {
     if (signedIn) return goToPhotos();
-    open(signSheet); stepName();
+    stepName(); open(signSheet);
   });
   $("js-code-back").addEventListener("click", stepName);
-  $("js-to-join").addEventListener("click", function () { open(joinSheet); $("js-j-name").focus(); });
+  $("js-to-join").addEventListener("click", function () { open(joinSheet); });
 
   q.addEventListener("input", function () {
     clearTimeout(timer);
@@ -622,8 +624,7 @@ var CONFIG = {
     go.disabled = true; say($("js-code-error"), "");
     post("/event/api/auth/login", { guestId: person.id, code: code }).then(function (d) {
       setSignedIn(d.label);
-      signSheet.close();
-      pill.focus();
+      closeFaces();
     }).catch(function (err) { say($("js-code-error"), err.message); })
       .then(function () { go.disabled = false; });
   });
@@ -631,7 +632,7 @@ var CONFIG = {
   // ---- Join the Club ----
   $("js-join").addEventListener("click", function () {
     $("js-join-form").hidden = false; $("js-join-done").hidden = true;
-    open(joinSheet); $("js-j-name").focus();
+    open(joinSheet);
   });
   $("js-join-form").addEventListener("submit", function (e) {
     e.preventDefault();
