@@ -57,9 +57,10 @@ a,button{color:inherit;text-decoration:none;font:inherit}
   min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;
   padding:18px 16px calc(18px + env(safe-area-inset-bottom));
 }
-nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-right:-6px}
-nav a{display:inline-flex;align-items:center;gap:7px;color:var(--maroon);font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1;padding:10px 8px;border-radius:999px}
-nav a svg{width:16px;height:16px;flex:none}
+/* Phone: padre65.com on the left, Instagram on the right, a size down from desktop. */
+nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -8px}
+nav a{display:inline-flex;align-items:center;gap:6px;color:var(--maroon);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;line-height:1;padding:10px 8px;border-radius:999px}
+nav a svg{width:13px;height:13px;flex:none}
 nav a:hover{color:var(--red);background:rgba(var(--vellum),.45)}
 nav a:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
 
@@ -127,8 +128,9 @@ footer span{white-space:nowrap;margin:0 .25em}
 
 @media (min-width:640px){
   .page{padding:28px 40px 24px}
-  nav{gap:12px;margin-right:-8px}
-  nav a{font-size:12px}
+  nav{justify-content:flex-end;gap:12px;margin:0 -8px 0 0}
+  nav a{font-size:12px;gap:7px}
+  nav a svg{width:16px;height:16px}
   main{padding:24px 0}
   .face{padding:40px 36px 30px}
   .line{font-size:20px}

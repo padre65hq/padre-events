@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T14:52:44.271Z",
+ "builtAt": "2026-11-28T14:55:08.155Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -792,6 +792,15 @@
    "path": "/social-guest-template.csv",
    "kind": "file",
    "source": "public/social-guest-template.csv"
+  },
+  {
+   "area": "Padre65 Club",
+   "title": "",
+   "host": "events",
+   "path": "/club/v2",
+   "kind": "forward",
+   "target": "https://club.padre65.com/v2",
+   "source": "next.config.ts"
   },
   {
    "area": "Photos app (Padre65 Social)",
