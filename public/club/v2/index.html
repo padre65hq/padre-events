@@ -283,12 +283,12 @@ footer span{white-space:nowrap;margin:0 .25em}
           <span>Club</span>
         </h1>
         <p class="line">A reflection of how we choose to live</p>
-        <button class="gate" id="js-signin" type="button" >
+        <button class="gate" id="js-signin" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-          <span id="js-signin-label">Sign in</span>
+          <span id="js-signin-label">Request</span>
           <span class="go" aria-hidden="true">→</span>
         </button>
-        <button class="join" id="js-join" type="button">Join the Club</button>
+        <button class="join" id="js-join" type="button" hidden>Join the Club</button>
       </section>
 
       <section class="face back" id="js-back" hidden aria-hidden="true" inert>
@@ -586,7 +586,12 @@ var CONFIG = {
   var $ = function (id) { return document.getElementById(id); };
   var signSheet = $("js-signin-sheet"), joinSheet = $("js-join-sheet");
   var pill = $("js-signin"), pillLabel = $("js-signin-label");
-  var signedIn = false, person = null, timer = 0, ctrl = null;
+  var signedIn = false;
+  /* Sign-in is closed for now (Daniel, 28 Nov 2026): the pill says Request and opens the
+     request form; there is no Join the Club link and nobody is shown as signed in.
+     Set SIGN_IN_OPEN = true (and change the pill back to "Sign in") to open it again;
+     the email + code sign-in below is built and tested. */
+  var SIGN_IN_OPEN = false;
 
   function post(path, body, signal) {
     return fetch(path, {
@@ -614,7 +619,7 @@ var CONFIG = {
     pillLabel.textContent = label || pillLabel.textContent;
     $("js-join").hidden = true; // already a member
   }
-  fetch("/event/api/auth/login", { credentials: "same-origin", cache: "no-store" })
+  if (SIGN_IN_OPEN) fetch("/event/api/auth/login", { credentials: "same-origin", cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d || !d.signedIn) return;
@@ -635,6 +640,10 @@ var CONFIG = {
     say($("js-s-error"), "");
   }
   pill.addEventListener("click", function () {
+    if (!SIGN_IN_OPEN) {
+      $("js-join-form").hidden = false; $("js-join-done").hidden = true;
+      return open(joinSheet);
+    }
     if (signedIn) return goToPhotos();
     showSignIn(); open(signSheet);
   });
@@ -682,7 +691,7 @@ var CONFIG = {
 
   // ---- Set your code: the one-time link (#set=…) opens this side ----
   var setSheet = $("js-set-sheet"), setToken = "";
-  var m = /^#set=([A-Za-z0-9_-]{20,100})$/.exec(window.location.hash);
+  var m = SIGN_IN_OPEN && /^#set=([A-Za-z0-9_-]{20,100})$/.exec(window.location.hash);
   if (m) {
     setToken = m[1];
     // The token never stays in the address bar or browser history.

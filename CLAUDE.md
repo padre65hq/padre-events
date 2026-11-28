@@ -106,6 +106,10 @@ club.padre65.com/event/admin/requests) and also sent to Shopify as a customer ta
 customer with the same email gets the tag and a note, never a duplicate. The staff app's
 minute timer (`/staff/api/cron`) retries anything Shopify couldn't take.
 
+**Sign-in is closed for now (Daniel, 28 Nov):** `SIGN_IN_OPEN = false` in the v2 script. The front
+pill says **Request** and opens the request form; no Join the Club link; nobody is shown as signed
+in; set-code links are ignored. Flip the switch (and the pill label) to open sign-in.
+
 **Member sign-in on v2 (28 Nov 2026):** email + a 4-6 digit code the member chooses, no
 name search (`lib/social/member-code.ts`, `/event/api/auth/member`, `.../member/set`,
 `.../member/link`). Codes needn't be unique: each is checked only against guests with
