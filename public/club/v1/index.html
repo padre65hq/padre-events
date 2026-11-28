@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Padre65 Club</title>
+<meta name="description" content="A reflection of how we choose to live">
+<meta name="theme-color" content="#c9c2b8">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<link rel="preload" href="/club/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ARCHIVED 28 Nov 2026: the first club page, kept at club.padre65.com/v1 (hidden in the
+   site index, so it redirects to the front page). The live page is public/club/index.html. */
+/* club.padre65.com — the card fills the first screen; About, event photos,
+   next events and the collection follow below it. Layout from Daniel's "Padre-Club.html"
+   (17 Oct 2026): the event photo blurred behind a vellum glass card, nav and
+   word list set as a quiet maroon whisper. Every word on it is already
+   published by Padre65, apart from the back of the card ("Coming soon" and
+   the line under it), which Daniel supplied. */
+@font-face{font-family:"Superclarendon";src:url("/club/fonts/superclarendon-lt.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("/club/fonts/CormorantGaramond-VariableItalic.woff2") format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
+
+:root{
+  /* ---- STAGE ---- */
+  --stage-blur:12px;--stage-brightness:.96;--stage-saturate:.92;--vignette:.30;--grain:.12;
+  /* ---- GLASS ---- */
+  --vellum:244,241,234;--glass-alpha:.66;--glass-blur:26px;
+  /* ---- WHISPER: nav links and the word list ---- */
+  --whisper:rgba(99,28,28,.62);--whisper-size:7px;--whisper-tracking:.18em;
+  --ink:#12100e;--red:#a02c2c;--maroon:#631c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#c9c2b8;color:var(--ink);font-family:Superclarendon,Georgia,serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a,button{color:inherit;text-decoration:none;font:inherit}
+
+.bg{
+  position:fixed;inset:-4%;z-index:-1;
+  background:#c9c2b8 image-set(url("/club/images/stage-1600.webp") type("image/webp"),url("/club/images/stage-1600.jpg") type("image/jpeg")) center/cover no-repeat;
+  filter:blur(var(--stage-blur)) brightness(var(--stage-brightness)) saturate(var(--stage-saturate));
+}
+@media (max-width:800px){
+  .bg{background-image:image-set(url("/club/images/stage-800.webp") type("image/webp"),url("/club/images/stage-800.jpg") type("image/jpeg"))}
+}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 62% at 50% 48%,rgba(60,40,30,0) 0%,rgba(60,40,30,var(--vignette)) 100%)}
+.grain{
+  position:fixed;inset:0;z-index:10;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.52  0 0 0 0 0.48  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:220px 220px;
+}
+
+/* Phone first: a three-row stage, the middle row centres the card. */
+.page{
+  min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+}
+nav{display:flex;justify-content:flex-end;gap:18px;margin-right:-2px}
+nav a{color:var(--whisper);font-size:var(--whisper-size);letter-spacing:var(--whisper-tracking);text-transform:uppercase;line-height:1;padding:4px 0}
+nav a:hover{color:var(--maroon)}
+
+main{align-self:center;justify-self:center;width:min(400px,100%);padding:12px 0;perspective:1600px}
+
+/* Two faces in one grid cell, so the back is always the front's size. The
+   flip is done in two flat halves (turn to edge, swap face, turn back) rather
+   than with backface-visibility, because the glass blur does not survive a
+   3D-preserved card in every browser. */
+.card{display:grid;transition:transform .35s cubic-bezier(.4,0,.6,1)}
+.face{
+  grid-area:1/1;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:34px 26px 26px;
+  background:rgba(var(--vellum),var(--glass-alpha));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  border:1px solid rgba(255,255,255,.55);border-radius:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(30,20,15,.2);
+}
+.face[hidden]{display:flex;visibility:hidden}
+@supports not (backdrop-filter:blur(1px)){.face{background:rgba(var(--vellum),.94)}}
+
+.mark{display:flex;flex-direction:column;align-items:center;font-weight:400}
+.mark img{display:block;width:min(236px,70vw);height:auto}
+.mark span{display:block;margin-top:12px;color:var(--red);font-size:11px;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase}
+.line{margin-top:16px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;line-height:1.25;color:var(--maroon)}
+
+/* Sign in sits inside the card, as a pill of the same glass. */
+.gate{
+  display:flex;align-items:center;gap:12px;width:100%;margin-top:24px;
+  padding:0 18px;height:42px;border-radius:999px;color:#2a1d1a;
+  border:1px solid rgba(255,255,255,.6);background:rgba(var(--vellum),.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(30,20,15,.14);
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
+  transition:background .2s,border-color .2s;
+}
+.gate:hover{background:rgba(var(--vellum),.85);border-color:rgba(255,255,255,.9)}
+.gate:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
+.gate svg{width:13px;height:13px;flex:none}
+.gate .event{display:none;font-size:12px;letter-spacing:.08em;text-transform:none;opacity:.7}
+.gate .go{margin-left:auto}
+
+/* Back of the card */
+.back .lock{width:18px;height:18px;color:var(--red)}
+.back h2{margin-top:14px;font-weight:400;font-size:30px;line-height:1;color:var(--maroon)}
+.back .line{max-width:280px}
+.turn{
+  position:absolute;left:14px;bottom:12px;
+  display:flex;align-items:center;justify-content:center;width:36px;height:36px;
+  background:none;border:0;cursor:pointer;color:var(--maroon);opacity:.4;transition:opacity .2s;
+}
+.turn:hover,.turn:focus-visible{opacity:.85}
+.turn:focus{outline:none}
+.turn svg{width:18px;height:18px}
+
+footer{max-width:1100px;margin:0 auto;text-align:center;color:var(--whisper);font-size:var(--whisper-size);line-height:1.7;letter-spacing:var(--whisper-tracking);text-transform:uppercase}
+footer span{white-space:nowrap;margin:0 .25em}
+
+@media (min-width:640px){
+  .page{padding:28px 40px 24px}
+  nav{gap:22px;margin-right:-12px}
+  main{padding:24px 0}
+  .face{padding:40px 36px 30px}
+  .line{font-size:20px}
+  .gate{height:46px;padding:0 22px}
+  .gate .event{display:inline}
+  .back h2{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){.card,.gate,.turn{transition:none}}
+
+/* ---- Below the card: the rest of the club page ---- */
+.cue{display:block;margin:6px auto 0;width:28px;height:28px;color:var(--whisper);opacity:.8}
+.cue svg{width:100%;height:100%}
+.cue:hover{color:var(--maroon)}
+.more{width:min(1040px,100%);margin:0 auto;padding:0 16px 40px;display:grid;gap:16px}
+.panel{
+  padding:30px 22px;border-radius:6px;
+  background:rgba(var(--vellum),.72);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.05) brightness(1.08);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(30,20,15,.14);
+}
+@supports not (backdrop-filter:blur(1px)){.panel{background:rgba(var(--vellum),.95)}}
+.panel h2{font-weight:400;font-size:11px;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:var(--red);text-align:center}
+.prose{max-width:620px;margin:20px auto 0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;line-height:1.45;color:var(--maroon);text-align:center}
+.prose p+p{margin-top:14px}
+
+.photos{display:grid;overflow:hidden;padding:0;min-height:260px;color:#f4f1ea;isolation:isolate}
+.photos>*{grid-area:1/1}
+.photos picture{display:block;min-height:100%}
+.photos picture img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.9)}
+.photos .in{position:relative;align-self:end;padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.photos h2{color:#f4f1ea;text-align:left;padding-left:0}
+.photos .name{font-size:24px;line-height:1.1}
+.photos .go{margin-top:10px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase}
+.photos:hover .go,.photos:focus-visible .go{text-decoration:underline;text-underline-offset:4px}
+.photos:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
+
+.events{list-style:none;margin:20px auto 0;max-width:620px;display:grid}
+.events li{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(99,28,28,.18)}
+.events time{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);white-space:nowrap}
+.events strong{font-weight:400;font-size:18px}
+.events span{grid-column:2;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17px;color:var(--maroon)}
+.events a{grid-column:2;font-size:14px;margin-top:4px}
+
+.drop{list-style:none;margin:22px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.drop a{display:block}
+.drop .shot{aspect-ratio:2/3;background:#fff;border-radius:4px;overflow:hidden}
+.drop img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s}
+.drop a:hover img{transform:scale(1.04)}
+.drop p{margin-top:8px;font-size:12px;line-height:1.35;text-align:center}
+.shop{display:table;margin:22px auto 0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+.contact{text-align:center;font-size:12px;line-height:1.8}
+.contact a:hover{color:var(--maroon)}
+.endnote{padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+
+@media (min-width:640px){
+  .more{padding:0 40px 56px;gap:20px}
+  .panel{padding:44px 48px}
+  .prose{font-size:21px}
+  .photos{padding:0;min-height:360px}
+  .photos .in{padding:36px 44px}
+  .photos .name{font-size:32px}
+  .drop{grid-template-columns:repeat(3,1fr);gap:18px}
+}
+@media (min-width:960px){.drop{grid-template-columns:repeat(6,1fr)}}
+@media (prefers-reduced-motion:reduce){.drop img{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="page">
+  <nav aria-label="Padre65">
+    <a href="https://padre65.com">padre65.com</a>
+    <a href="https://www.instagram.com/_padre65/" rel="noopener">Instagram</a>
+  </nav>
+
+  <main>
+    <div class="card" id="js-card">
+      <section class="face front" id="js-front">
+        <h1 class="mark">
+          <picture>
+            <source srcset="/club/images/padre-logo-red.webp" type="image/webp">
+            <img src="/club/images/padre-logo-red.png" alt="Padre" width="800" height="160">
+          </picture>
+          <span>Club</span>
+        </h1>
+        <p class="line">A reflection of how we choose to live</p>
+        <a class="gate" id="js-photos" href="/event">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          <span>Event photos</span>
+          <span class="event">Padre65 × Kiez</span>
+          <span class="go">Sign in →</span>
+        </a>
+      </section>
+
+      <section class="face back" id="js-back" hidden aria-hidden="true" inert>
+        <svg class="lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        <h2>Coming soon</h2>
+        <p class="line">We’ll send you a message when the event pictures are ready.</p>
+        <button class="turn" id="js-turn" type="button" aria-label="Back">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <a class="cue" href="#about" aria-label="About">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+  </a>
+</div>
+
+<div class="more">
+  <section class="panel" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div class="prose">
+      <p>The name Padre has duel roots. Meaning both ‘Father’ in Italian and ‘Awesome’ in Mexican slang (¡Qué Padre!) it reflects both our dual heritage and the inspiration behind the brand.</p>
+      <p>Like our fathers, we believe in a life lived on our own terms filled with exploration and discovery, inspiration and curiosity. Authentic experiences which can never be forgotten.</p>
+      <p>Padre is a reflection of the life we choose to live. The life we will be proud to look back on and excited to recount to successive generations.</p>
+      <p>Our clothing is a reflection of these values and this heritage. The pieces themselves emphasise quality, taste and class, but symbolise much more.</p>
+    </div>
+  </section>
+
+  <a class="panel photos" id="js-photos-tile" href="/event">
+    <picture aria-hidden="true">
+      <source media="(max-width:800px)" srcset="/club/images/night-800.webp" type="image/webp">
+      <source srcset="/club/images/night-1600.webp" type="image/webp">
+      <img src="/club/images/night-1600.jpg" alt="" loading="lazy">
+    </picture>
+    <div class="in">
+      <h2>Event photos</h2>
+      <span class="name">Padre65 × Kiez</span>
+      <span class="go">Sign in →</span>
+    </div>
+  </a>
+
+  <!-- Filled from CONFIG.events; the whole panel stays hidden while that list has nothing upcoming. -->
+  <section class="panel" id="js-events" aria-labelledby="events-h" hidden>
+    <h2 id="events-h">Next events</h2>
+    <ul class="events" id="js-event-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="drop-h">
+    <h2 id="drop-h"></h2>
+    <ul class="drop" id="js-drop"></ul>
+    <a class="shop" id="js-shop" href="https://padre65.com">Shop</a>
+  </section>
+
+  <section class="panel contact" aria-label="Contact">
+    <p><a href="mailto:info@padre65.com">info@padre65.com</a> · <a href="https://www.instagram.com/_padre65/" rel="noopener">@_padre65</a></p>
+    <p>Grand Union Studios, 332 Ladbroke Grove, London, W10 5AD</p>
+  </section>
+</div>
+
+<div class="endnote">
+  <footer>
+    <span>Family</span> <span>Friends</span> <span>Emotions</span> <span>Highs</span> <span>Lows</span> <span>Love</span> <span>Heart</span> <span>Romance</span> <span>Adrenaline</span> <span>Energy</span> <span>Sport</span> <span>Passion</span> <span>Adventure</span> <span>Responsibility</span> <span>Wonder</span> <span>Nature</span> <span>Failure</span> <span>Success</span> <span>Music</span> <span>Dance</span> <span>Colours</span> <span>Discovery</span> <span>Unknown</span> <span>Journey</span> <span>Growth</span> <span>Curiosity</span> <span>Freedom</span> <span>Risk</span> <span>Courage</span> <span>Discipline</span> <span>Loyalty</span> <span>Integrity</span> <span>Culture</span> <span>God</span> <span>Heritage</span> <span>Identity</span> <span>Purpose</span> <span>Memories</span> <span>Connection</span> <span>Presence</span> <span>Gratefulness</span> <span>Chaos</span> <span>Faith</span> <span>Religion</span> <span>Intention</span> <span>Legacy</span> <span>Roots</span> <span>Community</span> <span>Exploration</span> <span>Pain</span> <span>Ritual</span> <span>Depth</span> <span>Perspective</span> <span>Instinct</span> <span>Grit</span> <span>Style</span> <span>Hunger</span> <span>Struggle</span> <span>Resilience</span> <span>Obsession</span> <span>Rawness</span> <span>Authenticity</span> <span>Sentience</span> <span>Consciousness</span> <span>Vibe</span>
+  </footer>
+</div>
+
+<script>
+/* Everything below the card that changes lives here.
+   events: the next ones, soonest first, each { date: "2026-11-21", title,
+   place, url } (place and url optional). Past dates drop off by themselves,
+   and the panel stays hidden while nothing is upcoming.
+   collection: products from padre65.com, each shown with its product shot
+   (its first image on the store), never a campaign frame. The shots are
+   copied to /club/images/shop/<handle>.webp, 500px wide, because the site's
+   CSP keeps images to this origin. */
+var CONFIG = {
+  events: [],
+  collection: {
+    title: "Summer '26",
+    url: "https://padre65.com/collections/summer-2026",
+    products: [
+      { handle: "club-hoodie-vintage-black", name: "Club Hoodie - Vintage Black" },
+      { handle: "club-tracksuit-vintage-olive", name: "Club Tracksuit - Vintage Olive" },
+      { handle: "club-long-sleeve-vintage-brown", name: "Club Long Sleeve - Vintage Brown" },
+      { handle: "club-shorts-vintage-white", name: "Club Shorts - Vintage White" },
+      { handle: "camo-patchwork-club-cap", name: "Camo Patchwork Club Cap" },
+      { handle: "famara-tee-vintage-olive", name: "Famara Tee - Vintage Olive" }
+    ]
+  }
+};
+
+(function () {
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  var today = new Date().toISOString().slice(0, 10);
+  var upcoming = CONFIG.events.filter(function (e) { return e.date >= today; });
+  if (upcoming.length) {
+    var list = document.getElementById("js-event-list");
+    upcoming.forEach(function (e) {
+      var li = el("li");
+      var t = el("time", "", new Date(e.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
+      t.dateTime = e.date;
+      li.appendChild(t);
+      li.appendChild(el("strong", "", e.title));
+      if (e.place) li.appendChild(el("span", "", e.place));
+      if (e.url) { var a = el("a", "", "→"); a.href = e.url; a.setAttribute("aria-label", e.title); li.appendChild(a); }
+      list.appendChild(li);
+    });
+    document.getElementById("js-events").hidden = false;
+  }
+
+  var c = CONFIG.collection;
+  document.getElementById("drop-h").textContent = c.title;
+  document.getElementById("js-shop").href = c.url;
+  var drop = document.getElementById("js-drop");
+  c.products.forEach(function (p) {
+    var li = el("li"), a = el("a"), shot = el("div", "shot"), img = el("img");
+    a.href = "https://padre65.com/products/" + p.handle;
+    img.src = "/club/images/shop/" + p.handle + ".webp";
+    img.alt = p.name;
+    img.loading = "lazy";
+    img.width = 500; img.height = 750;
+    shot.appendChild(img);
+    a.appendChild(shot);
+    a.appendChild(el("p", "", p.name));
+    li.appendChild(a);
+    drop.appendChild(li);
+  });
+})();
+
+/* Until an admin switches the photos live, Sign in turns the card over to
+   "Coming soon" instead of opening the sign-in. Anything uncertain (offline,
+   an error) counts as not live, so nobody is sent to an empty gallery.
+   club.padre65.com/event itself always works as a direct link. */
+(function () {
+  var card = document.getElementById("js-card");
+  var front = document.getElementById("js-front");
+  var back = document.getElementById("js-back");
+  var btn = document.getElementById("js-photos");
+  var turn = document.getElementById("js-turn");
+  var live = false, busy = false;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fetch("/event/api/status", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { live = !!(d && d.photosLive); })
+    .catch(function () {});
+
+  function swap(face) {
+    [front, back].forEach(function (f) {
+      var hidden = f !== face;
+      f.hidden = hidden;
+      f.toggleAttribute("inert", hidden);
+      f.setAttribute("aria-hidden", hidden ? "true" : "false");
+    });
+    (face === back ? turn : btn).focus({ preventScroll: true });
+  }
+
+  // Turn to the edge, change face at 90°, turn the rest of the way.
+  function show(face) {
+    if (busy || !face.hidden) return;
+    if (still) return swap(face);
+    busy = true;
+    var dir = face === back ? 1 : -1;
+    card.style.transform = "rotateY(" + 90 * dir + "deg)";
+    card.addEventListener("transitionend", function half() {
+      card.removeEventListener("transitionend", half);
+      swap(face);
+      card.style.transition = "none";
+      card.style.transform = "rotateY(" + -90 * dir + "deg)";
+      card.offsetWidth;
+      card.style.transition = "";
+      card.style.transform = "";
+      card.addEventListener("transitionend", function done() {
+        card.removeEventListener("transitionend", done);
+        busy = false;
+      });
+    });
+  }
+
+  btn.addEventListener("click", function (e) {
+    if (live) return;
+    e.preventDefault();
+    show(back);
+  });
+  turn.addEventListener("click", function () { show(front); });
+  document.getElementById("js-photos-tile").addEventListener("click", function (e) {
+    if (live) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    setTimeout(function () { show(back); }, still ? 0 : 450);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && front.hidden) show(front);
+  });
+})();
+</script>
+</body>
+</html>

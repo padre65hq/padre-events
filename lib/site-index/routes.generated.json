@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T15:08:15.446Z",
+ "builtAt": "2026-11-28T16:09:42.681Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -229,6 +229,30 @@
    "area": "Photos app (Padre65 Social)",
    "title": "",
    "host": "club",
+   "path": "/event/api/auth/member",
+   "kind": "api",
+   "source": "app/event/api/auth/member/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/member/link",
+   "kind": "api",
+   "source": "app/event/api/auth/member/link/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/auth/member/set",
+   "kind": "api",
+   "source": "app/event/api/auth/member/set/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
    "path": "/event/api/comments/:id",
    "kind": "api",
    "source": "app/event/api/comments/[id]/route.ts"
@@ -429,9 +453,9 @@
    "area": "Other",
    "title": "Padre65 Club",
    "host": "club",
-   "path": "/v2",
+   "path": "/v1",
    "kind": "page",
-   "source": "public/club/v2/index.html"
+   "source": "public/club/v1/index.html"
   },
   {
    "area": "Photos app (Padre65 Social)",

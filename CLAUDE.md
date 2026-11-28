@@ -92,8 +92,9 @@ and Does Not Fit (ink), which presets the form. Read `docs/popup-staff/SETUP.md`
 
 ## Padre65 Club — club.padre65.com
 
-**club.padre65.com/v2** (`public/club/v2/index.html`, 28 Nov 2026): the next version, beside
-the live one. Larger header links with icons; Sign in turns the card over (the same flip as "Coming soon") to a sign-in side that uses
+**club.padre65.com** (`public/club/index.html`) is the version built as /v2 (live as the front
+page since 28 Nov 2026; /v2 redirects to /). The first page is archived at /v1
+(`public/club/v1/index.html`), hidden in the site index. Larger header links with icons; Sign in turns the card over (the same flip as "Coming soon") to a sign-in side that uses
 the photos app's own sign-in (find your name, four-digit code: `/event/api/auth/lookup`,
 `/event/api/auth/login`), and the pill then shows the guest's name; Join the Club (red
 underlined text) turns the card to a Join side (name, email, Instagram optional, Request) that posts to
