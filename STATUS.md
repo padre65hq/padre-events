@@ -26,8 +26,10 @@ events.padre65.com and club.padre65.com: Kiez page, pop-up and model search page
 
 - Grouping fixed (24 Nov 2026): products grouped by the shop's type collections (T Shirts 12, Caps 7, Foulards 6, Outerwear 6, Tracksuits 4, Jeans 3); nothing under Other. Live re-synced and verified
 
+- D'Arblay pop-up RSVP page LIVE at events.padre65.com/darblay (1 Dec 2026, commit 3fc7943): RSVPs to the pop-up sheet Signups tab (Source "darblay", one row per email, column J = Shopify Sent/Failed) and to Shopify as customers tagged "D'Arblay pop-up RSVP" (no duplicates, subscribed only if ticked), sent after the reply; /staff/api/cron retries. "See you there" + Add to Calendar. Email RSVP button points here. Checked live: page, photos, font, calendar file, validation. First real RSVP is the first real Shopify write: check it appears
+
 ## In progress
-- December pop-up RSVP page /darblay (1 Dec 2026): public/darblay/ + app/api/darblay + lib/darblay.ts. Rows to the pop-up sheet Signups tab (Source "darblay"), one row per email; unticked opt-in; "See you there" thank-you with Add to Calendar (.ics) and Google Calendar, which mark "Added to calendar". Each RSVP becomes a Shopify customer tagged "D'Arblay pop-up RSVP" after the reply is sent (no duplicates; subscribed only if ticked); column J says Sent/Failed and the minute cron retries. Tested locally (sheet stub, Shopify off) + unit tests (npm-free: node --test lib/darblay-shopify.test.ts) + GraphQL checked against the real store with dummy IDs. Not committed or deployed: waiting for Daniel's approval. Delete .env.development.local (stub settings) before deploying. After deploy, set the RSVP href in the email's build5.py and rebuild
+- (none)
 
 ## Next
 - Before the next pop-up: set up boxes at /staff/setup and map products; switch Pop-up active on for the day
