@@ -1,5 +1,5 @@
 /** Which page a signup came from. Blank cells in the sheet mean "popup". */
-export type SignupSource = "popup" | "model-search";
+export type SignupSource = "popup" | "model-search" | "darblay";
 
 /** One signup, as the admin surfaces see it. */
 export type PopupRow = {
@@ -37,6 +37,8 @@ export type PopupTotals = {
   /** Split by page, so one number is not read as the other. */
   fromPopup: number;
   fromModelSearch: number;
+  /** The December 2026 pop-up on D'Arblay Street (/darblay). */
+  fromDarblay: number;
   /** Model-search registrations that ticked the newsletter box. */
   newsletterOptIns: number;
 };
@@ -50,6 +52,7 @@ export function summarisePopup(
   let addedToCalendar = 0;
   let fromPopup = 0;
   let fromModelSearch = 0;
+  let fromDarblay = 0;
   let newsletterOptIns = 0;
 
   for (const row of rows) {
@@ -57,6 +60,7 @@ export function summarisePopup(
     if (row.email) withEmail += 1;
     if (row.calendar) addedToCalendar += 1;
     if (row.source === "model-search") fromModelSearch += 1;
+    else if (row.source === "darblay") fromDarblay += 1;
     else fromPopup += 1;
     if (row.newsletter) newsletterOptIns += 1;
   }
@@ -69,6 +73,7 @@ export function summarisePopup(
     eggSolved,
     fromPopup,
     fromModelSearch,
+    fromDarblay,
     newsletterOptIns,
   };
 }

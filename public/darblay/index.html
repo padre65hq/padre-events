@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Padre Pop Up, 18 to 20 December 2026, 12 D'Arblay St, Soho. Served at /darblay
+  (rewrite in next.config.ts). Same look as the announcement email
+  (padre-workspace/marketing/events/campaigns/december-popup-email/build5.py, Top 1).
+
+  Copy: only Daniel's own words and published lines (website/padre65-website/docs/brand-copy.md).
+  The opt-in label is the live site footer's newsletter line. Do not write new copy here.
+  Posts to /api/darblay, which appends to the pop-up Google Sheet (Signups tab, Source "darblay").
+-->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light only">
+<title>Padre Pop Up · D’Arblay Street, Soho</title>
+<meta name="description" content="Three days of Padre on D’Arblay Street, Soho showcasing Padre's winter collection">
+<link rel="preload" href="/darblay/fonts/superclarendon-lt.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Superclarendon";src:url("/darblay/fonts/superclarendon-lt.woff2") format("woff2");font-weight:300 700;font-display:swap}
+:root{
+  --paper:#FAF9F6;     /* padre65.com page */
+  --ink:#631C1C;       /* wine: text, buttons, lines */
+  --muted:#895353;     /* secondary text */
+  --line:rgba(99,28,28,.14);
+  --serif:"Superclarendon","Zilla Slab",Georgia,"Times New Roman",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+body{font-family:var(--sans)}
+img{display:block;width:100%;height:auto;border:0}
+a{color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:0 0 24px}
+.pad{padding-left:40px;padding-right:40px}
+.logo{padding:44px 0 34px;text-align:center}
+.logo img{height:28px;width:auto;display:inline-block}
+.label{font-family:var(--sans);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--ink)}
+.label--small{font-size:9px;color:var(--muted)}
+.top{padding-top:46px;text-align:center}
+h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:52px;margin:14px 0 0;color:var(--ink)}
+.sub{font-family:var(--serif);font-size:24px;line-height:32px;padding-top:18px}
+.intro{font-size:14px;line-height:23px;color:var(--muted);padding-top:14px;margin:0}
+
+/* RSVP form */
+.rsvp{margin:34px auto 0;max-width:380px;text-align:left}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:8px}
+.field input{width:100%;font:16px/1.3 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:13px 14px;outline:none}
+.field input:focus{border-color:var(--ink)}
+.field input[aria-invalid="true"]{border-color:var(--ink)}
+.err{display:block;min-height:0;font-size:12px;line-height:18px;color:var(--ink);padding-top:6px}
+.err:empty{display:none}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:13px;line-height:20px;color:var(--muted);margin:4px 0 6px}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border:1px solid var(--muted);border-radius:3px;background:#fff;cursor:pointer;display:grid;place-content:center}
+.check input:checked{background:var(--ink);border-color:var(--ink)}
+.check input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.check input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.formError{font-size:13px;line-height:20px;color:var(--ink);text-align:center;margin:14px 0 0}
+.actions{text-align:center;padding-top:26px}
+.btn{display:inline-block;font:11px/1 var(--sans);letter-spacing:3px;text-transform:uppercase;text-decoration:none;border-radius:4px;cursor:pointer}
+.btn--solid{background:var(--ink);color:#fff;border:1px solid var(--ink);padding:16px 40px}
+.btn--solid:hover{background:#4e1515}
+.btn--solid[disabled]{opacity:.6;cursor:progress}
+.btn--outline{background:transparent;color:var(--ink);border:1px solid var(--muted);padding:14px 30px}
+.btn--outline:hover{border-color:var(--ink)}
+.directions{text-align:center;padding:12px 0 8px}
+
+/* Thank-you state */
+.thanks{text-align:center;padding-top:34px}
+.thanks .big{font-family:var(--serif);font-size:24px;line-height:32px;padding-top:10px}
+.cal{padding-top:26px}
+.cal-alt{padding-top:14px;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.cal-alt a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+
+.photo{padding-top:40px}
+.photo--tight{padding-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px}
+.where{padding-top:40px;text-align:center}
+.where .addr{font-family:var(--serif);font-size:18px;line-height:27px;padding-top:8px}
+.where .label{font-size:10px;padding-top:10px}
+.line{padding:36px 30px 0;text-align:center;font-family:var(--serif);font-style:italic;font-size:15px}
+.foot{padding:34px 40px 40px;text-align:center;font-size:10px;line-height:18px;letter-spacing:.5px;color:var(--muted)}
+.foot a{color:var(--ink);text-decoration:none}
+
+@media (max-width:600px){
+  .pad{padding-left:22px;padding-right:22px}
+  h1{font-size:32px;line-height:38px}
+  .wrap{padding-top:0}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="logo"><a href="https://padre65.com"><img src="/darblay/images/logo-dark.png" alt="Padre 65" width="140" height="28"></a></div>
+
+  <div class="pad"><img src="/darblay/images/shop-front.jpg" alt="The Padre pop-up shopfront" width="1040" height="1300" fetchpriority="high"></div>
+
+  <section class="pad top">
+    <div class="label">18 to 20 December</div>
+    <h1>D’Arblay Street, Soho</h1>
+    <div class="sub">Padre Pop Up</div>
+    <p class="intro">Three days of Padre on D’Arblay Street, Soho showcasing Padre's winter collection</p>
+
+    <form class="rsvp" id="rsvp" novalidate>
+      <div class="field">
+        <label class="label label--small" for="f-name">Name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="e-name">
+        <span class="err" id="e-name" role="alert"></span>
+      </div>
+      <div class="field">
+        <label class="label label--small" for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" aria-describedby="e-email">
+        <span class="err" id="e-email" role="alert"></span>
+      </div>
+      <!-- Unticked, and it stays unticked unless the visitor ticks it: an RSVP is not consent to marketing. -->
+      <label class="check" for="f-news">
+        <input id="f-news" name="newsletter" type="checkbox">
+        <span>Subscribe for early access to drops, restocks, and new arrivals</span>
+      </label>
+      <!-- Honeypot for bots. Named "website" so password managers leave it alone. -->
+      <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="formError" id="form-error" role="alert" hidden></p>
+      <div class="actions"><button class="btn btn--solid" type="submit" id="submit">RSVP</button></div>
+    </form>
+
+    <div class="thanks" id="thanks" hidden tabindex="-1">
+      <div class="label">RSVP</div>
+      <!-- "See you there": Daniel's wording, 1 Dec 2026. -->
+      <div class="big">See you there</div>
+      <div class="label" style="padding-top:14px">18 to 20 December</div>
+      <!-- Static all-day file (18 to 20 Dec): opens Calendar on iPhone and Mac, Outlook on Windows. -->
+      <div class="cal"><a class="btn btn--solid" id="cal-ics" href="/darblay/padre-pop-up.ics" download="padre-pop-up.ics">Add to Calendar</a></div>
+      <div class="cal-alt"><a id="cal-google" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Padre+Pop+Up&amp;dates=20261218%2F20261221&amp;location=12+D%E2%80%99Arblay+St%2C+London+W1F+8DU&amp;details=https%3A%2F%2Fevents.padre65.com%2Fdarblay">Google Calendar</a></div>
+    </div>
+  </section>
+
+  <div class="directions"><a class="btn btn--outline" href="https://www.google.com/maps/search/?api=1&amp;query=12+D%27Arblay+St+London+W1F+8DU" target="_blank" rel="noopener">Get Directions</a></div>
+
+  <div class="pad photo"><img src="/darblay/images/shopfloor.jpg" alt="Inside the September pop-up" width="800" height="1000" loading="lazy"></div>
+  <div class="pad pair">
+    <img src="/darblay/images/p-back.jpg" alt="Padre patch long sleeve at the pop-up window" width="1040" height="1300" loading="lazy">
+    <img src="/darblay/images/p-inside.jpg" alt="The pop-up in the evening" width="800" height="1000" loading="lazy">
+  </div>
+  <div class="pad photo photo--tight"><img src="/darblay/images/p-group.jpg" alt="Outside the September pop-up" width="1040" height="780" loading="lazy"></div>
+
+  <section class="pad where">
+    <div class="label label--small">Where</div>
+    <div class="addr">12 D’Arblay St<br>London W1F 8DU</div>
+    <div class="label">18 to 20 December</div>
+  </section>
+
+  <div class="line">A reflection of how we choose to live</div>
+  <div class="foot">
+    <a href="https://padre65.com">padre65.com</a> &nbsp;·&nbsp;
+    <a href="https://www.instagram.com/_padre65/">@_padre65</a> &nbsp;·&nbsp;
+    <a href="mailto:info@padre65.com">info@padre65.com</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById("rsvp");
+  var thanks = document.getElementById("thanks");
+  var button = document.getElementById("submit");
+  var formError = document.getElementById("form-error");
+  var fields = { name: document.getElementById("f-name"), email: document.getElementById("f-email") };
+  var errors = { name: document.getElementById("e-name"), email: document.getElementById("e-email") };
+  // Wording of every message below comes from the API, which already uses it on /popup.
+  var FAILED = "We could not save that. Please try again.";
+  var token = null;
+  // Pressing either calendar link marks "Added to calendar" on their row, through
+  // the pop-up's existing endpoint. Fire and forget: the file is already opening.
+  function noteCalendar() {
+    if (!token) return;
+    fetch("/api/popup/calendar", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token }), keepalive: true }).catch(function () {});
+  }
+  document.getElementById("cal-ics").addEventListener("click", noteCalendar);
+  document.getElementById("cal-google").addEventListener("click", noteCalendar);
+
+  function clear() {
+    formError.hidden = true; formError.textContent = "";
+    for (var k in fields) { fields[k].removeAttribute("aria-invalid"); errors[k].textContent = ""; }
+  }
+  function fieldError(k, msg) { fields[k].setAttribute("aria-invalid", "true"); errors[k].textContent = msg; }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clear();
+    // Native browser checks first: no extra wording of ours.
+    for (var k in fields) {
+      if (!fields[k].checkValidity()) { fieldError(k, fields[k].validationMessage); fields[k].focus(); return; }
+    }
+    button.disabled = true;
+    fetch("/api/darblay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: fields.name.value,
+        email: fields.email.value,
+        newsletter: document.getElementById("f-news").checked === true,
+        website: document.getElementById("f-website").value
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false }; });
+    }).then(function (data) {
+      if (data && data.ok) {
+        token = data.token || null;
+        form.hidden = true;
+        thanks.hidden = false;
+        thanks.focus();
+        return;
+      }
+      var errs = (data && data.errors) || {};
+      var shown = false;
+      for (var k in errs) { if (fields[k]) { fieldError(k, errs[k]); if (!shown) fields[k].focus(); shown = true; } }
+      if (!shown) { formError.textContent = (data && data.message) || FAILED; formError.hidden = false; }
+    }).catch(function () {
+      formError.textContent = FAILED; formError.hidden = false;
+    }).then(function () { button.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

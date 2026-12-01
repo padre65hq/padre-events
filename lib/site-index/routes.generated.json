@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-11-28T16:09:42.681Z",
+ "builtAt": "2026-12-01T08:59:58.677Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -586,6 +586,14 @@
    "source": "app/api/admin/site/route.ts"
   },
   {
+   "area": "Other",
+   "title": "",
+   "host": "events",
+   "path": "/api/darblay",
+   "kind": "api",
+   "source": "app/api/darblay/route.ts"
+  },
+  {
    "area": "Padre65 × Kiez (17 Oct 2026)",
    "title": "",
    "host": "events",
@@ -824,6 +832,14 @@
    "path": "/",
    "kind": "page",
    "source": "app/page.tsx"
+  },
+  {
+   "area": "Other",
+   "title": "Padre Pop Up · D’Arblay Street, Soho",
+   "host": "events",
+   "path": "/darblay",
+   "kind": "page",
+   "source": "public/darblay/index.html"
   },
   {
    "area": "Padre65 × Kiez (17 Oct 2026)",

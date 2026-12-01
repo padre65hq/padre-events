@@ -18,7 +18,7 @@ import styles from "./admin.module.css";
 
 const POLL_INTERVAL_MS = 10_000;
 
-type Filter = "all" | "popup" | "models" | "mobile" | "email" | "calendar" | "egg";
+type Filter = "all" | "popup" | "models" | "darblay" | "mobile" | "email" | "calendar" | "egg";
 
 type Payload = {
   ok: boolean;
@@ -36,6 +36,7 @@ const EMPTY_TOTALS: PopupTotals = {
   eggSolved: 0,
   fromPopup: 0,
   fromModelSearch: 0,
+  fromDarblay: 0,
   newsletterOptIns: 0,
 };
 
@@ -150,6 +151,7 @@ export default function PopupDashboard() {
     return rows.filter((row) => {
       if (filter === "popup" && row.source !== "popup") return false;
       if (filter === "models" && row.source !== "model-search") return false;
+      if (filter === "darblay" && row.source !== "darblay") return false;
       if (filter === "mobile" && !row.phone) return false;
       if (filter === "email" && !row.email) return false;
       if (filter === "calendar" && !row.calendar) return false;
@@ -164,6 +166,7 @@ export default function PopupDashboard() {
     { label: "Signups", value: totals.signups, primary: true },
     { label: "Pop-up", value: totals.fromPopup },
     { label: "Model search", value: totals.fromModelSearch },
+    { label: "D’Arblay pop-up", value: totals.fromDarblay },
     { label: "Mobile numbers", value: totals.withMobile },
     { label: "Email addresses", value: totals.withEmail },
     { label: "Added to calendar", value: totals.addedToCalendar },
@@ -219,6 +222,7 @@ export default function PopupDashboard() {
                 ["all", "All"],
                 ["popup", "Pop-up"],
                 ["models", "Model search"],
+                ["darblay", "D’Arblay pop-up"],
                 ["mobile", "Mobile"],
                 ["email", "Email"],
                 ["calendar", "Calendar"],
@@ -321,7 +325,7 @@ export default function PopupDashboard() {
                 {visible.map((row) => (
                   <tr key={row.id}>
                     <td className={styles.cellTime}>{formatTime(row.created_at)}</td>
-                    <td>{row.source === "model-search" ? "Model search" : "Pop-up"}</td>
+                    <td>{row.source === "model-search" ? "Model search" : row.source === "darblay" ? "D’Arblay pop-up" : "Pop-up"}</td>
                     <td className={styles.cellName}>{row.name}</td>
                     <td>{row.phone || <span className={styles.none}>—</span>}</td>
                     <td>{row.email || <span className={styles.none}>—</span>}</td>
@@ -351,7 +355,7 @@ export default function PopupDashboard() {
                     <span>{row.phone || row.email}</span>
                     {/* Which page they came from, and — for the model
                         search — the handle, which is how they are looked up. */}
-                    <span>{row.source === "model-search" ? "Model search" : "Pop-up"}</span>
+                    <span>{row.source === "model-search" ? "Model search" : row.source === "darblay" ? "D’Arblay pop-up" : "Pop-up"}</span>
                     {row.instagram ? <span>{row.instagram}</span> : null}
                   </div>
                 </li>

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Padre65//Pop Up//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Padre Pop Up
+BEGIN:VEVENT
+UID:darblay-popup-2026-12-18@events.padre65.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261221
+SUMMARY:Padre Pop Up
+LOCATION:12 D’Arblay St\, London W1F 8DU
+DESCRIPTION:Three days of Padre on D’Arblay Street\, Soho showcasing Padr
+ e's winter collection
+URL:https://events.padre65.com/darblay
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

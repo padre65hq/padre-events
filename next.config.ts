@@ -108,6 +108,8 @@ const nextConfig: NextConfig = {
         { source: "/kiez", destination: "/kiez/index.html" },
         { source: "/popup", destination: "/popup/index.html" },
         { source: "/model-search", destination: "/model-search/index.html" },
+        // December 2026 pop-up shop RSVP (12 D'Arblay St, Soho). Static page, posts to /api/darblay.
+        { source: "/darblay", destination: "/darblay/index.html" },
       ],
       afterFiles: [],
       fallback: [],

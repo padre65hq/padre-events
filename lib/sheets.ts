@@ -380,6 +380,9 @@ export const POPUP_HEADER_ROW = [
   "Instagram",
   "Day",
   "Newsletter",
+  // J: D'Arblay pop-up only (Dec 2026): "Sent" once the RSVP is a Shopify customer,
+  // "Failed <n>: <reason>" while the minute timer keeps retrying. See lib/darblay.ts.
+  "Shopify",
 ] as const;
 
 /** The calendar flag is E, filled in after the fact. */
@@ -395,7 +398,7 @@ const POPUP_LAST_COLUMN = "I";
  * pop-up — it was the only page posting to this sheet at the time. So the
  * reader fills them in rather than showing a gap.
  */
-export type SignupSource = "popup" | "model-search";
+export type SignupSource = "popup" | "model-search" | "darblay";
 
 export function popupSheetId(): string {
   const id = process.env.GOOGLE_POPUP_SHEET_ID;
@@ -553,7 +556,7 @@ export async function readPopupSignups(solvedRows?: Set<number>): Promise<PopupR
       phone,
       calendar,
       // Blank predates the column, and only the pop-up was writing here then.
-      source: source === "model-search" ? "model-search" : "popup",
+      source: source === "model-search" || source === "darblay" ? source : "popup",
       instagram,
       day,
       newsletter,
