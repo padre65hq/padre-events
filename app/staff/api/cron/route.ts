@@ -6,6 +6,7 @@ import { refreshIfDue } from "@/lib/popup-staff/sync";
 import { db } from "@/lib/social/db";
 import { sendPendingRequests } from "@/lib/social/request-shopify";
 import { retryDarblayShopify } from "@/lib/darblay";
+import { sendPendingSneakPeek } from "@/lib/social/sneak-peek";
 
 export const preferredRegion = "dub1";
 export const maxDuration = 60;
@@ -29,7 +30,12 @@ async function run(req: Request) {
     console.error("[darblay] retry failed:", err instanceof Error ? err.message : "unknown");
     return -1;
   });
-  return json({ result, customers, clubRequests, darblayRsvps });
+  // Winter sneak peek signups Shopify couldn't take at the time.
+  const sneakPeek = await sendPendingSneakPeek(await db()).catch((err) => {
+    console.error("[sneak-peek] retry failed:", err instanceof Error ? err.message : "unknown");
+    return -1;
+  });
+  return json({ result, customers, clubRequests, darblayRsvps, sneakPeek });
 }
 
 export const GET = handler(run);

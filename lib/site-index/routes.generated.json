@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-01T08:59:58.677Z",
+ "builtAt": "2026-12-05T16:17:18.582Z",
  "routes": [
   {
    "area": "Photos app (Padre65 Social)",
@@ -381,6 +381,22 @@
    "area": "Photos app (Padre65 Social)",
    "title": "",
    "host": "club",
+   "path": "/event/api/sneak-peek",
+   "kind": "api",
+   "source": "app/event/api/sneak-peek/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
+   "path": "/event/api/sneak-peek/welcome",
+   "kind": "api",
+   "source": "app/event/api/sneak-peek/welcome/route.ts"
+  },
+  {
+   "area": "Photos app (Padre65 Social)",
+   "title": "",
+   "host": "club",
    "path": "/event/api/status",
    "kind": "api",
    "source": "app/event/api/status/route.ts"
@@ -448,6 +464,14 @@
    "path": "/event/upload",
    "kind": "page",
    "source": "app/event/upload/page.tsx"
+  },
+  {
+   "area": "Other",
+   "title": "Padre65 Club",
+   "host": "club",
+   "path": "/sneak-peek",
+   "kind": "page",
+   "source": "public/club/sneak-peek/index.html"
   },
   {
    "area": "Other",
@@ -835,7 +859,7 @@
   },
   {
    "area": "Other",
-   "title": "Padre Pop Up · D’Arblay Street, Soho",
+   "title": "Winter Collection Pop Up · D’Arblay Street, Soho",
    "host": "events",
    "path": "/darblay",
    "kind": "page",

@@ -103,6 +103,7 @@ const nextConfig: NextConfig = {
         // The club page lives only on club.padre65.com (events.padre65.com/club forwards there, set in
         // the site index). /v1 is the first club page, archived 28 Nov 2026 (hidden in the index).
         { source: "/v1", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/v1/index.html" },
+        { source: "/sneak-peek", has: [{ type: "host", value: "club.padre65.com" }], destination: "/club/sneak-peek/index.html" },
         // The events.padre65.com front page is app/page.tsx (since 28 Nov 2026): it lists
         // what is switched on in the site index. The Kiez page stays at /kiez.
         { source: "/kiez", destination: "/kiez/index.html" },
